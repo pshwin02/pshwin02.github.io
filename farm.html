@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>농가장터 - 산지직송 농가 홍보관</title>
+  <meta name="description" content="시골 농가의 정직한 상품을 소개하고 대신 홍보해드립니다. 산지에서 바로 보내는 농산물." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="nav-wrap">
+    <nav class="nav">
+      <div class="brand">
+        <a href="index.html">공돌이의 경제이야기</a>
+        <span class="divider">|</span>
+        <a class="sub" href="farm.html">농가장터</a>
+      </div>
+      <div class="menu">
+        <a href="stocks.html">주식</a>
+        <a href="estate.html">부동산</a>
+        <a href="finance.html">재테크</a>
+        <a href="ggongs.html">꽁스주식</a>
+        <a class="active" href="farm.html">농가장터</a>
+      </div>
+    </nav>
+  </div>
+
+  <header class="hero farm-hero">
+    <div class="inner">
+      <h1 class="title">🌾 농가장터</h1>
+      <p class="subtitle">홍보가 어려운 시골 농가의 정직한 상품, 대신 알려드립니다</p>
+      <div class="hero-actions">
+        <a class="farm-btn" href="#products">상품 구경하기</a>
+        <a class="farm-btn ghost" href="farm-register.html">농가 상품 등록 신청</a>
+      </div>
+    </div>
+  </header>
+
+  <section id="products" style="padding-top:40px">
+    <div class="section-inner">
+      <div class="filters" id="filters"></div>
+      <div class="p-grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="section-inner">
+      <h2 style="margin:0 0 6px">농부님, 상품 홍보가 어려우신가요?</h2>
+      <p style="margin:0 0 18px; color:var(--muted)">등록만 해주시면 사진·소개글·SNS 홍보까지 저희가 해드립니다. 팔린 만큼만 수수료를 받아요.</p>
+      <div class="steps">
+        <div class="step"><b>① 등록 신청</b>상품명, 가격, 농장 이야기를 적어 보내주세요. 전화로 불러주셔도 됩니다.</div>
+        <div class="step"><b>② 홍보 페이지 제작</b>상품 소개 페이지를 만들고 카톡·인스타·블로그에 홍보합니다.</div>
+        <div class="step"><b>③ 주문 전달</b>들어온 주문을 농부님께 전달하고, 농부님은 발송만 하시면 됩니다.</div>
+        <div class="step"><b>④ 정산</b><span id="commission"></span> 수수료를 빼고 정산해드립니다.</div>
+      </div>
+      <div style="margin-top:18px"><a class="farm-btn" href="farm-register.html">지금 등록 신청하기</a></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div>© 2025 공돌이의 경제이야기 · 농가장터</div>
+      <div class="links">
+        <a href="index.html">홈</a>
+        <a href="farm.html">농가장터</a>
+        <a href="farm-register.html">상품 등록 신청</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="farm-data.js"></script>
+  <script src="farm-common.js"></script>
+  <script>
+    const { esc, won, shortPromo, copyText, productUrl, toast } = Farm;
+    const cfg = window.FARM_CONFIG;
+    const items = window.PRODUCTS || [];
+    document.getElementById("commission").textContent = cfg.commission;
+
+    const cats = ["전체", ...new Set(items.map((p) => p.category).filter(Boolean))];
+    let current = "전체";
+
+    function orderHref(p) {
+      if (cfg.kakao) return cfg.kakao;
+      const body = `[농가장터 주문문의] ${p.name} (${p.farm})`;
+      return `sms:${cfg.phone.replace(/[^0-9]/g, "")}?&body=${encodeURIComponent(body)}`;
+    }
+
+    function card(p) {
+      const thumb = p.image
+        ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">`
+        : esc(p.emoji || "🌾");
+      return `
+      <article class="p-card" id="${esc(p.id)}">
+        <div class="p-thumb">${thumb}${p.sample ? '<span class="p-badge">예시 상품</span>' : ""}</div>
+        <div class="p-body">
+          <div class="p-region">📍 ${esc(p.region)} · ${esc(p.category)}</div>
+          <h3 class="p-name">${esc(p.name)}</h3>
+          <div class="p-farm">${esc(p.farm)}${p.farmer ? " · " + esc(p.farmer) : ""}${p.season ? " · " + esc(p.season) : ""}</div>
+          <p class="p-story">${esc(p.story)}</p>
+          ${(p.points || []).length ? `<ul class="p-points">${p.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+          <div class="p-price">${won(p.price)} <small>${esc(p.unit)}</small></div>
+          <div class="p-actions">
+            <a class="farm-btn" href="${esc(orderHref(p))}" target="${cfg.kakao ? "_blank" : "_self"}" rel="noopener">주문 문의</a>
+            <button class="farm-btn ghost" data-share="${esc(p.id)}">공유하기</button>
+          </div>
+        </div>
+      </article>`;
+    }
+
+    function render() {
+      document.getElementById("filters").innerHTML = cats
+        .map((c) => `<button class="chip ${c === current ? "on" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`)
+        .join("");
+      const list = items.filter((p) => current === "전체" || p.category === current);
+      document.getElementById("grid").innerHTML = list.length
+        ? list.map(card).join("")
+        : '<div class="empty">아직 등록된 상품이 없어요.</div>';
+    }
+
+    document.addEventListener("click", async (e) => {
+      const c = e.target.closest("[data-cat]");
+      if (c) { current = c.dataset.cat; render(); return; }
+      const s = e.target.closest("[data-share]");
+      if (s) {
+        const p = items.find((x) => x.id === s.dataset.share);
+        if (!p) return;
+        const text = shortPromo(p);
+        if (navigator.share) {
+          try { await navigator.share({ title: p.name, text, url: productUrl(p) }); return; } catch (_) { return; }
+        }
+        copyText(text);
+      }
+    });
+
+    render();
+    if (location.hash) {
+      const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (el) { el.scrollIntoView({ block: "center" }); el.style.outline = "3px solid #86efac"; }
+    }
+  </script>
+</body>
+</html>

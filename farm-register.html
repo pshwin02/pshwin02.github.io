@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>상품 등록 신청 - 농가장터</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="nav-wrap">
+    <nav class="nav">
+      <div class="brand">
+        <a href="index.html">공돌이의 경제이야기</a>
+        <span class="divider">|</span>
+        <a class="sub" href="farm.html">농가장터</a>
+      </div>
+      <div class="menu">
+        <a href="farm.html">상품 보기</a>
+        <a class="active" href="farm-register.html">등록 신청</a>
+      </div>
+    </nav>
+  </div>
+
+  <header class="page-hero farm-hero">
+    <div class="container">
+      <h1>농가 상품 등록 신청</h1>
+      <p>적어주신 내용으로 홍보 글과 상품 카드가 자동으로 만들어져요. 오른쪽에서 미리 확인하세요.</p>
+    </div>
+  </header>
+
+  <main class="container" style="padding:32px 16px 60px">
+    <div class="form-wrap">
+      <form class="f-card" id="form" autocomplete="on">
+        <h2>1. 농장 정보</h2>
+        <p class="hint">정산과 연락을 위해 필요해요. 연락처는 홍보 글에 공개되지 않아요.</p>
+        <div class="row2">
+          <div class="field"><label>농장 이름 <span class="req">*</span></label><input name="farm" required placeholder="예) 햇살과수원"></div>
+          <div class="field"><label>농부님 성함 <span class="req">*</span></label><input name="farmer" required placeholder="예) 김철수"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>지역 <span class="req">*</span></label><input name="region" required placeholder="예) 경북 청송"></div>
+          <div class="field"><label>연락처 <span class="req">*</span></label><input name="phone" type="tel" required placeholder="010-1234-5678"></div>
+        </div>
+
+        <h2 style="margin-top:10px">2. 상품 정보</h2>
+        <p class="hint">정확한 가격과 구성을 적어주세요.</p>
+        <div class="field"><label>상품명 <span class="req">*</span></label><input name="name" required placeholder="예) 꿀사과 5kg (가정용)"></div>
+        <div class="row2">
+          <div class="field">
+            <label>분류 <span class="req">*</span></label>
+            <select name="category" required>
+              <option>과일</option><option>채소</option><option>곡물</option><option>가공품</option><option>수산물</option><option>축산물</option><option>기타</option>
+            </select>
+          </div>
+          <div class="field"><label>판매 가격(원, 배송비 포함) <span class="req">*</span></label><input name="price" type="number" inputmode="numeric" min="0" step="100" required placeholder="32000"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>구성 / 용량</label><input name="unit" placeholder="예) 5kg / 14~18과"></div>
+          <div class="field"><label>판매 시기</label><input name="season" placeholder="예) 10월 ~ 12월"></div>
+        </div>
+
+        <h2 style="margin-top:10px">3. 홍보 내용</h2>
+        <p class="hint">농장 이야기가 진솔할수록 잘 팔려요. 말하듯 편하게 적어주세요.</p>
+        <div class="field"><label>농장·상품 이야기 <span class="req">*</span></label><textarea name="story" required placeholder="예) 산자락에서 40년째 사과만 키웠습니다. 일교차가 커서 달고 아삭해요."></textarea></div>
+        <div class="field"><label>자랑할 점 (한 줄에 하나씩)</label><textarea name="points" placeholder="당도 15Brix 이상&#10;수확 후 3일 내 발송&#10;무농약 인증"></textarea></div>
+        <div class="field"><label>대표 이모지</label>
+          <select name="emoji">
+            <option>🌾</option><option>🍎</option><option>🍐</option><option>🍊</option><option>🍇</option><option>🍓</option><option>🍑</option><option>🍈</option><option>🥔</option><option>🍠</option><option>🥬</option><option>🌶️</option><option>🧄</option><option>🧅</option><option>🥕</option><option>🌽</option><option>🍚</option><option>🍯</option><option>🥚</option><option>🐟</option><option>🍄</option>
+          </select>
+        </div>
+        <div class="notice">📷 상품 사진은 신청을 보낸 뒤 같은 번호로 문자나 카톡으로 보내주세요. 밝은 곳에서 찍은 사진 3~5장이면 충분해요.</div>
+        <label style="display:flex; gap:8px; align-items:flex-start; margin-top:14px; font-size:14px">
+          <input type="checkbox" name="agree" required style="margin-top:3px">
+          <span>판매 수수료(<b id="commission"></b>)와 정산 방식에 동의하며, 연락처를 주문 전달 목적으로 사용하는 것에 동의합니다. <span class="req">*</span></span>
+        </label>
+        <div class="out-actions" style="margin-top:18px">
+          <button class="farm-btn" type="submit" id="sendSms">📩 문자로 신청 보내기</button>
+          <button class="farm-btn dark" type="button" id="sendMail" hidden>✉️ 이메일로 보내기</button>
+          <button class="farm-btn ghost" type="button" id="copyApp">신청서 복사</button>
+        </div>
+      </form>
+
+      <div class="preview-col">
+        <div class="f-card">
+          <h2>미리보기</h2>
+          <p class="hint">홍보관에 이렇게 올라가요.</p>
+          <div id="preview"></div>
+        </div>
+        <div class="f-card" style="margin-top:18px">
+          <h2>자동 생성된 홍보 글</h2>
+          <p class="hint">복사해서 농부님 카톡·인스타에 바로 써도 돼요.</p>
+          <div class="filters" style="margin-bottom:10px">
+            <button class="chip on" type="button" data-tab="short">카톡·문자용</button>
+            <button class="chip" type="button" data-tab="long">인스타·블로그용</button>
+          </div>
+          <div class="promo-box" id="promo"></div>
+          <div class="out-actions"><button class="farm-btn ghost" type="button" id="copyPromo">홍보 글 복사</button></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>© 2025 공돌이의 경제이야기 · 농가장터</div>
+      <div class="links"><a href="farm.html">농가장터</a><a href="index.html">홈</a></div>
+    </div>
+  </footer>
+
+  <script src="farm-data.js"></script>
+  <script src="farm-common.js"></script>
+  <script>
+    const { esc, won, shortPromo, longPromo, copyText, toast } = Farm;
+    const cfg = window.FARM_CONFIG;
+    const form = document.getElementById("form");
+    document.getElementById("commission").textContent = cfg.commission;
+    if (cfg.email) document.getElementById("sendMail").hidden = false;
+    let tab = "short";
+    const SUFFIX = Date.now().toString(36).slice(-4);
+
+    function slug(s) {
+      return (s || "item").trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 30) + "-" + SUFFIX;
+    }
+
+    function read() {
+      const d = Object.fromEntries(new FormData(form));
+      return {
+        id: slug(d.farm + " " + d.name),
+        name: d.name || "상품명",
+        farm: d.farm || "농장 이름",
+        farmer: d.farmer ? d.farmer + " 농부" : "",
+        region: d.region || "지역",
+        category: d.category,
+        price: Number(d.price) || 0,
+        unit: d.unit || "",
+        emoji: d.emoji || "🌾",
+        image: "",
+        story: d.story || "농장과 상품 이야기를 적어주세요.",
+        points: (d.points || "").split("\n").map((s) => s.trim()).filter(Boolean),
+        season: d.season || "",
+        _phone: d.phone || "",
+      };
+    }
+
+    function render() {
+      const p = read();
+      document.getElementById("preview").innerHTML = `
+        <article class="p-card" style="box-shadow:none">
+          <div class="p-thumb">${esc(p.emoji)}</div>
+          <div class="p-body">
+            <div class="p-region">📍 ${esc(p.region)} · ${esc(p.category)}</div>
+            <h3 class="p-name">${esc(p.name)}</h3>
+            <div class="p-farm">${esc(p.farm)}${p.farmer ? " · " + esc(p.farmer) : ""}${p.season ? " · " + esc(p.season) : ""}</div>
+            <p class="p-story">${esc(p.story)}</p>
+            ${p.points.length ? `<ul class="p-points">${p.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+            <div class="p-price">${won(p.price)} <small>${esc(p.unit)}</small></div>
+          </div>
+        </article>`;
+      document.getElementById("promo").textContent = tab === "short" ? shortPromo(p) : longPromo(p);
+    }
+
+    // 운영자에게 가는 신청서: 사람이 읽는 요약 + farm-data.js에 붙여넣을 데이터
+    function application() {
+      const p = read();
+      const phone = p._phone; delete p._phone;
+      return [
+        "[농가장터 상품 등록 신청]",
+        `농장: ${p.farm} / ${p.farmer}`,
+        `지역: ${p.region}`,
+        `연락처: ${phone}`,
+        `상품: ${p.name} (${p.category})`,
+        `가격: ${won(p.price)} ${p.unit}`,
+        p.season ? `시기: ${p.season}` : "",
+        `이야기: ${p.story}`,
+        p.points.length ? `자랑: ${p.points.join(" / ")}` : "",
+        "",
+        "--- 상품 데이터 (farm-data.js에 붙여넣기) ---",
+        JSON.stringify(p, null, 2) + ",",
+      ].filter((l) => l !== null).join("\n");
+    }
+
+    form.addEventListener("input", render);
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const to = cfg.phone.replace(/[^0-9]/g, "");
+      location.href = `sms:${to}?&body=${encodeURIComponent(application())}`;
+      toast("문자 앱이 열리면 전송 버튼을 눌러주세요");
+    });
+    document.getElementById("sendMail").addEventListener("click", () => {
+      if (!form.reportValidity()) return;
+      location.href = `mailto:${cfg.email}?subject=${encodeURIComponent("[농가장터] 상품 등록 신청 - " + read().farm)}&body=${encodeURIComponent(application())}`;
+    });
+    document.getElementById("copyApp").addEventListener("click", () => {
+      if (!form.reportValidity()) return;
+      copyText(application());
+    });
+    document.getElementById("copyPromo").addEventListener("click", () => copyText(document.getElementById("promo").textContent));
+    document.querySelectorAll("[data-tab]").forEach((b) =>
+      b.addEventListener("click", () => {
+        tab = b.dataset.tab;
+        document.querySelectorAll("[data-tab]").forEach((x) => x.classList.toggle("on", x === b));
+        render();
+      })
+    );
+    render();
+  </script>
+</body>
+</html>
