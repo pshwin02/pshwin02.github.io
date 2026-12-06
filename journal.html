@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>매매일지 - 공돌이의 경제이야기</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .app{padding:32px 16px 60px}
+    .app h2{margin:0 0 14px; font-size:22px; font-weight:900}
+    .stats{display:grid; gap:14px; grid-template-columns:repeat(2,1fr); margin-bottom:28px}
+    @media (min-width:880px){ .stats{grid-template-columns:repeat(5,1fr)} }
+    .stat{background:var(--card); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); border:1px solid #eef2ff}
+    .stat .label{font-size:13px; color:var(--muted); font-weight:600}
+    .stat .value{font-size:24px; font-weight:900; margin-top:6px; font-variant-numeric:tabular-nums}
+    .up{color:#dc2626} .down{color:#2563eb} /* 한국식: 상승 빨강, 하락 파랑 */
+
+    .panel{background:var(--card); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); border:1px solid #eef2ff; margin-bottom:28px}
+    .form{display:grid; gap:12px; grid-template-columns:repeat(2,1fr)}
+    @media (min-width:880px){ .form{grid-template-columns:repeat(4,1fr)} }
+    .form label{display:flex; flex-direction:column; gap:6px; font-size:13px; font-weight:700; color:#374151}
+    .form .wide{grid-column:1/-1}
+    .form input,.form select,.form textarea,.toolbar input,.toolbar select{
+      font:inherit; font-weight:500; padding:10px 12px; border:1px solid #d1d5db; border-radius:10px; background:#fff; color:var(--ink); width:100%}
+    .form textarea{min-height:64px; resize:vertical}
+    .form input:focus,.form select:focus,.form textarea:focus,.toolbar input:focus,.toolbar select:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--ring)}
+    .actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
+    button{font:inherit; font-weight:700; border:0; border-radius:12px; padding:10px 14px; cursor:pointer}
+    .primary{background:var(--accent); color:#fff; box-shadow:0 6px 18px var(--ring)}
+    .ghost{background:#eef2ff; color:#1e3a8a}
+    .danger{background:#fee2e2; color:#b91c1c}
+    button:hover{filter:brightness(.96)}
+    .rr{font-size:13px; color:var(--muted); margin-top:10px; min-height:18px}
+
+    .toolbar{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px}
+    .toolbar input{max-width:240px}
+    .toolbar select{max-width:160px}
+    .toolbar .spacer{flex:1}
+
+    .table-wrap{overflow-x:auto; background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); border:1px solid #eef2ff}
+    table{width:100%; border-collapse:collapse; font-size:14px; min-width:880px}
+    th,td{padding:12px 10px; text-align:right; border-bottom:1px solid #f1f5f9; white-space:nowrap; font-variant-numeric:tabular-nums}
+    th{background:#f8fafc; color:#475569; font-size:12px; font-weight:800; position:sticky; top:0}
+    th:first-child,td:first-child,th.l,td.l{text-align:left}
+    td .name{font-weight:800}
+    td .code{color:var(--muted); font-size:12px; margin-left:4px}
+    td .memo{color:var(--muted); font-size:12px; white-space:normal; max-width:220px; display:block; margin-top:2px}
+    .badge{display:inline-block; padding:3px 8px; border-radius:999px; font-size:12px; font-weight:800}
+    .b-watch{background:#f1f5f9; color:#475569}
+    .b-hold{background:#dbeafe; color:#1d4ed8}
+    .b-closed{background:#dcfce7; color:#15803d}
+    .b-hit{background:#fee2e2; color:#b91c1c}
+    .row-btn{padding:6px 9px; font-size:12px; border-radius:8px}
+    .empty{padding:40px 16px; text-align:center; color:var(--muted)}
+    .note{font-size:13px; color:var(--muted); margin-top:12px}
+  </style>
+</head>
+<body>
+  <div class="nav-wrap">
+    <nav class="nav">
+      <div class="brand">
+        <a href="index.html">공돌이의 경제이야기</a>
+        <span class="divider">|</span>
+        <a class="sub" href="stocks.html">꽁스주식</a>
+      </div>
+      <div class="menu">
+        <a href="stocks.html">주식</a>
+        <a href="estate.html">부동산</a>
+        <a href="finance.html">재테크</a>
+        <a href="ggongs.html">꽁스주식</a>
+        <a class="active" href="journal.html">매매일지</a>
+      </div>
+    </nav>
+  </div>
+
+  <header class="page-hero">
+    <div class="container">
+      <h1>매매일지</h1>
+      <p>관심종목 → 진입 → 익절/손절까지. 공돌이 신호별로 기록하고 성과를 확인하세요.</p>
+    </div>
+  </header>
+
+  <main class="container app">
+    <!-- 요약 -->
+    <div class="stats">
+      <div class="stat"><div class="label">관심 / 보유</div><div class="value" id="sCount">0 / 0</div></div>
+      <div class="stat"><div class="label">청산 거래</div><div class="value" id="sClosed">0</div></div>
+      <div class="stat"><div class="label">승률</div><div class="value" id="sWin">-</div></div>
+      <div class="stat"><div class="label">평균 수익률(청산)</div><div class="value" id="sAvg">-</div></div>
+      <div class="stat"><div class="label">누적 실현손익</div><div class="value" id="sPnl">0원</div></div>
+    </div>
+
+    <!-- 입력 -->
+    <section class="panel" style="padding:20px">
+      <h2 id="formTitle">종목 추가</h2>
+      <form id="form" class="form" autocomplete="off">
+        <input type="hidden" id="fId" />
+        <label>종목명 *<input id="fName" required placeholder="예: 삼성전자" /></label>
+        <label>종목코드<input id="fCode" placeholder="예: 005930" inputmode="numeric" /></label>
+        <label>포착 신호
+          <select id="fSignal">
+            <option value="">선택 안 함</option>
+            <option>썸·썸2·하트·보석</option>
+            <option>세력선</option>
+            <option>슈팅선</option>
+            <option>꽁돌 점선</option>
+            <option>모멘텀 5라인</option>
+            <option>모멘텀 강세신호</option>
+            <option>2볼밴 세트</option>
+            <option>핑크존 차트</option>
+            <option>슈퍼트랜드 1·2</option>
+            <option>별나라 캔들 + 손절선</option>
+            <option>낙폭 구름대</option>
+            <option>웨이브 트랜드</option>
+            <option>매집 1·2 신호</option>
+            <option>기준봉/눌림</option>
+            <option>기타</option>
+          </select>
+        </label>
+        <label>상태
+          <select id="fStatus">
+            <option value="watch">관심</option>
+            <option value="hold">보유</option>
+            <option value="closed">청산</option>
+          </select>
+        </label>
+        <label>진입일<input id="fDate" type="date" /></label>
+        <label>진입가(관심: 목표 진입가)<input id="fEntry" type="number" min="0" step="any" placeholder="원" /></label>
+        <label>수량<input id="fQty" type="number" min="0" step="any" placeholder="주" /></label>
+        <label>현재가 / 청산가<input id="fPrice" type="number" min="0" step="any" placeholder="원" /></label>
+        <label>익절가<input id="fTarget" type="number" min="0" step="any" placeholder="원" /></label>
+        <label>손절가<input id="fStop" type="number" min="0" step="any" placeholder="원" /></label>
+        <label>청산일<input id="fExitDate" type="date" /></label>
+        <label>&nbsp;<span></span></label>
+        <label class="wide">메모<textarea id="fMemo" placeholder="재료, 매물대, 시나리오, 복기 등"></textarea></label>
+      </form>
+      <div class="rr" id="rr"></div>
+      <div class="actions">
+        <button class="primary" type="submit" form="form" id="saveBtn">추가</button>
+        <button class="ghost" type="button" id="cancelBtn" hidden>취소</button>
+      </div>
+    </section>
+
+    <!-- 목록 -->
+    <h2>기록</h2>
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="종목명·코드·메모 검색" />
+      <select id="fFilter">
+        <option value="all">전체</option>
+        <option value="watch">관심</option>
+        <option value="hold">보유</option>
+        <option value="closed">청산</option>
+      </select>
+      <select id="fSignalFilter"><option value="">모든 신호</option></select>
+      <span class="spacer"></span>
+      <button class="ghost" type="button" id="exportCsv">CSV 내보내기</button>
+      <button class="ghost" type="button" id="exportJson">백업(JSON)</button>
+      <button class="ghost" type="button" id="importBtn">복원</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden />
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="l">종목</th><th class="l">신호</th><th class="l">상태</th><th>진입일</th>
+            <th>진입가</th><th>수량</th><th>현재/청산가</th><th>익절 / 손절</th>
+            <th>수익률</th><th>손익</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty" id="empty">아직 기록이 없습니다. 위에서 종목을 추가해 보세요.</div>
+    </div>
+    <p class="note">기록은 이 브라우저(localStorage)에만 저장되며 서버로 전송되지 않습니다. 기기를 옮기거나 브라우저 데이터를 지우기 전에 ‘백업(JSON)’으로 저장해 두세요. 이 도구는 기록용이며 투자 권유가 아닙니다.</p>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>© 2025 공돌이의 경제이야기</div>
+      <div class="links">
+        <a href="index.html">홈</a>
+        <a href="stocks.html">주식</a>
+        <a href="estate.html">부동산</a>
+        <a href="finance.html">재테크</a>
+        <a href="ggongs.html">꽁스주식</a>
+        <a href="journal.html">매매일지</a>
+      </div>
+    </div>
+  </footer>
+
+<script>
+(() => {
+  const KEY = 'ggongdol-journal-v1';
+  const $ = id => document.getElementById(id);
+  const STATUS = { watch: '관심', hold: '보유', closed: '청산' };
+  const fields = ['Name','Code','Signal','Status','Date','Entry','Qty','Price','Target','Stop','ExitDate','Memo'];
+  const numeric = new Set(['Entry','Qty','Price','Target','Stop']);
+
+  let items = load();
+  let editingId = null;
+
+  function load() {
+    try { const v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v : []; }
+    catch { return []; }
+  }
+  function save() { localStorage.setItem(KEY, JSON.stringify(items)); }
+
+  const won = n => (n < 0 ? '-' : '') + Math.round(Math.abs(n)).toLocaleString('ko-KR') + '원';
+  const num = n => (n || n === 0) && n !== '' ? Number(n).toLocaleString('ko-KR') : '-';
+  const pct = n => (n > 0 ? '+' : '') + n.toFixed(2) + '%';
+  const cls = n => n > 0 ? 'up' : n < 0 ? 'down' : '';
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function calc(it) {
+    const e = +it.entry, p = +it.price, q = +it.qty || 0;
+    if (!e || !p || it.status === 'watch') return null;
+    const ret = (p - e) / e * 100;
+    return { ret, pnl: (p - e) * q };
+  }
+
+  function readForm() {
+    const o = {};
+    fields.forEach(f => {
+      const v = $('f' + f).value.trim();
+      o[f[0].toLowerCase() + f.slice(1)] = numeric.has(f) ? (v === '' ? '' : Number(v)) : v;
+    });
+    return o;
+  }
+
+  function fillForm(it) {
+    fields.forEach(f => { $('f' + f).value = it ? (it[f[0].toLowerCase() + f.slice(1)] ?? '') : ''; });
+    if (!it) { $('fStatus').value = 'watch'; $('fDate').value = new Date().toISOString().slice(0,10); }
+    updateRR();
+  }
+
+  function updateRR() {
+    const e = +$('fEntry').value, t = +$('fTarget').value, s = +$('fStop').value;
+    const parts = [];
+    if (e && t) parts.push(`익절 시 ${pct((t - e) / e * 100)}`);
+    if (e && s) parts.push(`손절 시 ${pct((s - e) / e * 100)}`);
+    if (e && t && s && e > s) parts.push(`손익비 ${((t - e) / (e - s)).toFixed(2)} : 1`);
+    $('rr').textContent = parts.join(' · ');
+  }
+
+  function setEditing(id) {
+    editingId = id;
+    const it = items.find(x => x.id === id);
+    fillForm(it || null);
+    $('formTitle').textContent = id ? '기록 수정' : '종목 추가';
+    $('saveBtn').textContent = id ? '저장' : '추가';
+    $('cancelBtn').hidden = !id;
+    if (id) $('formTitle').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  $('form').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const data = readForm();
+    if (!data.name) return;
+    if (data.status === 'closed' && !data.exitDate) data.exitDate = new Date().toISOString().slice(0,10);
+    if (editingId) {
+      items = items.map(x => x.id === editingId ? { ...x, ...data, updated: Date.now() } : x);
+    } else {
+      items.unshift({ id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()), created: Date.now(), ...data });
+    }
+    save(); setEditing(null); render();
+  });
+  $('cancelBtn').addEventListener('click', () => setEditing(null));
+  ['fEntry','fTarget','fStop'].forEach(id => $(id).addEventListener('input', updateRR));
+  ['q','fFilter','fSignalFilter'].forEach(id => $(id).addEventListener('input', render));
+
+  $('tbody').addEventListener('click', ev => {
+    const btn = ev.target.closest('button[data-act]');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    if (btn.dataset.act === 'edit') setEditing(id);
+    if (btn.dataset.act === 'del') {
+      const it = items.find(x => x.id === id);
+      if (confirm(`'${it.name}' 기록을 삭제할까요?`)) { items = items.filter(x => x.id !== id); save(); if (editingId === id) setEditing(null); render(); }
+    }
+  });
+
+  function render() {
+    // 신호 필터 옵션
+    const sf = $('fSignalFilter'), cur = sf.value;
+    const sigs = [...new Set(items.map(x => x.signal).filter(Boolean))].sort();
+    sf.innerHTML = '<option value="">모든 신호</option>' + sigs.map(s => `<option${s === cur ? ' selected' : ''}>${esc(s)}</option>`).join('');
+
+    const q = $('q').value.trim().toLowerCase(), st = $('fFilter').value, sg = sf.value;
+    const list = items.filter(x =>
+      (st === 'all' || x.status === st) && (!sg || x.signal === sg) &&
+      (!q || [x.name, x.code, x.memo].join(' ').toLowerCase().includes(q)));
+
+    $('tbody').innerHTML = list.map(x => {
+      const c = calc(x);
+      let badge = `<span class="badge b-${x.status}">${STATUS[x.status] || x.status}</span>`;
+      if (x.status !== 'closed' && x.price) {
+        if (x.target && +x.price >= +x.target) badge += ' <span class="badge b-closed">익절가 도달</span>';
+        else if (x.stop && +x.price <= +x.stop) badge += ' <span class="badge b-hit">손절가 이탈</span>';
+      }
+      return `<tr>
+        <td><span class="name">${esc(x.name)}</span>${x.code ? `<span class="code">${esc(x.code)}</span>` : ''}${x.memo ? `<span class="memo">${esc(x.memo)}</span>` : ''}</td>
+        <td class="l">${esc(x.signal) || '-'}</td>
+        <td class="l">${badge}</td>
+        <td>${esc(x.date) || '-'}${x.status === 'closed' && x.exitDate ? `<br><span class="code">→ ${esc(x.exitDate)}</span>` : ''}</td>
+        <td>${num(x.entry)}</td>
+        <td>${num(x.qty)}</td>
+        <td>${num(x.price)}</td>
+        <td>${num(x.target)} / ${num(x.stop)}</td>
+        <td class="${c ? cls(c.ret) : ''}">${c ? pct(c.ret) : '-'}</td>
+        <td class="${c ? cls(c.pnl) : ''}">${c && x.qty ? won(c.pnl) : '-'}</td>
+        <td><button class="ghost row-btn" data-act="edit" data-id="${x.id}">수정</button> <button class="danger row-btn" data-act="del" data-id="${x.id}">삭제</button></td>
+      </tr>`;
+    }).join('');
+    $('empty').hidden = list.length > 0;
+    $('empty').textContent = items.length ? '조건에 맞는 기록이 없습니다.' : '아직 기록이 없습니다. 위에서 종목을 추가해 보세요.';
+
+    // 통계
+    const closed = items.filter(x => x.status === 'closed').map(calc).filter(Boolean);
+    const wins = closed.filter(c => c.ret > 0).length;
+    const pnl = closed.reduce((a, c) => a + (isFinite(c.pnl) ? c.pnl : 0), 0);
+    const avg = closed.length ? closed.reduce((a, c) => a + c.ret, 0) / closed.length : null;
+    $('sCount').textContent = `${items.filter(x => x.status === 'watch').length} / ${items.filter(x => x.status === 'hold').length}`;
+    $('sClosed').textContent = closed.length;
+    $('sWin').textContent = closed.length ? (wins / closed.length * 100).toFixed(0) + '%' : '-';
+    $('sAvg').textContent = avg === null ? '-' : pct(avg); $('sAvg').className = 'value ' + (avg === null ? '' : cls(avg));
+    $('sPnl').textContent = won(pnl); $('sPnl').className = 'value ' + cls(pnl);
+  }
+
+  function download(name, text, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  const stamp = () => new Date().toISOString().slice(0,10);
+
+  $('exportJson').addEventListener('click', () => download(`매매일지-${stamp()}.json`, JSON.stringify(items, null, 2), 'application/json'));
+  $('exportCsv').addEventListener('click', () => {
+    const head = ['종목명','코드','신호','상태','진입일','진입가','수량','현재/청산가','익절가','손절가','청산일','수익률(%)','손익(원)','메모'];
+    const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = items.map(x => { const c = calc(x); return [x.name,x.code,x.signal,STATUS[x.status],x.date,x.entry,x.qty,x.price,x.target,x.stop,x.exitDate,c ? c.ret.toFixed(2) : '',c && x.qty ? Math.round(c.pnl) : '',x.memo].map(q).join(','); });
+    download(`매매일지-${stamp()}.csv`, '﻿' + [head.map(q).join(','), ...rows].join('\r\n'), 'text/csv');
+  });
+  $('importBtn').addEventListener('click', () => $('importFile').click());
+  $('importFile').addEventListener('change', async ev => {
+    const file = ev.target.files[0]; ev.target.value = '';
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!Array.isArray(data) || data.some(x => !x || !x.id || !x.name)) throw new Error();
+      if (confirm(`${data.length}건으로 현재 기록(${items.length}건)을 덮어쓸까요?`)) { items = data; save(); setEditing(null); render(); }
+    } catch { alert('올바른 백업(JSON) 파일이 아닙니다.'); }
+  });
+
+  window.addEventListener('storage', e => { if (e.key === KEY) { items = load(); render(); } });
+
+  setEditing(null);
+  render();
+})();
+</script>
+</body>
+</html>
