@@ -97,3 +97,11 @@ memory/style = { rules:[{t, src, at}], examples:{<k>:[{title,text,at}]} }
    → 새 asset 업로드, videos 에 `{round:n+1}` 추가, `status:"최종 확인"`.
 3. `승인` → 기존 업로드 스크립트로 예약/업로드, memo 에 결과 URL 남김.
 4. `비승인` → 업로드하지 않음. memo(사유)는 다음 제작 프롬프트에 학습용으로 반영.
+
+### PC 쇼츠 자동화 프롬프트에 붙일 문장 (그대로 복사)
+> 지평부동산·집볼레옹 쇼츠가 완성되면 바로 업로드하지 말 것.
+> claude-artifacts 의 upload_asset 으로 mp4 를 JIPYEONG COMPANY(slug ee420fec-2d4d-4cae-b624-f6eedadccf13, shared_live public, artifact_title "JIPYEONG COMPANY")에 올리고,
+> db_write 로 `reviews/<날짜-채널-번호>` 를 set: {title, ch, file, made:지금ms, videos:[{round:1, asset:<opaque_id>, at:지금ms, note}], requests:[], status:"검토 대기", updatedAt:지금ms}.
+> 실행할 때마다 db_list reviews 를 보고: "수정 요청" → 고쳐서 새 asset 올리고 videos 에 round 추가, status "최종 확인" / "승인" → 업로드 / "비승인" → 건너뜀.
+
+(2026-12-09 클라우드에서 upload_asset + db_write 로 `reviews/test-auto-1` 넣어 경로 동작 확인함)
