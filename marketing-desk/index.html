@@ -22,6 +22,8 @@ h1,h2,h3,p{margin:0}
 .top{position:sticky;top:0;z-index:20;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px max(4vw,16px);background:var(--paper);border-bottom:1px solid var(--line)}
 .mark{font-weight:800;font-size:19px;letter-spacing:-.03em;display:flex;gap:8px;align-items:center}
 .mark i{width:26px;height:26px;border-radius:7px;background:var(--acc);display:grid;place-items:center;font-style:normal;color:var(--acc-ink);font-size:14px}
+.mark span{font-weight:500;color:var(--sub);font-size:16px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 .top .st{color:var(--sub);font-size:14px;margin-left:auto}
 .btn{border:1px solid var(--line);background:var(--paper);border-radius:10px;min-height:44px;padding:0 16px;font-weight:500;white-space:nowrap}
 .btn:hover{border-color:var(--ink)}
@@ -119,7 +121,8 @@ dialog::backdrop{background:#000a}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <header class="top">
-  <div class="mark"><i>공</i>공돌이 마케팅 데스크</div>
+  <div class="mark"><i>공</i>공돌이 마케팅 데스크<span id="brand"></span></div>
+  <a class="btn sm" id="sw" href="#jipyeong">지평부동산으로</a>
   <span class="st" id="st">불러오는 중</span>
   <button class="btn sm" id="inst" hidden>앱으로 설치</button>
   <button class="btn sm" id="new">새로 만들기</button>
@@ -184,24 +187,29 @@ const P={
   ts:{n:"티스토리",c:"#eb531f",lim:20000,ti:1,t:"09:00",hint:"정보형 글, 제목과 소제목"},
   fb:{n:"페이스북",c:"#1877f2",lim:5000,t:"19:00",hint:"두세 문단, 링크 한 개"}
 };
+const BR={jipyeong:{n:"지평부동산",tone:"믿음직하게",ks:[["yt","지평부동산"],["yt","집볼레옹"],["blog",""],["cafe","지평부동산 카페"],["tt",""],["ig",""],["th",""]],
+  facts:"지평부동산공인중개사사무소, 대표 공인중개사 박현희, 서울 은평구 은평터널로 27 DMC아트포레자이 상가동 126호(수색동), 전화 02-304-8489, 카톡 오픈채팅 open.kakao.com/o/gzQywHth, 홈페이지 www.jipyeongrealty.com"}};
+const MODE=BR[location.hash.slice(1)]?location.hash.slice(1):"";
+addEventListener("hashchange",()=>location.reload());
 const QUICK=["더 짧게","첫 줄 더 세게","더 친근하게","해시태그 줄이기","연락처 꼭 넣기","광고 티 덜 나게"];
 const p2=n=>String(n).padStart(2,"0");
 const loc=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())+"T"+p2(d.getHours())+":"+p2(d.getMinutes());
 const when=ms=>{const d=new Date(ms);return (d.getMonth()+1)+"/"+d.getDate()+" "+"일월화수목금토"[d.getDay()]+" "+p2(d.getHours())+":"+p2(d.getMinutes())};
 const key=t=>t.k+(t.ch?"|"+t.ch:"");
 const label=t=>P[t.k].n+(t.ch?" · "+t.ch:"");
-const blank=()=>({id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:"",targets:[],media:[],brief:"",tone:"친근하게",goal:"문의 늘리기",versions:[],cur:-1,status:"작성 중",created:Date.now(),updated:Date.now()});
+const blank=()=>({id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),brand:MODE,name:"",targets:MODE?BR[MODE].ks.map(([k,ch])=>({k,ch,at:defTime(k)})):[],media:[],brief:"",tone:MODE?BR[MODE].tone:"친근하게",goal:"문의 늘리기",versions:[],cur:-1,status:"작성 중",created:Date.now(),updated:Date.now()});
+const MEM="memory/style"+(MODE?"-"+MODE:"");
 let S=blank(),db=null,assets=null,sample=null,list=[],learn={rules:[],examples:{}},touched=false,busy=false,saveT=0;
 const files=new Map();
 function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200)}
 function st(t){$("#st").textContent=t}
 const plain=o=>JSON.parse(JSON.stringify(o));
 function save(now){touched=true;S.updated=Date.now();clearTimeout(saveT);st("저장 중");
-  const go=async()=>{try{localStorage.setItem("mk.draft",JSON.stringify(S));localStorage.setItem("mk.cur",S.id)}catch(e){}
+  const go=async()=>{try{localStorage.setItem("mk.draft"+MODE,JSON.stringify(S));localStorage.setItem("mk.cur",S.id)}catch(e){}
     if(!db){st("이 기기에만 저장됨");return}
     try{await db.doc("campaigns/"+S.id).set(plain(S));st("저장됨 "+when(Date.now()).slice(-5))}catch(e){st("저장 못 함, 다시 시도해요");saveT=setTimeout(go,5000)}};
   if(now)return go();saveT=setTimeout(go,800)}
-function saveLearn(){if(db)db.doc("memory/style").set(plain(learn)).catch(()=>toast("배운 것을 저장하지 못했어요"));renderLearn()}
+function saveLearn(){if(db)db.doc(MEM).set(plain(learn)).catch(()=>toast("배운 것을 저장하지 못했어요"));renderLearn()}
 function addRule(t,src){t=String(t||"").trim().slice(0,200);if(!t||learn.rules.some(r=>r.t===t))return;learn.rules.unshift({t,src,at:Date.now()});learn.rules=learn.rules.slice(0,40)}
 
 /* 1. 올릴 곳 */
@@ -257,6 +265,7 @@ function prompt(req){const T=S.targets.map(t=>({key:key(t),sns:P[t.k].n,channel:
     "지킬 것: 가격, 전화번호, 주소, 날짜, 숫자는 '내용'에 있는 것만 써. 없는 사실, 후기, 효과를 지어내지 마. 이모지는 글 하나에 2개까지. 쉬운 한국어.",
     learn.rules.length?"이 사람이 전에 고쳐 달라고 한 것(꼭 반영):\n- "+learn.rules.slice(0,20).map(r=>r.t).join("\n- "):"",
     ex.length?"이 사람이 확정했던 글(말투를 따라 해):\n"+ex.join("\n"):"",
+    S.brand&&BR[S.brand]?"이 글을 올리는 곳(이 정보는 써도 돼): "+BR[S.brand].facts:"",
     "목표: "+S.goal+" / 말투: "+S.tone,
     "내용:\n"+S.brief,
     "사진·영상: "+(S.media.length?S.media.map(m=>(m.type==="video"?"영상 ":"사진 ")+m.name).join(", "):"없음"),
@@ -327,7 +336,7 @@ async function learnDiff(a,b){if(!sample||!a||!b||a===b)return;
     const rs=(r&&r.rules||[]).slice(0,3);rs.forEach(t=>addRule(t,"확정한 글에서"));if(rs.length){saveLearn();toast("이번 수정에서 "+rs.length+"가지를 배웠어요")}}catch(e){}}
 
 /* 목록 */
-function renderQueue(){const L=list.filter(c=>c.id!==S.id||c.status!=="작성 중");
+function renderQueue(){const L=list.filter(c=>(c.brand||"")===MODE&&(c.id!==S.id||c.status!=="작성 중"));
   if(!L.length){$("#queue").innerHTML=`<p class="empty">아직 없어요.</p>`;return}
   const now=Date.now(),R={"대기":"wait","올림":"ok","실패":"bad","취소":"wait"};
   $("#queue").innerHTML=L.map(c=>{const draft=c.status==="작성 중";
@@ -348,8 +357,10 @@ $("#lnAdd").onsubmit=e=>{e.preventDefault();const t=$("#lnTxt").value;if(!t.trim
 $("#new").onclick=async()=>{if(touched)await save(true);S=blank();touched=false;fillForm();renderQueue();toast("새로 시작해요. 쓰던 건 아래 '작성 중'에 있어요")};
 
 /* 시작 */
+if(MODE){const mk=$(".mark");mk.replaceChildren(mk.firstElementChild,"까치비서 홍보 데스크",$("#brand"));$("#brand").textContent=" · "+BR[MODE].n;$("#sw").textContent="공돌이로";$("#sw").href="#all";document.title=BR[MODE].n+" 홍보 데스크"}
+if(!S.targets.length&&MODE)S=blank();
 drawer();
-try{const d=JSON.parse(localStorage.getItem("mk.draft")||"null");if(d&&d.id&&d.status==="작성 중")S=Object.assign(blank(),d)}catch(e){}
+try{const d=JSON.parse(localStorage.getItem("mk.draft"+MODE)||"null");if(d&&d.id&&d.status==="작성 중")S=Object.assign(blank(),d)}catch(e){}
 S.media=S.media.filter(m=>!/^blob:/.test(m.url));fillForm();renderLearn();st("이 기기에서 불러옴");
 (async()=>{const c=window.claude;if(!c)return;
   sample=await c.use("sample");assets=await c.use("assets");db=await c.use("db");
@@ -357,11 +368,11 @@ S.media=S.media.filter(m=>!/^blob:/.test(m.url));fillForm();renderLearn();st("�
   const dk=await c.use("desktop");try{if(dk&&(await dk.install.state())==="available"){const b=$("#inst");b.hidden=false;b.onclick=()=>dk.install.request().catch(()=>{})}}catch(e){}
   if(!db){st("이 기기에만 저장됨");return}
   const tm=setTimeout(()=>st("목록을 불러오지 못했어요"),10000);
-  db.doc("memory/style").get().then(s=>{if(s.exists){const d=s.data();learn={rules:[...(d.rules||[])],examples:{...(d.examples||{})}};renderLearn();renderPosts()}}).catch(()=>{});
+  db.doc(MEM).get().then(s=>{if(s.exists){const d=s.data();learn={rules:[...(d.rules||[])],examples:{...(d.examples||{})}};renderLearn();renderPosts()}}).catch(()=>{});
   let first=true;
   db.collection("campaigns").onSnapshot(snap=>{clearTimeout(tm);list=snap.docs.map(d=>d.data()).filter(x=>x&&x.id).sort((a,b)=>(b.updated||0)-(a.updated||0));
     if(first&&!snap.metadata?.fromCache){first=false;
-      const mine=list.find(x=>x.id===S.id),last=list.find(x=>x.status==="작성 중");
+      const mine=list.find(x=>x.id===S.id),last=list.find(x=>x.status==="작성 중"&&(x.brand||"")===MODE);
       if(mine&&mine.status==="작성 중"&&(mine.updated||0)>(S.updated||0)&&!touched){S=plain(mine);fillForm()}
       else if(!touched&&!S.brief&&!S.targets.length&&last){S=plain(last);fillForm();toast("쓰던 것을 이어서 열었어요")}
       st("저장됨")}
