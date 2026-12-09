@@ -74,9 +74,9 @@ memory/style = { rules:[{t, src, at}], examples:{<k>:[{title,text,at}]} }
 
 ---
 
-## 지평 컴퍼니 · 영상 검수 (부동산 쇼츠만)
+## 지평 컴퍼니 · 까치영상실 (부동산 쇼츠 검수만)
 
-지평 컴퍼니 페이지(https://claude.ai/artifact/WRReejmnCeBqokB4jhQZa2#review) 의 **영상 검수** 탭.
+지평 컴퍼니 페이지(https://claude.ai/artifact/WRReejmnCeBqokB4jhQZa2#review) 의 **까치영상실** 탭.
 지평부동산·집볼레옹 쇼츠는 바로 올리지 않고 여기서 사람이 보고 결정한다. 다른 채널(명언·경제·맛집)은 기존대로.
 
 흐름: `검토 대기`(1차 샘플) → 고칠 점 보내기 → `수정 요청` → (PC가 집으면) `수정 중` → 고친 영상 올림 → `최종 확인` → `승인` / `비승인`
