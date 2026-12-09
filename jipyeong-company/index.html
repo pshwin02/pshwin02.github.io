@@ -1,0 +1,480 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JIPYEONG COMPANY</title>
+<meta name="claude:search" content="부동산 중개사무소의 회사 화면. 사무실 그림에서 손님·매물 담당과 홍보 담당 방으로 들어가 할 일, 홍보 현황, 예약된 글을 보고 지시와 결재를 남겨요. 홍보 담당 방에서 SNS 홍보 글을 만드는 데스크로 갈 수 있어요. 사내 대시보드, 업무 현황판과 비슷해요.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,400;125,800&family=Inter+Tight:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* 지평부동산 컴퍼니 — 대표 박현희. 공돌이 컴퍼니와는 다른 회사라 화면·자료·지시함을 따로 둔다.
+   색은 지평 명함처럼 크림 바탕, 금갈색 선, 짙은 밤색 글자. 손이 필요한 곳만 빨강 하나. */
+:root{color-scheme:only light!important;
+  --bg:#fbf8f3; --card:#fff; --fg:#2a2622; --sub:#7a7066; --line:#e8dfd2; --sunk:#f3ede4;
+  --gold:#a8793a; --gold2:#c9a46a; --hot:#c9341b; --good:#2f7a4f;
+  --p-blog:#2db400; --p-cafe:#6aa84f; --p-yt:#d93025; --p-jip:#7d50bd; --p-tt:#222; --p-ig:#c13584; --p-th:#6b6b6b;
+  --ui:"Inter Tight","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --px:max(clamp(16px,3.2vw,48px),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.55 var(--ui);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip;padding-top:env(safe-area-inset-top,0px)}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+a{color:inherit;text-underline-offset:4px}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+b,.b{font-weight:600}.num{font-variant-numeric:tabular-nums}
+small,.meta{color:var(--sub);font-size:14px}
+[hidden]{display:none!important}
+
+.top{position:sticky;top:0;z-index:9;background:var(--bg);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;padding:0 var(--px);min-height:68px;border-bottom:1px solid var(--line)}
+.mark{display:flex;align-items:center;gap:10px;text-decoration:none;white-space:nowrap}
+.mark svg{width:30px;height:30px;flex:none}
+.mark b{font:800 18px/1 Archivo,var(--ui);font-stretch:125%;letter-spacing:-.035em}
+.mark span{font-size:13px;color:var(--gold);font-weight:600;letter-spacing:0}
+#nav{display:flex;gap:4px}
+#nav a{text-decoration:none;color:var(--sub);font-weight:500;padding:12px 14px;white-space:nowrap}
+#nav a:hover{color:var(--fg)}
+#nav a[aria-current]{color:var(--fg);font-weight:600;box-shadow:inset 0 -2px var(--gold)}
+#nav sup{color:var(--hot);font-weight:700;font-size:13px;margin-left:3px;line-height:0}
+.stamp{justify-self:end;color:var(--sub);font-size:14px;white-space:nowrap}
+
+main{padding:clamp(28px,4vw,52px) var(--px) 96px}
+main>*{max-width:1320px;margin-inline:auto}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px 40px;flex-wrap:wrap;margin-bottom:30px}
+.head>div{flex:1 1 320px}
+h1{font-size:clamp(30px,3.8vw,48px);font-weight:600;line-height:1.15;letter-spacing:-.045em;text-wrap:balance}
+.head p{color:var(--sub);margin-top:10px;max-width:46em}
+h2{font-size:21px;font-weight:600;letter-spacing:-.03em;line-height:1.3}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 20px;font-weight:500;min-height:44px;white-space:nowrap}
+.btn:hover{border-color:var(--fg)}
+.btn.main{background:var(--fg);border-color:var(--fg);color:#fff}
+.desk{background:var(--card);border:1px solid var(--line);border-top:2px solid var(--gold);padding:18px 20px;margin:8px 0 28px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.desk ol{margin:0;padding-left:20px;color:var(--sub);display:grid;gap:4px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}a.btn.gold{color:#fff}
+/* 영상 검수 */
+.rvs{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:28px 24px}
+.rv{background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column}
+.rv.hot{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.rv video{display:block;width:100%;aspect-ratio:9/16;max-height:min(56vh,520px);background:#000;object-fit:contain}
+.rv .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.rv .tt{font-weight:600;font-size:17px;line-height:1.4}
+.rv .mt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:var(--sub);font-size:14px}
+.rv .rd{background:var(--sunk);padding:2px 9px;border-radius:999px;font-size:13px;font-weight:600;color:var(--fg)}
+.rv .rd.fin{background:var(--gold);color:#fff}
+.rv textarea,.rv input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit;font-size:16px;background:var(--bg)}
+.rv textarea{min-height:84px;resize:vertical}
+.rv .qk{display:flex;gap:6px;flex-wrap:wrap}
+.rv .qk button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;font-size:13.5px;min-height:36px}
+.rv .qk button.tm{border-color:var(--gold);color:var(--gold);font-weight:600}
+.rv .acts{display:flex;gap:8px;flex-wrap:wrap}
+.rv .acts .btn{flex:1 1 auto}
+.rv .req{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rv .req li{background:var(--sunk);padding:8px 10px;font-size:14.5px;line-height:1.5;white-space:pre-line}
+.rv .req small{display:block;color:var(--sub);font-size:12.5px}
+.rv .bn{background:color-mix(in srgb,var(--gold) 14%,var(--card));border-left:3px solid var(--gold);padding:8px 10px;font-size:14.5px}
+.rv details summary{cursor:pointer;color:var(--sub);font-size:14px;padding:6px 0;min-height:36px}
+.rv details video{max-height:50vh;margin-top:6px}
+.btn.bad{border-color:var(--hot);color:var(--hot)}
+.up{border:1px dashed var(--line);padding:14px 16px;margin-top:40px;background:var(--card)}
+.up summary{cursor:pointer;font-weight:600;min-height:40px}
+.up .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.up .row>*{flex:1 1 200px}
+.up input,.up select{border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit;font-size:16px;background:var(--bg);min-height:44px}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+.btn[disabled]{opacity:.4;cursor:default}
+.box{border-top:2px solid var(--fg);padding-top:2px}
+.box>h2{padding:14px 0 12px}
+.sec{margin-top:56px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.empty{color:var(--sub);padding:18px 0}
+.figs{display:flex;gap:34px;flex-wrap:wrap}
+.figs div{display:flex;flex-direction:column;color:var(--sub);font-size:14px}
+.figs b{font-size:30px;color:var(--fg);letter-spacing:-.03em;line-height:1.1}
+.figs .hot b{color:var(--hot)}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 11px;font-size:13px;font-weight:600;white-space:nowrap;color:var(--sub);background:var(--card)}
+.pill.warn{border-color:var(--hot);color:var(--hot)}
+.pill.good{border-color:var(--good);color:var(--good)}
+.pill.gold{border-color:var(--gold);color:var(--gold)}
+.linkish{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line);text-align:left}
+.linkish:hover{text-decoration-color:var(--fg)}
+
+/* 사무실 */
+.floor{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.room{position:relative;aspect-ratio:846/631;background:#3a2a20 center/cover;border-radius:14px;overflow:hidden;container-type:inline-size;--pl:#fffffff0;--pi:#2a2622;--ps:#6a6058;--ok:#2f7a4f}
+.night .room{--pl:#1a1714d9;--pi:#fff;--ps:#d6ccc0;--ok:#7fe0aa}
+.room h2{position:absolute;left:12px;top:12px;background:var(--pl);color:var(--pi);padding:5px 14px;border-radius:999px;font-size:15px;z-index:2}
+.seat{position:absolute;inset:0;width:100%;border:0;background:none;padding:0;color:var(--pi)}
+.seat .tag{position:absolute;left:50%;transform:translateX(-50%);bottom:7%;width:min(62%,260px);background:var(--pl);border-radius:12px;padding:8px 6px 9px;line-height:1.3;box-shadow:0 3px 12px #0003;transition:transform .2s,background .2s;text-align:center}
+.seat .tag b{display:block;font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.seat .tag span{display:block;font-size:13px;color:var(--ps);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat .tag i{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--ok);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat .say{position:absolute;left:50%;top:7%;transform:translateX(-50%);max-width:88%;width:max-content;background:#fff;color:#2a2622;font-size:13px;font-weight:600;padding:5px 13px;border-radius:14px;box-shadow:0 3px 10px #0003;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat .say.hot{background:var(--hot);color:#fff}
+.seat:hover .tag,.seat:focus-visible .tag{background:#fff;transform:translateX(-50%) translateY(-4px)}
+.seat:hover .tag :is(b,span),.seat:focus-visible .tag :is(b,span){color:#2a2622}
+.seat:focus-visible{outline:0}.seat:focus-visible .tag{outline:3px solid #fff}
+.pet{position:absolute;left:66%;top:47%;transform:translateX(-50%);z-index:3;background:#fff;color:#8a5a14;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;box-shadow:0 2px 8px #0003;pointer-events:none}
+@container (max-width:300px){.seat .tag span{display:none}.seat .tag b{font-size:15px}}
+
+/* 결재 흐름 */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:22px;border:1px solid var(--line);background:var(--card);border-radius:12px;overflow:hidden}
+.flow>div{padding:14px 16px;border-right:1px solid var(--line);position:relative}
+.flow>div:last-child{border-right:0}
+.flow b{display:block;font-size:26px;letter-spacing:-.03em}
+.flow span{color:var(--sub);font-size:14px}
+.flow .hot b{color:var(--hot)}
+
+/* 표·막대 */
+.rows li{display:grid;grid-template-columns:9em 1fr 4.5em;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}
+.rows .tr{height:14px;background:var(--sunk);border-radius:3px;overflow:hidden}
+.rows .tr i{display:block;height:100%;background:var(--gold2)}
+.rows .n{text-align:right;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.cards>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.cards b{display:block;font-size:30px;letter-spacing:-.03em;line-height:1.15}
+.cards .hot b{color:var(--hot)}
+.cards span{font-size:14px;color:var(--sub)}
+.plat{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.plat>div{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:13px 16px}
+.plat h3{font-size:16px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.plat .big{font-size:32px;font-weight:600;letter-spacing:-.03em;line-height:1.2}
+.plat p{font-size:14px;color:var(--sub)}
+.chart{display:grid;grid-template-columns:repeat(14,1fr);gap:6px;align-items:end;height:180px;padding-top:10px;border-bottom:1px solid var(--fg)}
+.chart .col{display:flex;flex-direction:column-reverse;height:100%;gap:1px}
+.chart .col i{display:block;background:var(--c);border-radius:2px}
+.chart+.days{display:grid;grid-template-columns:repeat(14,1fr);gap:6px;font-size:12px;color:var(--sub);text-align:center;padding-top:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--sub);margin-top:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:6px}
+.list li{display:grid;grid-template-columns:7.5em 7em 1fr auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.list .p{display:flex;align-items:center;gap:6px;font-weight:500}
+.list .p::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--c);flex:none}
+
+/* 대표 보고 */
+.rep3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.rep li{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rep li span{color:var(--sub);font-size:14px}
+.rep li a{text-decoration:none}.rep li a:hover{text-decoration:underline}
+.rep+.meta,.rep~.meta{margin-top:10px}
+.photo{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;margin-top:28px;background:#fff6ec;border:1px solid var(--gold2);border-radius:12px;padding:14px 18px}
+.photo span{flex:1 1 360px;color:var(--sub);font-size:15px}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 24px}
+.links li{padding:9px 0;border-bottom:1px solid var(--line)}
+.links a,.links b{font-weight:600;text-decoration:none;display:block}
+.links a:hover{text-decoration:underline}
+.links span{font-size:13px;color:var(--sub);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:900px){.rep3{grid-template-columns:1fr}}
+
+/* 우리 매물 표 */
+.tw{overflow:auto;max-height:70vh;margin-top:14px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.otab{border-collapse:collapse;width:100%;font-size:15px}
+.otab th{position:sticky;top:0;background:var(--sunk);text-align:left;font-weight:600;padding:9px 12px;white-space:nowrap;font-size:14px;color:var(--sub)}
+.otab td{padding:9px 12px;border-top:1px solid var(--line);white-space:nowrap}
+.otab td.nm{font-weight:600}.otab .r{text-align:right}
+.otab tr.still td{background:#fff6ec}
+
+/* 지시·결재 */
+.compose{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.compose .to{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.compose .to button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 18px;font-weight:500}
+.compose .to button[aria-pressed=true]{background:var(--fg);color:#fff;border-color:var(--fg)}
+textarea,input[type=text]{width:100%;background:#fff;border:1px solid #cfc4b5;border-radius:8px;padding:11px 13px;font-size:16px}
+textarea{min-height:110px;resize:vertical}
+.ex{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ex button{border:1px dashed var(--gold2);background:none;border-radius:999px;padding:6px 14px;font-size:14px;color:var(--gold)}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.doc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.doc .hd{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.doc .txt{margin:10px 0 4px;white-space:pre-wrap;font-size:17px}
+.stamp2{display:flex;border:1px solid var(--fg);font-size:13px}
+.stamp2>div{width:84px;text-align:center;border-right:1px solid var(--fg)}
+.stamp2>div:last-child{border-right:0}
+.stamp2 b{display:block;border-bottom:1px solid var(--fg);padding:2px 0;font-weight:600;background:var(--sunk)}
+.stamp2 span{display:grid;place-items:center;height:42px;padding:0 4px;line-height:1.2}
+.stamp2 .ok{color:var(--hot);font-weight:700}
+.stamp2 .ok em{font-style:normal;border:2px solid var(--hot);border-radius:50%;width:38px;height:38px;display:grid;place-items:center;transform:rotate(-12deg);font-size:12px}
+.dec{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.dec input{flex:1 1 240px}
+.reply{margin-top:10px;padding:10px 14px;background:var(--sunk);border-radius:8px;font-size:15px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 16px;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--fg);color:#fff;border-color:var(--fg)}
+
+dialog{border:0;border-radius:16px;background:var(--bg);color:var(--fg);padding:0;width:min(640px,calc(100vw - 32px));max-height:calc(100% - 32px)}
+dialog::backdrop{background:#0007}
+dialog .in{padding:24px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:#fff;padding:13px 22px;font-weight:500;z-index:30;border-radius:999px;max-width:calc(100vw - 32px)}
+.note{margin-top:40px;color:var(--sub);font-size:14px}
+
+@media (max-width:900px){
+  .top{grid-template-columns:1fr auto;min-height:58px;gap:8px}
+  .stamp{display:none}
+  #nav{grid-column:1/-1;overflow-x:auto;margin:0 calc(-1*var(--px));padding:0 var(--px);scrollbar-width:none}
+  #nav a{padding:10px 12px}
+  .floor{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr 1fr}
+  .flow>div:nth-child(2){border-right:0}.flow>div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .list li{grid-template-columns:5.6em 1fr auto;font-size:14px}
+  .list li .p{grid-column:2}.list li .f{grid-column:1/-1;order:5}
+  .rows li{grid-template-columns:7em 1fr 3.6em}
+  .chart{height:140px;gap:3px}.chart+.days{gap:3px;font-size:10px}
+}
+</style></head><body>
+<header class="top">
+  <a class="mark" href="#office" aria-label="지평부동산 컴퍼니 사무실로">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 27h24M7 27V14l5-4v17M12 27V6l5 3v18M17 27V12l7 5v10" fill="none" stroke="#a8793a" stroke-width="2"/><rect x="19.5" y="20" width="3" height="3" fill="#a8793a"/></svg>
+    <div><b>JIPYEONG COMPANY</b><br><span>지평부동산 · 대표 박현희</span></div></a>
+  <nav id="nav" aria-label="메뉴"></nav>
+  <span class="stamp num" id="stamp"></span>
+</header>
+<main id="main"></main>
+<dialog id="dlg"><div class="in" id="dlgin"></div></dialog>
+<script>
+const $=s=>document.querySelector(s);
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const k in attrs||{}){const v=attrs[k];if(v==null||v===false)continue;
+  if(k==="on")for(const n in v)e.addEventListener(n,v[n]);else if(k==="css")for(const n in v)e.style.setProperty(n,v[n]);else e.setAttribute(k,v===true?"":v)}
+  e.append(...kids.flat(9).filter(x=>x!=null&&x!==false).map(x=>x instanceof Node?x:document.createTextNode(String(x))));return e}
+const DAY=864e5,KST=9*36e5,W="일월화수목금토";
+const kd=t=>new Date(t+KST),day0=t=>Math.floor((t+KST)/DAY)*DAY-KST,p2=n=>String(n).padStart(2,"0");
+const hm=t=>{const d=kd(t);return p2(d.getUTCHours())+":"+p2(d.getUTCMinutes())};
+const mdw=t=>{const d=kd(t);return (d.getUTCMonth()+1)+"/"+d.getUTCDate()+" "+W[d.getUTCDay()]};
+const when=t=>{const g=Math.round((day0(t)-day0(Date.now()))/DAY);return (g===0?"오늘":g===1?"내일":g===-1?"어제":mdw(t))+" "+hm(t)};
+const sd=s=>Date.parse(s.replace(" ","T")+(s.length>10?":00+09:00":"T00:00:00+09:00"));
+const night=()=>{const x=kd(Date.now()).getUTCHours();return x>=18||x<7};
+const shot=(r,n)=>`url("office/${r}-${n?"night":"day"}.webp")`;
+let RV=null,rvErr="",rvF="볼 것",rvTxt={},rvMemo={},assets=null,upBusy=false;
+let D=null,db=null,OR=null,orErr="",draft={to:"kka",text:""},memo={},filt="전체",reply={};
+const toast=m=>{const t=h("div",{class:"toast",role:"status"},m);document.body.append(t);setTimeout(()=>t.remove(),3200)};
+const pill=(t,c)=>h("span",{class:"pill "+(c||"")},t);
+const head=(t,p,...x)=>h("div",{class:"head"},h("div",{},h("h1",{},t),p?h("p",{},p):null),...x);
+
+const WHO={kka:{n:"까실장",t:"손님·매물 관리 실장"},kkachi:{n:"까치비서",t:"홍보팀"},both:{n:"까실장·까치비서",t:"두 사람 모두"}};
+const ST={"결재 대기":"warn","승인":"gold","하는 중":"gold","끝남":"good","반려":"","보류":""};
+const PC={"네이버 블로그":"--p-blog","지평 카페":"--p-cafe","지평 유튜브":"--p-yt","집볼레옹":"--p-jip","틱톡":"--p-tt","인스타":"--p-ig","쓰레드":"--p-th"};
+const pc=p=>({"--c":"var("+(PC[p]||"--sub")+")"});
+
+const DESK="https://claude.ai/artifact/QNny8FNbit8VjZjNH6XaHV#jipyeong";
+const TAB=[["office","사무실"],["kka","까실장실"],["promo","까치비서실"],["review","영상 검수"],["orders","지시·결재"]];
+const tab=()=>{const t=location.hash.slice(1);return TAB.some(x=>x[0]===t)?t:"office"};
+const wait=()=>(OR||[]).filter(o=>o.status==="결재 대기");
+const open=()=>(OR||[]).filter(o=>o.status==="승인"||o.status==="하는 중");
+function nav(){$("#nav").replaceChildren(...TAB.map(([id,n])=>h("a",{href:"#"+id,"aria-current":tab()===id?"page":null},n,id==="orders"&&wait().length?h("sup",{},wait().length):id==="review"&&rvNeed().length?h("sup",{},rvNeed().length):null)))}
+
+/* ── 숫자 고르기 ── */
+const K=()=>D?.kka||{};
+const cnt=(L,f)=>(L||[]).filter(f).reduce((t,x)=>t+(x.n||0),0);
+const cSt=s=>cnt(K().c?.st,x=>x.s===s);
+const P=p=>(D?.promo||[]).find(x=>x.p===p)||{week:0,d7:0,total:0,next:0,skip:0,last:""};
+const promoWeek=()=>(D?.promo||[]).reduce((t,x)=>t+x.week,0);
+
+/* ── 사무실 ── */
+function office(){const k=K(),w=wait().length,ni=night(),find=cSt("찾는 중")+cSt("집 봄")+cSt("고민 중");
+  const kSay=k.c?(k.c.late?"밀린 연락 "+k.c.late+"건":k.c.today?"오늘 연락 "+k.c.today+"건":"오늘 연락 다 했어요"):"자료를 기다려요";
+  const room=(id,name,b)=>h("div",{class:"room","data-r":id,css:{"background-image":shot(id,ni)}},h("h2",{},name),b);
+  const seat=(label,say,hot,tag,sub,status,go)=>h("button",{class:"seat",type:"button","aria-label":label,on:{click:go}},say?h("span",{class:"say"+(hot?" hot":"")},say):null,h("span",{class:"tag"},h("b",{},tag),h("span",{},sub),h("i",{},status)));
+  return[h("section",{class:"head"},h("div",{},h("h1",{},"지평부동산 컴퍼니"),h("p",{},"박현희 대표의 회사예요. 대표실에서 까실장과 까치비서에게 고칠 점을 지시하면, 공돌이 대표 결재를 거쳐 일이 시작돼요. 사람을 누르면 그 방으로 가요.")),
+      h("div",{class:"figs num"},[[find+"명","찾는 손님"],[promoWeek()+"건","이번 주 홍보"],[w+"건","결재 대기",w?"hot":""]].map(([n,t,c])=>h("div",{class:c||null},h("b",{},n),t)))),
+    h("section",{class:"floor"+(ni?" night":""),"aria-label":"사무실"},
+      room("boss","대표실",h("span",{class:"pet",title:"룽지, 우리 집 말티푸"},"룽지"),seat("박현희 대표, 지시 쓰기",w?"결재 기다리는 지시 "+w+"건":open().length?"진행 중 지시 "+open().length+"건":"지시를 내려 주세요",!!w,"박현희","대표 · 공인중개사","지시 쓰기",()=>compose())),
+      room("kka","까실장실",seat("까실장, 손님·매물 진행표 보기",kSay,!!k.c?.late,"까실장","손님·매물 관리 실장",k.c?"찾는 손님 "+find+"명":"진행표 보기",()=>location.hash="kka")),
+      room("kkachi","까치비서실",seat("까치비서, 홍보 현황 보기","이번 주 "+promoWeek()+"건 올렸어요",false,"까치비서","홍보팀 · 블로그·영상·SNS","예약 "+(P("지평 유튜브").next+P("틱톡").next)+"건 대기",()=>location.hash="promo"))),
+    flowBar(),
+    report(),
+    h("div",{class:"two sec"},
+      h("section",{class:"box"},h("h2",{},"까실장 한눈에"),kkaCards(true),h("p",{css:{"margin-top":"12px"}},h("a",{href:"#kka"},"진행표 모두 보기"))),
+      h("section",{class:"box"},h("h2",{},"까치비서 이번 주"),h("div",{class:"plat"},["네이버 블로그","지평 유튜브","틱톡"].map(platCard)),h("p",{css:{"margin-top":"12px"}},h("a",{href:"#promo"},"홍보 현황 모두 보기")))),
+    h("section",{class:"sec box"},h("h2",{},"최근 지시"),orderList((OR||[]).slice().sort((a,b)=>b.at-a.at).slice(0,4),true),h("p",{css:{"margin-top":"12px"}},h("a",{href:"#orders"},"지시·결재 모두 보기"))),
+    h("p",{class:"note"},"그림은 AI로 만들었어요. 손님·집주인 이름과 전화, 동·호수는 이 화면에 나오지 않아요(까실장 앱 안에만 있어요). 숫자는 까실장에서 건수만 받아 와요.")]}
+
+/* 대표 보고: 까실장에 새로 적힌 손님·매물, 홈페이지, 지평 바로가기 — 이름·전화·동·호수 없이 */
+const amt=c=>{const a=c.min?won(c.min):"",b=c.max?won(c.max):"";return a&&b?a+"~"+b:b?b+" 이하":a?a+" 이상":""};
+const nx=s=>{if(!s)return"다음 연락 날짜 없음";const g=Math.round((sd(s)-day0(Date.now()))/DAY);return g<0?"연락 "+(-g)+"일 밀림":g===0?"오늘 연락":g===1?"내일 연락":"다음 연락 "+mdw(sd(s))};
+function clientRows(L){return L.length?h("ul",{class:"rep"},L.map(c=>h("li",{},h("div",{},h("b",{},[c.deals.join("·"),c.types.join("·")].filter(Boolean).join(" ")||"조건 적는 중"),h("br"),h("span",{},[c.areas.join(", "),amt(c)+(c.rent?" / 월 "+c.rent:""),c.py1?c.py1+(c.py2?"~"+c.py2:"")+"평":""].filter(Boolean).join(" · "))),pill(nx(c.next),c.next&&sd(c.next)<=day0(Date.now())?"warn":""))))
+  :h("p",{class:"empty"},"지금 찾는 손님이 없어요.")}
+function report(){const C=D?.clients||[],S=D?.site||{},A=(D?.ours||[]).filter(x=>age(x)<=7).sort((a,b)=>age(a)-age(b)),st=S.stats||{};
+  return h("section",{class:"sec"},h("div",{class:"head",css:{"margin-bottom":"18px"}},h("div",{},h("h2",{css:{"font-size":"28px"}},"대표 보고"),h("p",{},"까실장에 새로 적힌 손님과 매물, 홈페이지 상황이에요. 손님은 이름 없이 찾는 조건만 보여요."))),
+    h("div",{class:"rep3"},
+      h("section",{class:"box"},h("h2",{},"찾는 손님 "+C.length+"명"),clientRows(C),h("p",{class:"meta"},"새 손님은 ",h("a",{href:"https://kkasiljang.pages.dev/#new",target:"_blank",rel:"noopener"},"까실장"),"에서 적으면 여기에 나와요.")),
+      h("section",{class:"box"},h("h2",{},"새로 나온 우리 매물 "+A.length+"건"),A.length?h("ul",{class:"rep"},A.slice(0,6).map(x=>h("li",{},h("div",{},h("b",{},x.name),h("br"),h("span",{class:"num"},[x.deal,price(x)+"만",x.py?x.py+"평":"",x.floor].filter(Boolean).join(" · "))),pill(age(x)?age(x)+"일 전":"오늘","gold")))):h("p",{class:"empty"},"최근 7일 새 매물이 없어요."),
+        h("p",{class:"meta"},"매물은 아실에 올리면 까실장·홈페이지에 같이 들어와요. ",h("a",{href:"#kka"},"우리 매물 모두 보기"))),
+      h("section",{class:"box"},h("h2",{},"홈페이지 보고"),S.err?h("p",{class:"empty"},S.err):[
+        h("div",{class:"cards num",css:{"grid-template-columns":"1fr 1fr"}},[[S.listings+"건","홈페이지 매물"],[(st.week||0)+"건","이번 주 새 매물"],[(st.gone7||0)+"건","7일 안에 내려감"],[Object.values(S.newsWeek||{}).reduce((t,n)=>t+n,0)+"건","이번 주 소식"]].map(([n,t])=>h("div",{},h("b",{},n),h("span",{},t)))),
+        h("p",{class:"meta",css:{"margin-top":"10px"}},"매물 "+Object.entries(S.deals||{}).map(([k,v])=>k+" "+v).join(" · ")+" · 소식 "+Object.entries(S.newsWeek||{}).map(([k,v])=>k+" "+v).join(" · ")+" · 갱신 "+(S.updated?when(sd(S.updated)):"")),
+        h("ul",{class:"rep"},(S.news||[]).slice(0,3).map(n=>h("li",{},h("div",{},h("small",{},n.k+" · "+n.d.slice(5).replace("-","/")),h("br"),/^https:\/\//.test(n.u)?h("a",{href:n.u,target:"_blank",rel:"noopener"},n.t):n.t)))),
+        h("p",{},h("a",{class:"btn",href:S.url||"https://www.jipyeongrealty.com",target:"_blank",rel:"noopener"},"홈페이지 열기"))])),
+    h("div",{class:"photo"},h("b",{},"계약서는 앞장 사진만 주세요"),h("span",{},"까실장 '계약한 매물' 맨 위 '계약서 사진으로 넣기'에 앞장 사진을 올리면, 아침 7시(또는 채팅에 \"계약서 넣어줘\")에 클로드가 읽어 계약한 매물로 정리해요. 집 내놓는 의뢰서라면 사진 설명에 '매물장'이라고 적어 주면 매물장에 넣어요."),h("a",{class:"btn",href:"https://kkasiljang.pages.dev/#k",target:"_blank",rel:"noopener"},"사진 올리러 가기")),
+    (D?.links||[]).length?h("section",{class:"sec box"},h("h2",{},"지평 바로가기"),h("ul",{class:"links"},D.links.map(x=>h("li",{},/^https:\/\//.test(x.u)?h("a",{href:x.u,target:"_blank",rel:"noopener"},x.n):h("b",{},x.n),h("span",{},x.d))))):null)}
+
+function flowBar(){const L=OR||[],c=s=>L.filter(o=>o.status===s).length;
+  return h("section",{class:"flow num","aria-label":"지시가 일이 되는 길"},
+    [["1. 대표실 지시",L.length+"건","박현희 대표가 써요"],["2. 공돌이 대표 결재",c("결재 대기")+"건 대기","승인하면 시작해요",c("결재 대기")?"hot":""],["3. 실장·비서가 고침",c("승인")+c("하는 중")+"건","클로드가 맡아 고쳐요"],["4. 끝남",c("끝남")+"건","답과 함께 남아요"]]
+      .map(([a,b,s,cl])=>h("div",{class:cl||null},h("span",{},a),h("b",{},b),h("span",{},s))))}
+
+/* ── 까실장실 ── */
+function kkaCards(short){const k=K();if(!k.c)return h("p",{class:"empty"},k.err?"까실장 자료를 받지 못했어요: "+k.err:"자료를 불러오고 있어요.");
+  const L=[[cSt("찾는 중")+cSt("집 봄")+cSt("고민 중")+"명","지금 찾는 손님"],[k.c.today+"건","오늘 연락할 손님"],[k.c.late+"건","밀린 연락",k.c.late?"hot":""],
+    [k.k.in60+"건","계약 만기 60일 안"],[k.k.old+"건","만기 지나 연장 확인",k.k.old?"hot":""]];
+  if(k.o)L.splice(1,0,[cnt(k.o.st,x=>x.s==="내놓음")+"건","매물장 내놓음"],[k.o.week+"건","이번 주 연락함"]);
+  return h("div",{class:"cards num"},(short?L.slice(0,4):L).map(([n,t,c])=>h("div",{class:c||null},h("b",{},n),h("span",{},t))))}
+function bars(L,max){max=max||Math.max(1,...L.map(x=>x[1]));return h("ul",{class:"rows num"},L.map(([t,n])=>h("li",{},h("span",{},t),h("div",{class:"tr"},h("i",{css:{width:n/max*100+"%"}})),h("span",{class:"n"},n))))}
+function kka(){const k=K();
+  const intro=head("까실장실 · 진행표","손님과 매물이 어디까지 왔는지 건수로만 보여 줘요. 이름·전화·동·호수는 까실장 앱에서만 봐요.",h("a",{class:"btn",href:"https://kkasiljang.pages.dev",target:"_blank",rel:"noopener"},"까실장 열기"));
+  if(!k.c)return[intro,kkaCards()];
+  const cs=["찾는 중","집 봄","고민 중","계약","그만 찾음"].map(s=>[s,cSt(s)]);
+  const kd2=["전세","월세","매매"].map(d=>[d,cnt(k.k.st,x=>x.s==="진행"&&x.d===d)]);
+  return[intro,kkaCards(),
+    h("div",{class:"two sec"},
+      h("section",{class:"box"},h("h2",{},"손님 단계"),bars(cs),h("p",{class:"meta",css:{"margin-top":"10px"}},"오늘 연락할 손님 "+k.c.today+"명, 연락이 밀린 손님 "+k.c.late+"명"+(k.c.newMonth!=null?", 이번 달 새 손님 "+k.c.newMonth+"명":"")+".")),
+      h("section",{class:"box"},h("h2",{},"매물장(집주인)"),k.o?[bars(["내놓음","거래됨","거둠"].map(s=>[s,cnt(k.o.st,x=>x.s===s)])),h("p",{class:"meta",css:{"margin-top":"10px"}},"이번 주("+(k.weekFrom||"").slice(5).replace("-","/")+"부터) 연락함 "+k.o.week+"건")]
+        :h("p",{class:"empty"},"매물장 숫자는 까실장 서버에 '건수 보기'가 올라간 뒤부터 보여요. 지금은 손님·계약 숫자만 받아요."),
+        k.o?.grp?.length?h("details",{css:{"margin-top":"12px"}},h("summary",{},"단지별 내놓음 건수"),bars(k.o.grp.map(g=>[g.g||"(묶음 없음)",g.n]))):null)),
+    h("div",{class:"two sec"},
+      h("section",{class:"box"},h("h2",{},"계약한 매물"),bars(kd2),h("p",{class:"meta",css:{"margin-top":"10px"}},"끝남 "+cnt(k.k.st,x=>x.s==="끝남")+"건은 빼고 셌어요.")),
+      h("section",{class:"box"},h("h2",{},"만기 챙기기"),h("div",{class:"cards num"},[[k.k.in60+"건","60일 안에 만기"],[k.k.in180+"건","6개월 안에 만기"],[k.k.old+"건","만기 지났는데 연장 확인 안 함",k.k.old?"hot":""]].map(([n,t,c])=>h("div",{class:c||null},h("b",{},n),h("span",{},t)))))),
+    k.l?h("section",{class:"sec box"},h("h2",{},"네이버 매물 상태"),bars(k.l.map(x=>[(x.k==="n"?"네이버 ":"진행 ")+(x.s||"접수"),x.n]))):null,
+    oursTable(),
+    h("div",{class:"acts sec"},h("button",{class:"btn gold",type:"button",on:{click(){compose("kka")}}},"까실장에게 고칠 점 지시하기"),h("span",{class:"meta"},"자료 "+(k.src==="stats"?"건수 보기":"아침 알림 자료")+" · "+(D?when(D.at):"")))]}
+
+/* 우리 광고 매물(아실 공개 광고만): 대표가 이 화면에서 바로 훑고 고를 수 있게. 고치기·전화는 까실장 앱에서(이 화면은 다른 사이트에 저장할 수 없음) */
+let oq="",od="전체",os="old";
+const won=v=>!v?"":v>=10000?(Math.floor(v/10000)+"억"+(v%10000?" "+(v%10000).toLocaleString():"")):v.toLocaleString();
+const price=x=>x.deal==="월세"?won(x.p)+" / "+x.rent:won(x.p);
+const age=x=>x.s0?Math.floor((day0(Date.now())-sd(x.s0))/DAY):0;
+function oursTable(){const A=D?.ours||[];if(!A.length)return h("section",{class:"sec box"},h("h2",{},"우리 매물"),h("p",{class:"empty"},"우리 광고 매물을 불러오지 못했어요."));
+  const deals=["전체",...new Set(A.map(x=>x.deal))],qs=oq.trim().split(/\s+/).filter(Boolean);
+  let L=A.filter(x=>(od==="전체"||x.deal===od)&&qs.every(w=>(x.name+" "+x.type+" "+x.deal+" "+x.py+"평 "+x.floor).includes(w)));
+  L.sort(os==="old"?(a,b)=>age(b)-age(a):os==="p"?(a,b)=>b.p-a.p:(a,b)=>a.name.localeCompare(b.name,"ko"));
+  const still=A.filter(x=>age(x)>=30).length,q=h("input",{type:"text",placeholder:"찾기 (예: 아트포레 전세 25평)","aria-label":"우리 매물 찾기",value:oq,css:{"max-width":"340px"},on:{input(e){oq=e.target.value;const c=e.target.selectionStart;rerender();const n=$("#oq");if(n){n.focus();n.setSelectionRange(c,c)}}}});q.id="oq";
+  return h("section",{class:"sec box"},h("h2",{},"우리 매물 "+A.length+"건"+(still?" · 한 달 넘게 그대로 "+still+"건":"")),
+    h("div",{class:"acts",css:{"margin-top":"0"}},q,h("div",{class:"chips",css:{margin:"0"}},deals.map(d=>h("button",{type:"button","aria-pressed":od===d?"true":"false",on:{click(){od=d;rerender()}}},d+" "+(d==="전체"?A.length:A.filter(x=>x.deal===d).length)))),
+      h("select",{"aria-label":"정렬",css:{"min-height":"44px","border-radius":"8px","border":"1px solid #cfc4b5","padding":"0 10px"},on:{change(e){os=e.target.value;rerender()}}},[["old","광고 오래된 순"],["p","가격 높은 순"],["n","단지 이름 순"]].map(([v,t])=>{const o=h("option",{value:v},t);if(os===v)o.selected=true;return o}))),
+    h("div",{class:"tw"},h("table",{class:"otab num"},h("thead",{},h("tr",{},["단지","종류","거래","가격(만 원)","평형","전용㎡","층","광고","" ].map(t=>h("th",{},t)))),
+      h("tbody",{},L.map(x=>{const g=age(x);return h("tr",{class:g>=30?"still":null},h("td",{class:"nm"},x.name),h("td",{},x.type),h("td",{},x.deal),h("td",{class:"r"},price(x)),h("td",{class:"r"},x.py?x.py+"평":""),h("td",{class:"r"},x.ex||""),h("td",{},x.floor),h("td",{},g>=30?pill(g+"일째","warn"):g?g+"일째":"오늘"),
+        h("td",{},h("button",{class:"linkish",type:"button",on:{click(){draft.to="kka";draft.text=x.name+" "+x.deal+" "+(x.py?x.py+"평 ":"")+price(x)+" — ";compose("kka")}}},"지시")))})))),
+    L.length?null:h("p",{class:"empty"},"맞는 매물이 없어요."),
+    h("p",{class:"meta",css:{"margin-top":"10px"}},"아실에 올린 우리 광고(공개된 내용)만 보여요. 집주인 이름·전화와 동·호수, 값 고치기·전화는 개인정보라 ",h("a",{href:"https://kkasiljang.pages.dev/#l",target:"_blank",rel:"noopener"},"까실장 앱"),"에서 해요. 줄의 '지시'를 누르면 그 매물로 까실장에게 지시를 쓸 수 있어요."))}
+
+/* ── 까치비서실 ── */
+function platCard(p){const x=P(p);return h("div",{css:pc(p)},h("h3",{},p,x.skip?pill("건너뜀 "+x.skip,"warn"):null),h("div",{class:"big num"},x.week+"건"),h("p",{class:"num"},"이번 주 · 최근 7일 "+x.d7+" · 예약 "+x.next+(x.last?" · 마지막 "+x.last.slice(5,10).replace("-","/"):"")))}
+function chart(){const L=D?.days||[],ps=Object.keys(PC),mx=Math.max(1,...L.map(d=>ps.reduce((t,p)=>t+(d.n[p]||0),0)));
+  return[h("div",{class:"chart",role:"img","aria-label":"최근 14일 하루 홍보 건수"},L.map(d=>h("div",{class:"col",title:d.d},ps.map(p=>d.n[p]?h("i",{css:{...pc(p),height:d.n[p]/mx*100+"%"}}):null)))),
+    h("div",{class:"days num"},L.map(d=>{const x=new Date(d.d+"T00:00:00Z");return h("span",{},(x.getUTCMonth()+1)+"/"+x.getUTCDate())})),
+    h("div",{class:"legend"},ps.map(p=>h("span",{},h("i",{css:pc(p)}),p)))]}
+const item=x=>h("li",{},h("span",{class:"num meta"},x.t.length>10?when(sd(x.t)):mdw(sd(x.t))),h("span",{class:"p",css:pc(x.p)},x.p),h("span",{class:"f"},x.u?h("a",{href:x.u,target:"_blank",rel:"noopener"},x.f):x.f,x.why?h("small",{}," · "+x.why):null),pill(x.st,x.st==="건너뜀"?"warn":x.st==="예약"?"gold":"good"));
+function promo(){if(!D)return[head("까치비서실","자료를 불러오고 있어요.")];
+  return[head("까치비서실 · 홍보 현황","지평부동산 이름으로 나간 글과 영상이에요. 네이버 블로그, 지평 카페, 지평 유튜브, 집볼레옹, 틱톡·인스타·쓰레드(지평 영상만)를 셌어요.",h("a",{class:"btn gold",href:DESK,target:"_blank",rel:"noopener"},"홍보 글 만들기"),h("button",{class:"btn",type:"button",on:{click(){compose("kkachi")}}},"까치비서에게 지시하기")),
+    h("section",{class:"box desk"},h("h2",{},"까치비서 홍보 데스크"),h("ol",{},["올릴 곳은 지평 유튜브, 집볼레옹, 블로그, 지평 카페, 틱톡, 인스타, 쓰레드가 미리 들어가 있어요. 빼거나 시간을 바꿀 수 있어요.","매물 사진·영상을 끌어 놓고 알리고 싶은 내용을 적으면 SNS마다 샘플이 나와요.","샘플 아래에서 계속 고치고, 확정하면 SNS마다 정한 시간에 예약돼요.","고친 내용을 까치비서가 배워서 다음 샘플은 처음부터 지평 말투로 써요."].map(t=>h("li",{},t))),h("a",{class:"btn gold",href:DESK,target:"_blank",rel:"noopener"},"홍보 데스크 열기")),
+    h("div",{class:"plat"},Object.keys(PC).map(platCard)),
+    h("section",{class:"sec box"},h("h2",{},"최근 14일 하루 홍보"),chart()),
+    h("div",{class:"two sec"},
+      h("section",{class:"box"},h("h2",{},"올라갈 예약 "+(D.upcoming||[]).length+"건"),(D.upcoming||[]).length?h("ul",{class:"list"},D.upcoming.map(item)):h("p",{class:"empty"},"예약된 것이 없어요.")),
+      h("section",{class:"box"},h("h2",{},"최근 올린 것"),h("ul",{class:"list"},(D.recent||[]).slice(0,20).map(item)))),
+    h("p",{class:"note"},"틱톡·인스타·쓰레드는 공돌이 컴퍼니와 같은 계정이라 지평 영상만 골라 셌어요. 예약 시각이 지난 것은 '올라감'으로 셌어요. 집볼레옹 전용 영상은 다른 곳에 일부러 안 올려서 건너뜀에 넣지 않았어요.")]}
+
+/* ── 영상 검수: 지평부동산·집볼레옹 쇼츠만. 컴퓨터가 reviews에 올리고, 여기서 고칠 점·승인·비승인을 남긴다 ── */
+const RS={"검토 대기":"warn","수정 요청":"gold","수정 중":"gold","최종 확인":"warn","승인":"good","비승인":""};
+const rvNeed=()=>(RV||[]).filter(r=>r.status==="검토 대기"||r.status==="최종 확인");
+const blob=id=>/^[\w-]{6,}$/.test(id||"")?"/_blob/"+id:"";
+const last=r=>(r.videos||[]).slice(-1)[0]||{};
+const mmss=s=>Math.floor(s/60)+":"+p2(Math.floor(s%60));
+const RQ=["자막 더 크게","첫 장면 바꿔 주세요","목소리 천천히","배경음악 줄여 주세요","가격·면적 다시 확인","끝에 전화번호 넣기"];
+async function rvSet(e,r,patch,msg){const b=e&&e.currentTarget;if(b)b.disabled=true;
+  try{await db.doc("reviews/"+r.id).update({...patch,updatedAt:Date.now()});toast(msg);return true}catch{if(b)b.disabled=false;toast("저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.");return false}}
+async function rvAsk(e,r){const text=(rvTxt[r.id]||"").trim();if(text.length<2){toast("고칠 점을 적어 주세요");return}
+  const reqs=[...(r.requests||[]),{round:last(r).round||1,at:Date.now(),text}];
+  if(await rvSet(e,r,{status:"수정 요청",requests:reqs},"고칠 점을 보냈어요. 고친 영상이 오면 '최종 확인'으로 떠요."))rvTxt[r.id]=""}
+function rvDecide(e,r,v){rvSet(e,r,{status:v,decidedAt:Date.now(),memo:(rvMemo[r.id]||"").trim()},v==="승인"?"승인했어요. 정한 시간에 올라가요.":"비승인했어요. 이 영상은 올리지 않아요.")}
+async function rvUpload(file,meta,r){if(!assets){toast("여기서는 영상을 올릴 수 없어요. claude.ai에서 열어 주세요.");return}
+  if(!/^video\//.test(file.type)){toast("영상 파일을 골라 주세요");return}if(file.size>32*1024*1024){toast("32MB보다 큰 영상은 올릴 수 없어요");return}
+  upBusy=true;rerender();
+  try{const a=await assets.upload(file);
+    if(r){const vs=[...(r.videos||[]),{round:(last(r).round||1)+1,asset:a.id,at:Date.now(),note:"직접 올림"}];await db.doc("reviews/"+r.id).update({videos:vs,status:"최종 확인",updatedAt:Date.now()});toast("수정본을 올렸어요")}
+    else{await db.collection("reviews").add({title:meta.title||file.name.replace(/\.[^.]+$/,""),ch:meta.ch,file:file.name,made:Date.now(),videos:[{round:1,asset:a.id,at:Date.now(),note:"직접 올림"}],status:"검토 대기",requests:[],updatedAt:Date.now()});toast("검수할 영상을 올렸어요")}}
+  catch{toast("영상을 올리지 못했어요")}finally{upBusy=false;rerender()}}
+function rvCard(r){const v=last(r),src=blob(v.asset),rd=v.round||1,fin=rd>1,need=r.status==="검토 대기"||r.status==="최종 확인";
+  const ta=h("textarea",{maxlength:"600",placeholder:"예: 0:05 자막이 가격을 가려요. 첫 장면은 단지 정문으로.","aria-label":"고칠 점"});ta.value=rvTxt[r.id]||"";ta.addEventListener("input",e=>{rvTxt[r.id]=e.target.value});
+  const vid=src?h("video",{src,controls:true,playsinline:true,preload:"metadata"}):h("div",{class:"empty",css:{padding:"40px 16px","text-align":"center"}},"영상 파일을 기다려요");
+  const add=s=>{rvTxt[r.id]=(ta.value.trim()?ta.value.trim()+"\n":"")+s;ta.value=rvTxt[r.id];ta.focus()};
+  const mi=h("input",{type:"text",maxlength:"200",placeholder:"의견 (선택, 예: 다음엔 밤 장면 빼기)","aria-label":"결정 의견",value:rvMemo[r.id]||"",on:{input(e){rvMemo[r.id]=e.target.value}}});
+  const askBox=()=>[ta,h("div",{class:"qk"},src?h("button",{type:"button",class:"tm",on:{click(){add(mmss(vid.currentTime||0)+" ")}}},"지금 장면 시각 넣기"):null,RQ.map(q=>h("button",{type:"button",on:{click(){add(q)}}},q)))];
+  const old=(r.videos||[]).slice(0,-1).filter(x=>blob(x.asset));
+  return h("article",{class:"rv"+(need?" hot":"")},vid,h("div",{class:"bd"},
+    h("div",{class:"mt"},h("span",{class:"rd"+(fin?" fin":"")},fin?rd+"차 수정본":"1차 샘플"),r.ch||"",r.made?"· "+when(r.made)+" 만듦":"",h("span",{css:{"margin-left":"auto"}},pill(r.status,RS[r.status]))),
+    h("p",{class:"tt"},r.title||r.file||"제목 없음"),
+    (r.requests||[]).length?h("ul",{class:"req"},r.requests.map(q=>h("li",{},q.text,h("small",{},(q.round||1)+"차 영상에 남김 · "+when(q.at))))):null,
+    r.status==="검토 대기"?[...askBox(),h("div",{class:"acts"},h("button",{class:"btn gold",type:"button",disabled:!db,on:{click:e=>rvAsk(e,r)}},"고칠 점 보내기")),
+      h("details",{},h("summary",{},"고칠 것 없이 바로 결정하기"),h("div",{class:"acts",css:{"margin-top":"8px"}},mi,h("button",{class:"btn main",type:"button",disabled:!db,on:{click:e=>rvDecide(e,r,"승인")}},"이대로 승인"),h("button",{class:"btn bad",type:"button",disabled:!db,on:{click:e=>rvDecide(e,r,"비승인")}},"비승인")))]:null,
+    r.status==="수정 요청"||r.status==="수정 중"?[h("p",{class:"bn"},r.status==="수정 중"?"고치고 있어요. 다 되면 최종 영상이 여기에 떠요.":"고칠 점이 전달됐어요. 컴퓨터가 다음 차례에 고쳐요."),
+      h("details",{},h("summary",{},"수정본 직접 올리기"),h("input",{type:"file",accept:"video/*","aria-label":"수정본 영상",disabled:!assets||upBusy,on:{change(e){const f=e.target.files[0];if(f)rvUpload(f,null,r)}}}))]:null,
+    r.status==="최종 확인"?[h("p",{class:"bn"},"고친 최종 영상이에요. 보고 승인하면 정한 시간에 올라가요."),mi,
+      h("div",{class:"acts"},h("button",{class:"btn main",type:"button",disabled:!db,on:{click:e=>rvDecide(e,r,"승인")}},"승인"),h("button",{class:"btn bad",type:"button",disabled:!db,on:{click:e=>rvDecide(e,r,"비승인")}},"비승인")),
+      h("details",{},h("summary",{},"한 번 더 고쳐 달라고 하기"),...askBox(),h("button",{class:"btn",type:"button",disabled:!db,on:{click:e=>rvAsk(e,r)}},"고칠 점 보내기"))]:null,
+    r.status==="승인"||r.status==="비승인"?h("p",{class:"mt"},r.status+(r.decidedAt?" · "+when(r.decidedAt):"")+(r.memo?" · "+r.memo:"")+(r.status==="승인"&&r.sched?" · 올릴 시간 "+r.sched:"")):null,
+    old.length?h("details",{},h("summary",{},"이전 영상 "+old.length+"개 보기"),old.map(x=>h("div",{},h("small",{class:"meta"},(x.round||1)+"차"),h("video",{src:blob(x.asset),controls:true,playsinline:true,preload:"none"})))):null))}
+function review(){const L=(RV||[]).slice().sort((a,b)=>((b.status==="최종 확인")-(a.status==="최종 확인"))||((b.status==="검토 대기")-(a.status==="검토 대기"))||(b.made||0)-(a.made||0));
+  const G={"볼 것":r=>r.status==="검토 대기"||r.status==="최종 확인","고치는 중":r=>r.status==="수정 요청"||r.status==="수정 중","끝난 것":r=>r.status==="승인"||r.status==="비승인","전체":()=>true};
+  const d0=day0(Date.now()),okToday=L.filter(r=>r.status==="승인"&&(r.decidedAt||0)>=d0).length,S=L.filter(G[rvF]);
+  const meta={title:"",ch:"지평부동산"};
+  return[head("영상 검수","오늘 만든 부동산 쇼츠를 올리기 전에 먼저 봐요. 고칠 점을 보내면 고친 최종 영상이 다시 오고, 그걸 보고 승인하면 예약되고 비승인하면 안 올라가요. 지평부동산·집볼레옹 영상만 여기로 와요.",
+      h("div",{class:"figs num"},[[rvNeed().length+"편","볼 것",rvNeed().length?"hot":""],[L.filter(G["고치는 중"]).length+"편","고치는 중"],[okToday+"편","오늘 승인"]].map(([n,t,c])=>h("div",{class:c||null},h("b",{},n),t)))),
+    h("div",{class:"chips",role:"group","aria-label":"거르기"},Object.keys(G).map(k=>h("button",{type:"button","aria-pressed":rvF===k?"true":"false",on:{click(){rvF=k;rerender()}}},k+" "+L.filter(G[k]).length))),
+    !RV?h("p",{class:"empty"},rvErr||(db?"영상을 불러오고 있어요.":"클로드에 로그인해서 열면 검수할 영상이 보여요.")):
+    S.length?h("div",{class:"rvs"},S.map(rvCard)):h("p",{class:"empty"},rvF==="볼 것"?"지금 볼 영상이 없어요. 밤에 만든 부동산 쇼츠가 오면 여기에 떠요.":"해당하는 영상이 없어요."),
+    h("details",{class:"up"},h("summary",{},"영상 직접 올려서 검수하기"),h("p",{class:"meta"},"컴퓨터 자동 작업이 연결되기 전에는 여기서 오늘 만든 영상을 직접 올려 검수할 수 있어요. 32MB까지."),
+      h("div",{class:"row"},h("input",{type:"text",maxlength:"120",placeholder:"영상 제목","aria-label":"영상 제목",on:{input(e){meta.title=e.target.value}}}),
+        h("select",{"aria-label":"채널",on:{change(e){meta.ch=e.target.value}}},h("option",{},"지평부동산"),h("option",{},"집볼레옹")),
+        h("input",{type:"file",accept:"video/*","aria-label":"영상 파일",disabled:!assets||!db||upBusy,on:{change(e){const f=e.target.files[0];if(f)rvUpload(f,meta,null)}}})),
+      upBusy?h("p",{class:"meta"},"올리는 중이에요…"):!assets?h("p",{class:"meta"},"claude.ai에서 로그인해서 열면 올릴 수 있어요."):null),
+    h("p",{class:"note"},"승인한 영상만 지평 유튜브와 틱톡·인스타·쓰레드에 예약돼요. 비승인한 영상은 올리지 않고, 남긴 의견은 다음 영상 만들 때 반영해요.")]}
+
+/* ── 지시·결재 ── */
+const EX={kka:["오늘 연락할 손님을 아침에 더 크게 보여 주세요","만기 3개월 남은 계약을 따로 모아 주세요","매물장 단지 버튼을 많은 순으로"],kkachi:["블로그를 일주일에 3편으로 늘려 주세요","수색8구역 영상을 하나 더 만들어 주세요","쓰레드 글에 홈페이지 주소를 꼭 넣어 주세요"],both:["새 단지가 생기면 매물장과 홍보에 같이 넣어 주세요"]};
+function composer(to){if(to)draft.to=to;const ta=h("textarea",{id:"otext",maxlength:"1000",placeholder:"무엇을 어떻게 고쳤으면 하는지 적어 주세요.","aria-label":"지시 내용"});ta.value=draft.text;ta.addEventListener("input",e=>{draft.text=e.target.value});
+  return h("div",{class:"compose"},h("h2",{},"대표실 지시서"),h("p",{class:"meta"},"보내면 '공돌이 대표 결재 대기'로 쌓여요. 승인되면 클로드가 맡은 사람 이름으로 고쳐요."),
+    h("div",{class:"to",role:"group","aria-label":"받는 사람"},["kka","kkachi","both"].map(k=>h("button",{type:"button","aria-pressed":draft.to===k?"true":"false",on:{click(){draft.to=k;rerender()}}},WHO[k].n,h("small",{}," · "+WHO[k].t)))),
+    ta,h("div",{class:"ex"},EX[draft.to].map(t=>h("button",{type:"button",on:{click(){draft.text=t;const e=$("#otext");if(e){e.value=t;e.focus()}}}},t))),
+    h("div",{class:"acts"},h("button",{class:"btn main",type:"button",id:"osend",disabled:!db,on:{click:sendOrder}},"공돌이 대표에게 결재 올리기"),!db?h("span",{class:"meta"},"클로드에 로그인해서 열면 지시를 저장할 수 있어요."):null))}
+async function sendOrder(){const text=(draft.text||"").trim();if(text.length<2){toast("지시 내용을 적어 주세요");return}
+  const b=$("#osend");b.disabled=true;
+  try{await db.collection("orders").add({to:draft.to,text,by:"박현희 대표",status:"결재 대기",at:Date.now(),memo:"",reply:""});draft.text="";if($("#dlg").open)$("#dlg").close();toast("결재를 올렸어요. 공돌이 대표가 승인하면 시작해요.");rerender()}
+  catch{b.disabled=false;toast("올리지 못했어요. 쓴 글은 그대로 있으니 다시 눌러 주세요.")}}
+function compose(to){if(tab()==="orders"){if(to)draft.to=to;rerender();setTimeout(()=>$("#otext")?.focus(),50);return}
+  const d=$("#dlg");$("#dlgin").replaceChildren(composer(to),h("div",{class:"acts"},h("button",{class:"btn",type:"button",on:{click(){d.close()}}},"닫기")));d.showModal();setTimeout(()=>$("#otext")?.focus(),50)}
+async function decide(e,o,v){const b=e.currentTarget;b.disabled=true;
+  try{await db.doc("orders/"+o.id).update({status:v,decidedAt:Date.now(),memo:(memo[o.id]??o.memo??"").trim(),signer:"공돌이 대표"});toast(v==="승인"?"승인했어요. 클로드가 다음 차례에 고쳐요.":v==="반려"?"반려했어요":"보류했어요")}
+  catch{b.disabled=false;toast("저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.")}}
+function orderDoc(o,short){const w=WHO[o.to]||WHO.kka,dn=o.status!=="결재 대기";
+  const mi=h("input",{type:"text",maxlength:"300",placeholder:"결재 의견 (예: 이번 주 안에만)","aria-label":"결재 의견",value:memo[o.id]??o.memo??"",on:{input(e){memo[o.id]=e.target.value}}});
+  return h("article",{class:"doc"},h("div",{class:"hd"},h("div",{},h("p",{class:"meta num"},mdw(o.at)+" "+hm(o.at)+" · 받는 사람 "+w.n),h("p",{class:"txt"},o.text)),
+      h("div",{class:"stamp2",role:"img","aria-label":"결재란: 기안 박현희 대표, 결재 공돌이 대표 "+o.status},h("div",{},h("b",{},"기안"),h("span",{},"박현희")),h("div",{},h("b",{},"결재"),h("span",{class:o.status==="승인"||o.status==="하는 중"||o.status==="끝남"?"ok":null},o.status==="결재 대기"?"공돌이":o.status==="반려"||o.status==="보류"?o.status:h("em",{},"승인"))),h("div",{},h("b",{},"처리"),h("span",{},pill(o.status,ST[o.status]))))),
+    o.memo&&dn?h("p",{class:"meta",css:{"margin-top":"8px"}},"결재 의견: "+o.memo+(o.decidedAt?" · "+when(o.decidedAt):"")):null,
+    o.reply?h("div",{class:"reply"},h("b",{},w.n+" 답: "),o.reply,o.doneAt?h("small",{}," · "+when(o.doneAt)):null):null,
+    short?null:h("div",{class:"dec"},o.status==="결재 대기"||o.status==="보류"?[mi,h("button",{class:"btn main",type:"button",disabled:!db,on:{click:e=>decide(e,o,"승인")}},"승인"),h("button",{class:"btn",type:"button",disabled:!db,on:{click:e=>decide(e,o,"반려")}},"반려"),o.status!=="보류"?h("button",{class:"btn",type:"button",disabled:!db,on:{click:e=>decide(e,o,"보류")}},"보류"):null]
+      :o.status==="반려"?h("button",{class:"btn",type:"button",disabled:!db,on:{click:e=>decide(e,o,"결재 대기")}},"다시 결재 대기로"):null))}
+function orderList(L,short){if(!OR)return h("p",{class:"empty"},orErr||(db?"지시를 불러오고 있어요.":"클로드에 로그인해서 열면 지시가 보여요."));
+  if(!L.length)return h("p",{class:"empty"},"아직 지시가 없어요. 대표실의 박현희 대표를 눌러 첫 지시를 써 보세요.");
+  return h("div",{},L.map(o=>orderDoc(o,short)))}
+function orders(){const L=(OR||[]).slice().sort((a,b)=>(b.status==="결재 대기")-(a.status==="결재 대기")||b.at-a.at),F=["전체","결재 대기","진행","끝남","반려·보류"];
+  const pick=o=>filt==="전체"||(filt==="결재 대기"&&o.status==="결재 대기")||(filt==="진행"&&(o.status==="승인"||o.status==="하는 중"))||(filt==="끝남"&&o.status==="끝남")||(filt==="반려·보류"&&(o.status==="반려"||o.status==="보류"));
+  return[head(wait().length?"공돌이 대표 결재 "+wait().length+"건":"지시·결재","대표실(박현희 대표)이 까실장·까치비서에게 내린 지시예요. 공돌이 대표가 승인하면 클로드가 \"지평 지시 봐줘\" 때 고치고 답을 남겨요."),
+    flowBar(),
+    h("div",{class:"two sec"},h("div",{},composer()),
+      h("section",{},h("div",{class:"chips",role:"group","aria-label":"거르기"},F.map(f=>h("button",{type:"button","aria-pressed":filt===f?"true":"false",on:{click(){filt=f;rerender()}}},f))),orderList(L.filter(pick))))]}
+
+const VIEW={office,kka,promo,review,orders};
+function rerender(){nav();$("#main").replaceChildren(...[VIEW[tab()]()].flat())}
+const soft=()=>{const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT|VIDEO/.test(a.tagName)||[...document.querySelectorAll("video")].some(v=>!v.paused)){nav();return}rerender()};
+addEventListener("hashchange",()=>{rerender();scrollTo(0,0)});
+setInterval(()=>{if(!$("#dlg").open)soft()},60000);
+async function start(){rerender();
+  try{D=await (await fetch("data.json")).json();$("#stamp").textContent="업데이트 "+when(D.at)}catch{$("#stamp").textContent="자료를 불러오지 못했어요"}
+  soft();
+  try{db=window.claude?.use?await window.claude.use("db"):null}catch{db=null}
+  if(!db){OR=null;orErr="이 화면에서는 지시를 저장할 수 없어요. 클로드 앱이나 claude.ai에 로그인해서 열어 주세요.";soft();return}
+  const late=setTimeout(()=>{orErr="지시를 아직 불러오지 못했어요. 인터넷 연결을 확인해 주세요.";soft()},10000);
+  try{assets=await window.claude.use("assets")}catch{assets=null}
+  const late2=setTimeout(()=>{if(!RV){rvErr="검수할 영상을 아직 불러오지 못했어요.";soft()}},10000);
+  db.collection("reviews").onSnapshot(s=>{clearTimeout(late2);rvErr="";RV=s.docs.map(d=>({requests:[],videos:[],...d.data(),id:d.id}));soft()},()=>{clearTimeout(late2);RV=RV||[];rvErr="검수할 영상을 불러오지 못했어요. 페이지를 새로 열어 주세요.";soft()});
+  db.collection("orders").onSnapshot(s=>{clearTimeout(late);orErr="";OR=s.docs.map(d=>({to:"kka",text:"",status:"결재 대기",at:0,memo:"",reply:"",...d.data(),id:d.id}));soft()},()=>{clearTimeout(late);OR=OR||[];orErr="지시를 불러오지 못했어요. 페이지를 새로 열어 주세요.";soft()});
+  soft()}
+start();
+</script>
+</body></html>

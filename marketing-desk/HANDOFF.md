@@ -71,3 +71,29 @@ memory/style = { rules:[{t, src, at}], examples:{<k>:[{title,text,at}]} }
 - 컴퍼니 '성과' 화면에 마케팅 데스크로 올린 글의 조회수·문의 수 같이 보기
 - SNS별 추천 시간을 지난 성과로 자동 제안
 - 지평부동산 매물에서 바로 캠페인 만들기(매물 카드의 '홍보하기' 버튼)
+
+---
+
+## 지평 컴퍼니 · 영상 검수 (부동산 쇼츠만)
+
+지평 컴퍼니 페이지(https://claude.ai/artifact/WRReejmnCeBqokB4jhQZa2#review) 의 **영상 검수** 탭.
+지평부동산·집볼레옹 쇼츠는 바로 올리지 않고 여기서 사람이 보고 결정한다. 다른 채널(명언·경제·맛집)은 기존대로.
+
+흐름: `검토 대기`(1차 샘플) → 고칠 점 보내기 → `수정 요청` → (PC가 집으면) `수정 중` → 고친 영상 올림 → `최종 확인` → `승인` / `비승인`
+(최종 확인에서 "한 번 더 고쳐 달라고 하기" 를 누르면 다시 `수정 요청`)
+
+### db: `reviews/<id>` (지평 컴퍼니 아티팩트, 소유자만 읽기·쓰기)
+```
+{ title, ch: "지평부동산"|"집볼레옹", file, made(ms),
+  videos:  [{round, asset, at, note}],   // asset = 아티팩트 assets id, 재생은 /_blob/<asset>
+  requests:[{round, at, text}],          // 사장님이 보낸 고칠 점 (예: "0:05 자막이 가격을 가려요")
+  status, decidedAt, memo, updatedAt }
+```
+
+### PC 파이프라인이 할 일 (노트북/PC 세션에서 만들기)
+1. 부동산 쇼츠 렌더 후 **바로 업로드하지 말고**: mp4를 지평 컴퍼니 아티팩트 assets 로 올리고(upload_asset, 32MB 이하)
+   `reviews` 문서 생성 `{status:"검토 대기", videos:[{round:1,asset}], requests:[]}`.
+2. 주기적으로 `status=="수정 요청"` 인 문서 확인 → `수정 중` 으로 바꾸고 마지막 requests.text 반영해 재렌더
+   → 새 asset 업로드, videos 에 `{round:n+1}` 추가, `status:"최종 확인"`.
+3. `승인` → 기존 업로드 스크립트로 예약/업로드, memo 에 결과 URL 남김.
+4. `비승인` → 업로드하지 않음. memo(사유)는 다음 제작 프롬프트에 학습용으로 반영.
