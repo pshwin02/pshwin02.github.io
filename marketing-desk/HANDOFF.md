@@ -1,0 +1,64 @@
+# 공돌이 마케팅 데스크: 이어서 하기
+
+노트북의 Claude에게 이 파일을 먼저 읽어 달라고 하면 됩니다.
+예: "marketing-desk/HANDOFF.md 읽고 마케팅 데스크 이어서 하자"
+
+## 지금 있는 것 (2026-12-10)
+
+- 앱 주소: https://claude.ai/artifact/QNny8FNbit8VjZjNH6XaHV
+- 작품 slug: `bd4d230e-1b5a-4079-bafd-3c5d9a22d9a0`
+- 코드: 이 폴더의 `index.html` (작품에 올린 것과 같음)
+- 브랜치: `claude/beautiful-turing-t33qzt`
+- Claude 데스크톱 앱에서 열면 '앱으로 설치' 버튼으로 따로 창을 띄울 수 있음
+
+### 앱에서 되는 것
+
+1. SNS 고르기: 유튜브 쇼츠(채널 5개), 틱톡, 인스타그램, 쓰레드, 네이버 블로그, 네이버 카페(2곳), 티스토리, 페이스북. 끌어다 놓거나 눌러서 넣음. SNS마다 올릴 시간 따로 설정.
+2. 사진·영상 넣기: 끌어다 놓기. 작품 저장소(assets)에 올라감, 한 파일 32MB까지.
+3. 내용, 말투, 목표 쓰기
+4. '샘플 만들기': Claude가 SNS마다 글(제목, 본문, 해시태그)을 씀. 사진은 4장까지 Claude가 보고 씀.
+5. 아래에서 '고친 샘플 받기'로 계속 고침. 본문을 직접 고쳐도 됨. 버전 20개까지 남고 되돌릴 수 있음.
+6. '확정하고 예약': 캠페인이 `예약` 상태가 되고 SNS마다 `final` 목록이 생김.
+7. 학습: 고쳐 달라고 한 말, 확정할 때 처음 샘플과 최종본을 비교해 뽑은 규칙, SNS별 최근 확정 글 3개를 `memory/style`에 저장하고 다음 샘플에 반영. 화면의 '배운 것'에서 지우거나 직접 넣을 수 있음.
+8. 작성 중인 것은 클라우드 db에 저장. 어느 기기에서 열어도 아래 목록의 '이어서 하기'로 계속할 수 있음.
+
+## 아직 없는 것: 실제 업로드 (다음에 할 일)
+
+앱은 예약 목록만 만든다. SNS에 실제로 올리는 건 컴퓨터의 자동 작업이 해야 한다.
+지금 컴퍼니의 쇼츠 업로드 스크립트(유튜브·틱톡·인스타·쓰레드)를 재사용하면 된다.
+
+### 만들 것: '마케팅 데스크 업로드' 자동 작업 (컴퓨터, 10분마다)
+
+1. 작품 db의 `campaigns`에서 `status == "예약"`인 문서를 읽는다.
+2. 각 문서의 `final[i]` 중 `status == "대기"`이고 `at <= 지금`인 것만 고른다. `"취소"`는 건너뛴다.
+3. `media`의 id마다 `https://claude.ai` 쪽 `/_blob/<id>`로 파일을 받는다(작품 assets). 또는 artifacts 도구의 read_asset으로 받는다.
+4. `k`에 맞는 기존 업로드 방법으로 올린다.
+   - `yt`: 채널 `ch`에 쇼츠. 제목 `title`, 설명 `text` + `tags`
+   - `tt`, `ig`, `th`: 지금 쇼츠 작업이 쓰는 방법 그대로
+   - `blog`, `cafe`, `ts`: 지금 블로그·카페·티스토리 작업이 쓰는 방법 그대로
+   - `fb`: 아직 연결 없음. 실패로 적고 메모 남기기
+5. 결과를 같은 문서의 `results[i] = {status:"올림"|"실패", url, memo, at}`에 적는다. 모두 끝나면 `status: "올림 완료"`.
+6. 실패하면 꽁돌이 방(텔레그램)으로 알린다.
+
+### db 모양
+
+```
+campaigns/<id> = {
+  id, name, brief, tone, goal, status: "작성 중"|"예약"|"올림 완료",
+  targets: [{k, ch, at: "YYYY-MM-DDTHH:MM"(한국 시간)}],
+  media: [{id, url:"/_blob/<id>", type:"image"|"video", name}],
+  versions: [{at, req, note, posts:{"<k>|<ch>": {title, text, tags[]}}}], cur,
+  final: [{k, sns, ch, at(ms), title, text, tags[], media[ids], status:"대기"|"취소"}],
+  results: {<i>: {status, url, memo, at}},   // 업로드 작업이 씀
+  created, updated, confirmed
+}
+memory/style = { rules:[{t, src, at}], examples:{<k>:[{title,text,at}]} }
+```
+
+권한: 주인만 읽고 씀 (`rules: [{path:"", read:"owner", write:"owner"}]`).
+
+## 더 하면 좋은 것
+
+- 컴퍼니 '성과' 화면에 마케팅 데스크로 올린 글의 조회수·문의 수 같이 보기
+- SNS별 추천 시간을 지난 성과로 자동 제안
+- 지평부동산 매물에서 바로 캠페인 만들기(매물 카드의 '홍보하기' 버튼)

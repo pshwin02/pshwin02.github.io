@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공돌이 마케팅 데스크</title>
+<meta name="claude:search" content="SNS 마케팅 글을 한 번에 만드는 작업대. 올릴 SNS를 끌어다 놓고 사진과 영상, 알리고 싶은 내용을 넣으면 SNS마다 샘플 글이 나오고, 아래에서 계속 고친 뒤 확정하면 SNS별로 정한 시간에 올라가도록 예약돼요. 고친 내용을 배워서 다음 샘플에 반영해요. 소셜 미디어 예약 게시, 콘텐츠 캘린더와 비슷해요.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<style>
+/* VOICE 일하는 도구, 방송국 편성 데스크처럼 또렷하게
+   IDEA 송출 편성표: 왼쪽에서 채널과 재료를 고르고, 오른쪽 모니터에 샘플이 뜨고, 아래 편성표에 시간이 박힌다
+   PICTURE SNS마다 휴대폰 화면처럼 보이는 샘플 카드가 오른쪽을 채움
+   COLOUR 흰 종이와 짙은 먹색, 공돌이 노랑 하나, SNS 색은 작은 표시로만
+   TYPE Noto Sans KR 한 가지, 굵기로 위계
+   LAYOUT 넓은 화면 두 칸(준비 | 샘플), 아래 편성표. 휴대폰은 위에서 아래로 한 줄 */
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ec,#121317);--paper:light-dark(#fff,#1b1c21);--ink:light-dark(#15171c,#eceae4);--sub:light-dark(#686a70,#a3a4aa);--line:light-dark(#e2dfd7,#2e2f35);--sunk:light-dark(#f6f5f1,#17181c);--acc:#ffcd3c;--acc-ink:#15171c;--hot:light-dark(#d23a22,#ff7a62);--good:light-dark(#18794a,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.top{position:sticky;top:0;z-index:20;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px max(4vw,16px);background:var(--paper);border-bottom:1px solid var(--line)}
+.mark{font-weight:800;font-size:19px;letter-spacing:-.03em;display:flex;gap:8px;align-items:center}
+.mark i{width:26px;height:26px;border-radius:7px;background:var(--acc);display:grid;place-items:center;font-style:normal;color:var(--acc-ink);font-size:14px}
+.top .st{color:var(--sub);font-size:14px;margin-left:auto}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:10px;min-height:44px;padding:0 16px;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.main{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:700}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;padding:20px max(4vw,16px);max-width:1440px;margin:0 auto}
+.col{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.col h2{font-size:18px;font-weight:700;letter-spacing:-.02em;display:flex;gap:8px;align-items:baseline}
+.col h2 b{color:var(--sub);font-weight:500;font-size:14px}
+.sep{border-top:1px solid var(--line);margin:6px 0}
+.drawer{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;gap:7px;align-items:center;border:1px solid var(--line);background:var(--sunk);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:500;min-height:40px;cursor:grab;user-select:none}
+.chip:hover{border-color:var(--ink)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:12px;min-height:88px;transition:background .15s,border-color .15s}
+.drop.over{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.empty{color:var(--sub);font-size:14px;text-align:center;padding:16px 8px}
+.tg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.tg:first-child{border-top:0}
+.tg .nm{font-weight:700;display:flex;gap:8px;align-items:center}
+.tg .ctl{grid-column:2/4;display:flex;gap:6px;flex-wrap:wrap}
+.tg select,.tg input{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:0 8px;font-size:15px}
+.tg input{flex:1 1 190px}
+.x{border:0;background:none;color:var(--sub);font-size:20px;width:36px;height:36px;border-radius:8px}
+.x:hover{background:var(--sunk);color:var(--ink)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.th{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--sunk)}
+.th img,.th video{width:100%;height:100%;object-fit:cover;display:block}
+.th span{position:absolute;left:5px;bottom:5px;background:#000a;color:#fff;font-size:12px;padding:1px 6px;border-radius:5px}
+.th .x{position:absolute;right:2px;top:2px;background:#000a;color:#fff;width:28px;height:28px;font-size:16px}
+label.lb{display:flex;flex-direction:column;gap:6px;font-weight:500;font-size:15px}
+textarea,input.tx,select.tx{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:10px 12px;font-size:16px;width:100%}
+textarea{min-height:120px;resize:vertical;line-height:1.6}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.phead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.phead span{color:var(--sub);font-size:14px}
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.post{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--paper);display:flex;flex-direction:column}
+.post .hd{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:700;font-size:15px}
+.post .hd small{margin-left:auto;color:var(--sub);font-weight:500;font-size:13px;white-space:nowrap}
+.post .bar{height:4px;background:var(--c)}
+.post .med{display:flex;gap:2px;overflow-x:auto;scroll-snap-type:x mandatory;background:#000}
+.post .med>*{flex:0 0 100%;aspect-ratio:4/5;object-fit:cover;scroll-snap-align:start;display:block}
+.post .bd{padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px}
+.post input,.post textarea{border:1px solid transparent;border-radius:8px;padding:6px 8px;background:var(--sunk);width:100%;font-size:15px}
+.post input:focus,.post textarea:focus{border-color:var(--line);background:var(--paper)}
+.post .ti{font-weight:700}
+.post textarea{min-height:150px}
+.post .tags{color:light-dark(#1f5fb4,#7fb0ff)}
+.post .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--sub)}
+.post .ft .over{color:var(--hot);font-weight:700}
+.ph{border:2px dashed var(--line);border-radius:14px;padding:40px 20px;text-align:center;color:var(--sub)}
+.ph b{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+.fix{display:flex;flex-direction:column;gap:8px;background:var(--sunk);border-radius:12px;padding:12px}
+.fix textarea{min-height:70px}
+.quick{display:flex;flex-wrap:wrap;gap:6px}
+.quick button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 12px;font-size:14px;min-height:36px}
+.quick button:hover{border-color:var(--ink)}
+.hist{list-style:none;margin:0;padding:0;display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.hist button{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:6px 10px;font-size:13px;text-align:left;white-space:nowrap;min-height:44px}
+.hist button[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:2px solid var(--ink);padding-top:14px}
+.go p{flex:1 1 220px;color:var(--sub);font-size:14px}
+.band{padding:8px max(4vw,16px) 48px;max-width:1440px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px}
+.box h2{font-size:18px;margin-bottom:10px}
+.q{border-top:1px solid var(--line);padding:12px 0}
+.q:first-of-type{border-top:0}
+.q .qh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.q .qh b{font-size:16px}
+.q .qh small{color:var(--sub)}
+.q .qh .btn{margin-left:auto}
+.q ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.q li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.pill{font-size:13px;font-weight:700;white-space:nowrap}
+.pill.wait{color:var(--sub)}.pill.ok{color:var(--good)}.pill.bad{color:var(--hot)}
+.learn li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.learn li:first-child{border-top:0}
+.learn small{display:block;color:var(--sub);font-size:13px}
+.learn ul{list-style:none;margin:0;padding:0}
+.note{color:var(--sub);font-size:13.5px;margin-top:10px}
+.busy{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(1turn)}}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100vw - 24px));background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:#000a}
+.dl{padding:22px;display:flex;flex-direction:column;gap:12px}
+.dl h3{font-size:20px}
+.dl ul{margin:0;padding-left:18px}
+.dl .row{justify-content:flex-end}.dl .row>*{flex:0 0 auto}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:10px;z-index:40;max-width:calc(100vw - 32px);font-size:15px}
+@media(max-width:900px){.desk,.band{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.col,.box{padding:16px;border-radius:12px}.posts{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<header class="top">
+  <div class="mark"><i>공</i>공돌이 마케팅 데스크</div>
+  <span class="st" id="st">불러오는 중</span>
+  <button class="btn sm" id="inst" hidden>앱으로 설치</button>
+  <button class="btn sm" id="new">새로 만들기</button>
+</header>
+
+<main class="desk">
+  <section class="col" aria-label="준비">
+    <h2>1. 어디에 올릴까요 <b>끌어다 놓거나 눌러요</b></h2>
+    <div class="drawer" id="drawer"></div>
+    <div class="drop" id="targets" aria-label="올릴 곳"></div>
+    <div class="row"><button class="btn sm" id="sameTime">모두 첫 번째와 같은 시간</button></div>
+    <div class="sep"></div>
+    <h2>2. 사진·영상 <b>끌어다 놓거나 눌러서 고르기</b></h2>
+    <label class="drop" id="mdrop"><input type="file" id="mfile" accept="image/*,video/*" multiple hidden><div class="empty" id="mempty">여기로 사진이나 영상을 끌어 오세요. 한 파일에 32MB까지예요.</div><div class="thumbs" id="thumbs"></div></label>
+    <div class="sep"></div>
+    <h2>3. 알리고 싶은 내용</h2>
+    <label class="lb">이름 (나만 봐요)<input class="tx" id="name" maxlength="80" placeholder="예: 아트포레자이 84㎡ 전세 홍보"></label>
+    <label class="lb">내용<textarea id="brief" maxlength="4000" placeholder="예: DMC아트포레자이 84㎡ 전세 새로 나왔어요. 남향, 고층, 1월 입주 가능. 문의는 카톡 오픈채팅으로. 전화 02-304-8489."></textarea></label>
+    <div class="row">
+      <label class="lb">말투<select class="tx" id="tone"><option>친근하게</option><option>믿음직하게</option><option>짧고 강하게</option><option>재미있게</option><option>차분한 정보형</option></select></label>
+      <label class="lb">목표<select class="tx" id="goal"><option>문의 늘리기</option><option>조회수 늘리기</option><option>구독·팔로우</option><option>가게·사이트 방문</option></select></label>
+    </div>
+    <button class="btn main" id="make">샘플 만들기</button>
+  </section>
+
+  <section class="col" aria-label="샘플">
+    <div class="phead"><h2>4. 샘플</h2><span id="ver"></span></div>
+    <div class="posts" id="posts"></div>
+    <form class="fix" id="fix">
+      <label class="lb">이렇게 고쳐 주세요<textarea id="req" maxlength="1000" placeholder="예: 첫 줄을 더 세게, 해시태그는 5개만, 인스타는 줄바꿈 많이"></textarea></label>
+      <div class="quick" id="quick"></div>
+      <div class="row"><button class="btn dark" type="submit" id="fixBtn">고친 샘플 받기</button></div>
+    </form>
+    <ol class="hist" id="hist" aria-label="버전"></ol>
+    <div class="go"><p id="goTxt">샘플을 만들면 여기서 확정할 수 있어요.</p><button class="btn main" id="ok" disabled>확정하고 예약</button></div>
+  </section>
+</main>
+
+<section class="band">
+  <div class="box"><h2>예약·올린 것, 작성 중</h2><div id="queue"><p class="empty">아직 없어요.</p></div>
+    <p class="note">확정한 글은 공돌이 컴퓨터의 자동 작업이 정한 시간에 SNS마다 올리고, 결과(올림·실패와 주소)를 여기에 적어요. 컴퓨터가 꺼져 있으면 켜질 때 늦게 올라가요.</p></div>
+  <div class="box learn"><h2>배운 것 <span id="lnN" class="pill wait"></span></h2>
+    <ul id="learn"></ul>
+    <form id="lnAdd" class="row" style="margin-top:10px"><input class="tx" id="lnTxt" maxlength="200" placeholder="직접 규칙 넣기: 예) 전화번호는 맨 끝에"><button class="btn sm" type="submit" style="flex:0 0 auto">넣기</button></form>
+    <p class="note">고쳐 달라고 한 말과 확정한 글을 보고 배워서 다음 샘플에 먼저 반영해요. 틀린 건 지우세요.</p></div>
+</section>
+
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const P={
+  yt:{n:"유튜브 쇼츠",c:"#ff0033",lim:5000,ti:1,t:"18:00",chs:["지평부동산","집볼레옹","공돌이의 명언 이야기","공돌이의 경제이야기","공돌이의 맛집 이야기"],hint:"제목 100자 안에 검색어 앞쪽, 설명 2~3줄, 해시태그 3개"},
+  tt:{n:"틱톡",c:"#25c2d9",lim:2200,t:"21:00",hint:"한두 줄로 짧게, 해시태그 3~5개"},
+  ig:{n:"인스타그램",c:"#d62976",lim:2200,t:"12:00",hint:"첫 줄에서 멈추게, 줄바꿈 많이, 해시태그 5~15개"},
+  th:{n:"쓰레드",c:"#7a7a80",lim:500,t:"08:30",hint:"500자 안, 대화하듯, 해시태그 1개"},
+  blog:{n:"네이버 블로그",c:"#03c75a",lim:20000,ti:1,t:"07:00",hint:"검색어를 제목 앞쪽에, 소제목 3~5개 있는 긴 글"},
+  cafe:{n:"네이버 카페",c:"#1ec800",lim:20000,ti:1,t:"07:30",chs:["지평부동산 카페","공돌이의 경제이야기 카페"],hint:"카페 회원에게 말하듯, 제목 + 본문"},
+  ts:{n:"티스토리",c:"#eb531f",lim:20000,ti:1,t:"09:00",hint:"정보형 글, 제목과 소제목"},
+  fb:{n:"페이스북",c:"#1877f2",lim:5000,t:"19:00",hint:"두세 문단, 링크 한 개"}
+};
+const QUICK=["더 짧게","첫 줄 더 세게","더 친근하게","해시태그 줄이기","연락처 꼭 넣기","광고 티 덜 나게"];
+const p2=n=>String(n).padStart(2,"0");
+const loc=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())+"T"+p2(d.getHours())+":"+p2(d.getMinutes());
+const when=ms=>{const d=new Date(ms);return (d.getMonth()+1)+"/"+d.getDate()+" "+"일월화수목금토"[d.getDay()]+" "+p2(d.getHours())+":"+p2(d.getMinutes())};
+const key=t=>t.k+(t.ch?"|"+t.ch:"");
+const label=t=>P[t.k].n+(t.ch?" · "+t.ch:"");
+const blank=()=>({id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:"",targets:[],media:[],brief:"",tone:"친근하게",goal:"문의 늘리기",versions:[],cur:-1,status:"작성 중",created:Date.now(),updated:Date.now()});
+let S=blank(),db=null,assets=null,sample=null,list=[],learn={rules:[],examples:{}},touched=false,busy=false,saveT=0;
+const files=new Map();
+function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200)}
+function st(t){$("#st").textContent=t}
+const plain=o=>JSON.parse(JSON.stringify(o));
+function save(now){touched=true;S.updated=Date.now();clearTimeout(saveT);st("저장 중");
+  const go=async()=>{try{localStorage.setItem("mk.draft",JSON.stringify(S));localStorage.setItem("mk.cur",S.id)}catch(e){}
+    if(!db){st("이 기기에만 저장됨");return}
+    try{await db.doc("campaigns/"+S.id).set(plain(S));st("저장됨 "+when(Date.now()).slice(-5))}catch(e){st("저장 못 함, 다시 시도해요");saveT=setTimeout(go,5000)}};
+  if(now)return go();saveT=setTimeout(go,800)}
+function saveLearn(){if(db)db.doc("memory/style").set(plain(learn)).catch(()=>toast("배운 것을 저장하지 못했어요"));renderLearn()}
+function addRule(t,src){t=String(t||"").trim().slice(0,200);if(!t||learn.rules.some(r=>r.t===t))return;learn.rules.unshift({t,src,at:Date.now()});learn.rules=learn.rules.slice(0,40)}
+
+/* 1. 올릴 곳 */
+function drawer(){$("#drawer").innerHTML=Object.entries(P).map(([k,p])=>`<button type="button" class="chip" draggable="true" data-k="${k}" style="--c:${p.c}"><span class="dot"></span>${esc(p.n)} +</button>`).join("")}
+function defTime(k){const d=new Date();d.setDate(d.getDate()+1);const [h,m]=P[k].t.split(":");d.setHours(+h,+m,0,0);return loc(d)}
+function addTarget(k){const p=P[k],used=S.targets.filter(t=>t.k===k).map(t=>t.ch);const ch=p.chs?(p.chs.find(c=>!used.includes(c))||p.chs[0]):"";
+  if(!p.chs&&used.length){toast(p.n+"은 이미 들어가 있어요");return}
+  S.targets.push({k,ch,at:defTime(k)});renderTargets();renderPosts();save()}
+function renderTargets(){const T=S.targets;
+  $("#targets").innerHTML=T.length?T.map((t,i)=>`<div class="tg" style="--c:${P[t.k].c}"><span class="dot"></span><span class="nm">${esc(P[t.k].n)}</span><button type="button" class="x" data-rm="${i}" aria-label="${esc(P[t.k].n)} 빼기">×</button>
+    <div class="ctl">${P[t.k].chs?`<select data-ch="${i}" aria-label="채널">${P[t.k].chs.map(c=>`<option${c===t.ch?" selected":""}>${esc(c)}</option>`).join("")}</select>`:""}<input type="datetime-local" data-at="${i}" value="${esc(t.at)}" aria-label="${esc(P[t.k].n)} 올릴 시간"></div></div>`).join("")
+    :`<p class="empty">위에서 SNS를 여기로 끌어 오세요. 눌러도 들어가요.<br>유튜브와 카페는 채널을 골라 여러 번 넣을 수 있어요.</p>`}
+$("#drawer").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b)addTarget(b.dataset.k)});
+$("#drawer").addEventListener("dragstart",e=>{const b=e.target.closest("[data-k]");if(b)e.dataTransfer.setData("text/plain","sns:"+b.dataset.k)});
+const tz=$("#targets");
+tz.addEventListener("dragover",e=>{e.preventDefault();tz.classList.add("over")});
+tz.addEventListener("dragleave",()=>tz.classList.remove("over"));
+tz.addEventListener("drop",e=>{e.preventDefault();tz.classList.remove("over");const v=e.dataTransfer.getData("text/plain");if(v.startsWith("sns:")&&P[v.slice(4)])addTarget(v.slice(4))});
+tz.addEventListener("click",e=>{const r=e.target.closest("[data-rm]");if(r){S.targets.splice(+r.dataset.rm,1);renderTargets();renderPosts();save()}});
+tz.addEventListener("change",e=>{const c=e.target.dataset.ch,a=e.target.dataset.at;
+  if(c!=null){const t=S.targets[+c],nk=t.k+"|"+e.target.value;if(S.targets.some(o=>o!==t&&key(o)===nk)){toast("같은 채널이 이미 있어요");e.target.value=t.ch;return}t.ch=e.target.value;renderPosts()}
+  if(a!=null)S.targets[+a].at=e.target.value;save()});
+$("#sameTime").onclick=()=>{if(S.targets.length<2)return;S.targets.forEach(t=>t.at=S.targets[0].at);renderTargets();save()};
+
+/* 2. 사진·영상 */
+async function addFiles(fl){for(const f of fl){if(!/^(image|video)\//.test(f.type)){toast(f.name+"은 사진이나 영상이 아니에요");continue}
+    if(f.size>32*1024*1024){toast(f.name+"은 32MB보다 커요");continue}
+    const m={id:"local-"+Math.random().toString(36).slice(2),url:URL.createObjectURL(f),type:f.type.startsWith("video")?"video":"image",name:f.name,up:!!assets};
+    S.media.push(m);files.set(m.id,f);renderMedia();
+    if(assets){try{const r=await assets.upload(f);files.set(r.id,f);Object.assign(m,{id:r.id,url:r.url,up:false})}catch(e){m.up=false;m.fail=true;toast(f.name+" 저장 실패. 이 화면에서만 보여요")}renderMedia();renderPosts();save()}
+    else{renderPosts();toast("사진 저장소에 연결되지 않아 이 화면에서만 보여요")}}}
+function renderMedia(){$("#mempty").hidden=S.media.length>0;
+  $("#thumbs").innerHTML=S.media.map((m,i)=>{const u=/^(blob:|\/_blob\/|https:)/.test(m.url)?m.url:"";
+    return `<div class="th">${m.type==="video"?`<video src="${esc(u)}" muted preload="metadata"></video><span>영상</span>`:`<img src="${esc(u)}" alt="${esc(m.name)}">`}${m.up?`<span>올리는 중</span>`:""}<button type="button" class="x" data-mrm="${i}" aria-label="${esc(m.name)} 빼기">×</button></div>`}).join("")}
+const md=$("#mdrop");
+$("#mfile").onchange=e=>{addFiles([...e.target.files]);e.target.value=""};
+md.addEventListener("dragover",e=>{e.preventDefault();md.classList.add("over")});
+md.addEventListener("dragleave",()=>md.classList.remove("over"));
+md.addEventListener("drop",e=>{e.preventDefault();md.classList.remove("over");if(e.dataTransfer.files.length)addFiles([...e.dataTransfer.files])});
+$("#thumbs").addEventListener("click",e=>{const r=e.target.closest("[data-mrm]");if(r){e.preventDefault();S.media.splice(+r.dataset.mrm,1);renderMedia();renderPosts();save()}});
+
+/* 3. 내용 */
+for(const id of ["name","brief","tone","goal"])$("#"+id).addEventListener("input",e=>{S[id]=e.target.value;save()});
+function fillForm(){$("#name").value=S.name;$("#brief").value=S.brief;$("#tone").value=S.tone;$("#goal").value=S.goal;renderTargets();renderMedia();renderPosts()}
+
+/* 4. 샘플 만들기와 고치기 */
+const curV=()=>S.versions[S.cur];
+async function imgs(){if(!sample)return[];let ok=false;try{ok=!!(await sample.limits())?.images}catch(e){}if(!ok)return[];
+  const out=[];for(const m of S.media.filter(m=>m.type==="image").slice(0,4)){let b=files.get(m.id);if(!b&&/^\/_blob\//.test(m.url)){try{b=await (await fetch(m.url)).blob()}catch(e){}}if(b)out.push(b)}return out}
+function prompt(req){const T=S.targets.map(t=>({key:key(t),sns:P[t.k].n,channel:t.ch||"",rule:P[t.k].hint,limit:P[t.k].lim,title:!!P[t.k].ti}));
+  const ex=S.targets.map(t=>(learn.examples[t.k]||[]).slice(0,2).map(x=>"["+P[t.k].n+" 예시] "+(x.title?x.title+" / ":"")+x.text.slice(0,500))).flat();
+  return ["너는 한국 SNS 마케팅 글을 쓰는 사람이야. 아래 재료로 SNS마다 맞는 게시글을 써.",
+    "지킬 것: 가격, 전화번호, 주소, 날짜, 숫자는 '내용'에 있는 것만 써. 없는 사실, 후기, 효과를 지어내지 마. 이모지는 글 하나에 2개까지. 쉬운 한국어.",
+    learn.rules.length?"이 사람이 전에 고쳐 달라고 한 것(꼭 반영):\n- "+learn.rules.slice(0,20).map(r=>r.t).join("\n- "):"",
+    ex.length?"이 사람이 확정했던 글(말투를 따라 해):\n"+ex.join("\n"):"",
+    "목표: "+S.goal+" / 말투: "+S.tone,
+    "내용:\n"+S.brief,
+    "사진·영상: "+(S.media.length?S.media.map(m=>(m.type==="video"?"영상 ":"사진 ")+m.name).join(", "):"없음"),
+    "올릴 곳(JSON): "+JSON.stringify(T),
+    req&&curV()?"지금 글(JSON): "+JSON.stringify(curV().posts)+"\n고칠 점: "+req+"\n고칠 점과 상관없는 부분은 그대로 둬.":"",
+    'JSON으로만 답해: {"posts":[{"key":"올릴 곳의 key 그대로","title":"제목, title이 false면 빈 문자열","text":"본문, 해시태그 빼고","tags":["#태그"]}],"note":"무엇을 했는지 한 줄"}'
+  ].filter(Boolean).join("\n\n")}
+async function gen(req){
+  if(busy)return;if(!sample){toast("이 화면에서는 샘플을 만들 수 없어요. claude.ai에서 열어 주세요.");return}
+  if(!S.targets.length){toast("올릴 SNS를 먼저 넣어 주세요");return}
+  if(!S.brief.trim()){toast("알리고 싶은 내용을 써 주세요");$("#brief").focus();return}
+  busy=true;setBusy();
+  try{const images=await imgs();let v;
+    try{v=await sample.json(prompt(req),{images,modelTier:"default"})}catch(e){if(e&&e.code)throw e;const r=await sample(prompt(req),{images});v=JSON.parse(r.text.slice(r.text.indexOf("{"),r.text.lastIndexOf("}")+1))}
+    const posts={};for(const p of (v&&v.posts)||[]){const t=S.targets.find(t=>key(t)===p.key);if(!t)continue;
+      posts[p.key]={title:String(p.title||"").slice(0,P[t.k].ti?200:0),text:String(p.text||"").slice(0,P[t.k].lim),tags:(Array.isArray(p.tags)?p.tags:[]).map(x=>String(x).trim()).filter(Boolean).slice(0,30)}}
+    if(!Object.keys(posts).length)throw{message:"빈 답"};
+    if(req)addRule(req,"고쳐 달라고 한 말");
+    S.versions.push({at:Date.now(),req:req||"처음 샘플",note:String(v.note||"").slice(0,200),posts});
+    if(S.versions.length>20)S.versions.splice(0,S.versions.length-20);
+    S.cur=S.versions.length-1;$("#req").value="";renderPosts();save();if(req)saveLearn()}
+  catch(e){toast(e&&e.code==="rate_limited"?"잠시 뒤 다시 눌러 주세요":e&&e.code==="not_granted"?"Claude 사용을 허락해야 샘플을 만들 수 있어요":"샘플을 받지 못했어요. 다시 눌러 주세요")}
+  finally{busy=false;setBusy()}}
+function setBusy(){$("#make").innerHTML=busy?'<span class="busy"></span>만드는 중':"샘플 만들기";$("#fixBtn").innerHTML=busy?'<span class="busy"></span>고치는 중':"고친 샘플 받기";$("#make").disabled=$("#fixBtn").disabled=busy}
+$("#make").onclick=()=>gen("");
+$("#fix").onsubmit=e=>{e.preventDefault();const r=$("#req").value.trim();if(!curV()){gen("");return}if(!r){toast("고칠 점을 적거나 아래 버튼을 눌러 주세요");return}gen(r)};
+$("#quick").innerHTML=QUICK.map(q=>`<button type="button">${esc(q)}</button>`).join("");
+$("#quick").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const r=$("#req");r.value=(r.value.trim()?r.value.trim()+", ":"")+b.textContent;r.focus()});
+function renderPosts(){const v=curV();
+  $("#ver").textContent=v?"버전 "+(S.cur+1)+" / "+S.versions.length+(v.note?" · "+v.note:""):"";
+  if(!v){$("#posts").innerHTML=`<div class="ph" style="grid-column:1/-1"><b>여기에 SNS마다 샘플이 떠요</b>올릴 곳, 사진·영상, 내용을 넣고 '샘플 만들기'를 눌러 주세요.${learn.rules.length?"<br>배운 것 "+learn.rules.length+"가지를 먼저 반영해요.":""}</div>`}
+  else{const med=S.media.filter(m=>/^(blob:|\/_blob\/|https:)/.test(m.url));
+    $("#posts").innerHTML=S.targets.map(t=>{const k=key(t),p=v.posts[k],P0=P[t.k];
+      if(!p)return `<article class="post" style="--c:${P0.c}"><div class="bar"></div><div class="hd"><span class="dot"></span>${esc(label(t))}</div><div class="bd"><p class="empty">이 SNS 샘플이 없어요. '고친 샘플 받기'를 누르면 만들어요.</p></div></article>`;
+      const n=(p.text+(p.tags.length?"\n\n"+p.tags.join(" "):"")).length;
+      return `<article class="post" style="--c:${P0.c}"><div class="bar"></div><div class="hd"><span class="dot"></span>${esc(label(t))}<small>${t.at?esc(when(new Date(t.at).getTime())):"시간 없음"}</small></div>
+      ${med.length?`<div class="med">${med.slice(0,6).map(m=>m.type==="video"?`<video src="${esc(m.url)}" muted controls preload="metadata"></video>`:`<img src="${esc(m.url)}" alt="">`).join("")}</div>`:""}
+      <div class="bd">${P0.ti?`<input class="ti" data-f="title" data-k="${esc(k)}" value="${esc(p.title)}" aria-label="제목" maxlength="200">`:""}
+      <textarea data-f="text" data-k="${esc(k)}" aria-label="${esc(P0.n)} 본문">${esc(p.text)}</textarea>
+      <input class="tags" data-f="tags" data-k="${esc(k)}" value="${esc(p.tags.join(" "))}" aria-label="해시태그">
+      <div class="ft"><span class="${n>P0.lim?"over":""}">${n.toLocaleString()} / ${P0.lim.toLocaleString()}자</span><button type="button" class="btn sm" data-copy="${esc(k)}">복사</button></div></div></article>`}).join("")}
+  $("#hist").innerHTML=S.versions.map((x,i)=>`<li><button type="button" data-v="${i}"${i===S.cur?' aria-current="true"':""}>버전 ${i+1} · ${esc(x.req.slice(0,14))}<br><small>${esc(when(x.at).slice(-5))}</small></button></li>`).join("");
+  const missing=S.targets.filter(t=>!v||!v.posts[key(t)]).length,noTime=S.targets.filter(t=>!t.at).length;
+  $("#ok").disabled=!v||missing>0||noTime>0||!S.targets.length;
+  $("#goTxt").textContent=!v?"샘플을 만들면 여기서 확정할 수 있어요.":missing?"샘플이 없는 SNS가 "+missing+"곳 있어요.":noTime?"시간을 정하지 않은 SNS가 있어요.":S.targets.length+"곳에 정한 시간마다 올라가요. 본문은 직접 고쳐도 돼요."}
+$("#posts").addEventListener("input",e=>{const f=e.target.dataset.f,k=e.target.dataset.k,v=curV();if(!f||!v||!v.posts[k])return;
+  v.posts[k][f]=f==="tags"?e.target.value.split(/\s+/).filter(Boolean):e.target.value;v.edited=true;save()});
+$("#posts").addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(!b)return;const p=curV().posts[b.dataset.copy];
+  navigator.clipboard.writeText((p.title?p.title+"\n\n":"")+p.text+(p.tags.length?"\n\n"+p.tags.join(" "):"")).then(()=>toast("복사했어요"),()=>toast("복사하지 못했어요"))});
+$("#hist").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b){S.cur=+b.dataset.v;renderPosts();save()}});
+
+/* 확정 */
+$("#ok").onclick=()=>{const d=$("#dlg"),past=S.targets.filter(t=>new Date(t.at).getTime()<Date.now());
+  d.innerHTML=`<div class="dl"><h3>이대로 예약할까요?</h3><ul>${S.targets.map(t=>`<li><b>${esc(label(t))}</b> · ${esc(when(new Date(t.at).getTime()))}</li>`).join("")}</ul>
+  ${past.length?`<p style="color:var(--hot)">${past.length}곳은 이미 지난 시간이라 컴퓨터가 보는 즉시 올라가요.</p>`:""}
+  <p class="note">사진·영상 ${S.media.length}개를 함께 올려요. 확정한 뒤에도 시간이 되기 전에는 취소할 수 있어요.</p>
+  <div class="row"><button class="btn" type="button" data-c>돌아가기</button><button class="btn main" type="button" data-y>예약 확정</button></div></div>`;
+  d.querySelector("[data-c]").onclick=()=>d.close();
+  d.querySelector("[data-y]").onclick=async()=>{d.close();await confirmIt()};d.showModal()};
+async function confirmIt(){const v=curV();
+  if(S.media.some(m=>!/^\/_blob\//.test(m.url))){toast("저장되지 않은 사진·영상이 있어요. 빼거나 다시 넣어 주세요");return}
+  S.final=S.targets.map(t=>{const p=v.posts[key(t)];return{k:t.k,sns:P[t.k].n,ch:t.ch||"",at:new Date(t.at).getTime(),title:p.title,text:p.text,tags:p.tags,media:S.media.map(m=>m.id),status:"대기"}});
+  S.status="예약";S.confirmed=Date.now();await save(true);
+  for(const t of S.targets){const p=v.posts[key(t)],arr=(learn.examples[t.k]||[]).filter(x=>x.text!==p.text);arr.unshift({title:p.title,text:p.text,at:Date.now()});learn.examples[t.k]=arr.slice(0,3)}
+  saveLearn();toast("예약했어요. 정한 시간에 올라가요");learnDiff(S.versions[0],v);S=blank();fillForm()}
+async function learnDiff(a,b){if(!sample||!a||!b||a===b)return;
+  try{const r=await sample.json("SNS 글의 처음 샘플과 사람이 확정한 최종본이야. 사람이 어떤 쪽으로 바꿨는지 다음에도 쓸 수 있는 짧은 규칙 1~3개로 써. 바뀐 게 거의 없으면 빈 배열. JSON으로만: {\"rules\":[\"...\"]}\n\n처음: "+JSON.stringify(a.posts)+"\n\n최종: "+JSON.stringify(b.posts),{modelTier:"quick"});
+    const rs=(r&&r.rules||[]).slice(0,3);rs.forEach(t=>addRule(t,"확정한 글에서"));if(rs.length){saveLearn();toast("이번 수정에서 "+rs.length+"가지를 배웠어요")}}catch(e){}}
+
+/* 목록 */
+function renderQueue(){const L=list.filter(c=>c.id!==S.id||c.status!=="작성 중");
+  if(!L.length){$("#queue").innerHTML=`<p class="empty">아직 없어요.</p>`;return}
+  const now=Date.now(),R={"대기":"wait","올림":"ok","실패":"bad","취소":"wait"};
+  $("#queue").innerHTML=L.map(c=>{const draft=c.status==="작성 중";
+    return `<div class="q"><div class="qh"><b>${esc(c.name||(c.brief||"").slice(0,24)||"이름 없음")}</b><small>${draft?"작성 중 · "+esc(when(c.updated)):"확정 "+esc(when(c.confirmed||c.updated))}</small>
+    ${draft?`<button class="btn sm dark" type="button" data-open="${esc(c.id)}">이어서 하기</button>`:`<button class="btn sm" type="button" data-copyc="${esc(c.id)}">다시 쓰기</button>`}</div>
+    ${draft?"":`<ul>${(c.final||[]).map((f,i)=>{const r=(c.results&&c.results[i])||{},s=r.status||f.status||"대기",u=/^https:\/\//.test(r.url||"")?r.url:"";
+      return `<li><span class="dot" style="--c:${(P[f.k]||{}).c||"#999"}"></span><span>${esc(f.sns+(f.ch?" · "+f.ch:""))} · ${esc(when(f.at))}${r.memo?` <small class="pill bad">${esc(r.memo)}</small>`:""}</span>
+      <span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">보기</a> `:""}<span class="pill ${R[s]||"wait"}">${esc(s)}</span>${s==="대기"&&f.at>now?` <button class="btn sm" type="button" data-cancel="${esc(c.id)}" data-i="${i}">취소</button>`:""}</span></li>`}).join("")}</ul>`}</div>`}).join("")}
+$("#queue").addEventListener("click",async e=>{const o=e.target.closest("[data-open]"),cp=e.target.closest("[data-copyc]"),cn=e.target.closest("[data-cancel]");
+  if(o){const c=list.find(x=>x.id===o.dataset.open);if(c){await save(true);S=plain(c);fillForm();renderQueue();scrollTo({top:0,behavior:"smooth"})}}
+  if(cp){const c=list.find(x=>x.id===cp.dataset.copyc);if(c){S=Object.assign(blank(),{name:(c.name||"")+" (다시)",brief:c.brief,tone:c.tone,goal:c.goal,media:c.media||[],targets:(c.targets||[]).map(t=>({...t,at:defTime(t.k)}))});fillForm();save();scrollTo({top:0,behavior:"smooth"})}}
+  if(cn&&db){const c=list.find(x=>x.id===cn.dataset.cancel);if(!c)return;const fin=plain(c.final);fin[+cn.dataset.i].status="취소";
+    try{await db.doc("campaigns/"+c.id).update({final:fin});toast("취소했어요")}catch(er){toast("취소하지 못했어요")}}});
+function renderLearn(){$("#lnN").textContent=learn.rules.length?learn.rules.length+"가지":"";
+  $("#learn").innerHTML=learn.rules.length?learn.rules.map((r,i)=>`<li><span>${esc(r.t)}<small>${esc(r.src||"")} · ${esc(when(r.at))}</small></span><button class="x" type="button" data-lr="${i}" aria-label="지우기">×</button></li>`).join(""):`<li><span class="empty" style="padding:6px 0;text-align:left">아직 배운 게 없어요. 샘플을 고치면 쌓여요.</span></li>`}
+$("#learn").addEventListener("click",e=>{const b=e.target.closest("[data-lr]");if(b){learn.rules.splice(+b.dataset.lr,1);saveLearn()}});
+$("#lnAdd").onsubmit=e=>{e.preventDefault();const t=$("#lnTxt").value;if(!t.trim())return;addRule(t,"직접 넣음");$("#lnTxt").value="";saveLearn()};
+$("#new").onclick=async()=>{if(touched)await save(true);S=blank();touched=false;fillForm();renderQueue();toast("새로 시작해요. 쓰던 건 아래 '작성 중'에 있어요")};
+
+/* 시작 */
+drawer();
+try{const d=JSON.parse(localStorage.getItem("mk.draft")||"null");if(d&&d.id&&d.status==="작성 중")S=Object.assign(blank(),d)}catch(e){}
+S.media=S.media.filter(m=>!/^blob:/.test(m.url));fillForm();renderLearn();st("이 기기에서 불러옴");
+(async()=>{const c=window.claude;if(!c)return;
+  sample=await c.use("sample");assets=await c.use("assets");db=await c.use("db");
+  if(!sample)$("#make").title="claude.ai에서 열면 샘플을 만들 수 있어요";
+  const dk=await c.use("desktop");try{if(dk&&(await dk.install.state())==="available"){const b=$("#inst");b.hidden=false;b.onclick=()=>dk.install.request().catch(()=>{})}}catch(e){}
+  if(!db){st("이 기기에만 저장됨");return}
+  const tm=setTimeout(()=>st("목록을 불러오지 못했어요"),10000);
+  db.doc("memory/style").get().then(s=>{if(s.exists){const d=s.data();learn={rules:[...(d.rules||[])],examples:{...(d.examples||{})}};renderLearn();renderPosts()}}).catch(()=>{});
+  let first=true;
+  db.collection("campaigns").onSnapshot(snap=>{clearTimeout(tm);list=snap.docs.map(d=>d.data()).filter(x=>x&&x.id).sort((a,b)=>(b.updated||0)-(a.updated||0));
+    if(first&&!snap.metadata?.fromCache){first=false;
+      const mine=list.find(x=>x.id===S.id),last=list.find(x=>x.status==="작성 중");
+      if(mine&&mine.status==="작성 중"&&(mine.updated||0)>(S.updated||0)&&!touched){S=plain(mine);fillForm()}
+      else if(!touched&&!S.brief&&!S.targets.length&&last){S=plain(last);fillForm();toast("쓰던 것을 이어서 열었어요")}
+      st("저장됨")}
+    renderQueue()},()=>{clearTimeout(tm);st("목록을 불러오지 못했어요")})})();
+}
+</script>
+</body></html>
