@@ -8,7 +8,8 @@
 | 자동 홍보 데스크 + 지평 모드 | marketing-desk/HANDOFF.md | 앱 완성, PC 업로더 연결 남음 |
 | 까치영상실(지평 쇼츠 검수) | marketing-desk/HANDOFF.md (까치영상실 절) | 탭 완성·전달 경로 확인, PC 쇼츠 자동화 연결 남음 |
 | 건강 쇼츠 + 쿠팡파트너스 | plans/health-coupang.md | 결재 대기 (A-261210-0001-1) |
-| 임장 영상 자동 편집기 (폰 촬영→쇼츠→까치영상실) | imjang-pipeline/README.md | 프로그램 완성·테스트 완료, PC 설치 남음 |
+| 임장 영상 자동 편집기 + 매물 사진 쇼츠 | imjang-pipeline/README.md | 둘 다 완성·테스트, PC 설치 남음 |
+| 빅데이터 (실거래가 수집기, 지역·시장·콘텐츠 자료) | data-collector/README.md, research/data/ | 수집기 완성(오프라인 시험 통과), data.go.kr 키 신청 필요 |
 | 사무실 자동화 (Home Assistant) | office-automation/README.md | 설계·규칙 초안 완성, 기기 준비 남음 |
 
 오늘 요약: SUMMARY-2026-12-10.md
