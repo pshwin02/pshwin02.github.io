@@ -11,6 +11,8 @@
 | 임장 영상 자동 편집기 (폰 촬영→쇼츠→까치영상실) | imjang-pipeline/README.md | 프로그램 완성·테스트 완료, PC 설치 남음 |
 | 사무실 자동화 (Home Assistant) | office-automation/README.md | 설계·규칙 초안 완성, 기기 준비 남음 |
 
+오늘 요약: SUMMARY-2026-12-10.md
+
 화면(휴대폰에서도 바로 열림):
 - 공돌이 컴퍼니(결재함·회의록): https://claude.ai/artifact/5fhsWXmcwpd7HqsFNtAvDp
 - 지평 컴퍼니(까치영상실): https://claude.ai/artifact/WRReejmnCeBqokB4jhQZa2#review
