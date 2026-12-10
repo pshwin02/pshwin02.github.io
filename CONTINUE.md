@@ -20,3 +20,4 @@
 - 공돌이 컴퍼니(결재함·회의록): https://claude.ai/artifact/5fhsWXmcwpd7HqsFNtAvDp
 - 지평 컴퍼니(까치영상실): https://claude.ai/artifact/WRReejmnCeBqokB4jhQZa2#review
 - 홍보 데스크: https://claude.ai/artifact/QNny8FNbit8VjZjNH6XaHV
+- 건강 영상실(금지 표현 검사 + 승인): https://claude.ai/artifact/68arCLKKKK7fy5H8KPNP5Q
