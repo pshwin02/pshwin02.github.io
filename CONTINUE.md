@@ -8,6 +8,7 @@
 | 자동 홍보 데스크 + 지평 모드 | marketing-desk/HANDOFF.md | 앱 완성, PC 업로더 연결 남음 |
 | 까치영상실(지평 쇼츠 검수) | marketing-desk/HANDOFF.md (까치영상실 절) | 탭 완성·전달 경로 확인, PC 쇼츠 자동화 연결 남음 |
 | 건강 쇼츠 + 쿠팡파트너스 | plans/health-coupang.md | 결재 대기 (A-261210-0001-1) |
+| 임장 영상 자동 편집기 (폰 촬영→쇼츠→까치영상실) | imjang-pipeline/README.md | 프로그램 완성·테스트 완료, PC 설치 남음 |
 
 화면(휴대폰에서도 바로 열림):
 - 공돌이 컴퍼니(결재함·회의록): https://claude.ai/artifact/5fhsWXmcwpd7HqsFNtAvDp

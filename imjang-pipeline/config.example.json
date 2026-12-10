@@ -1,0 +1,28 @@
+{
+  "watch_folder": "G:/내 드라이브/임장 촬영",
+  "work_folder": "work",
+  "channel": "집볼레옹",
+  "title_template": "{m}월 {d}일 임장",
+  "brand_text": "지평부동산 02-304-8489",
+  "max_seconds": 59,
+  "group_gap_minutes": 20,
+  "settle_seconds": 120,
+  "max_mb": 30,
+  "font_file": "",
+  "subtitles": true,
+  "sub_font_name": "Malgun Gothic",
+  "whisper_model": "small",
+  "ai_title": true,
+  "ffmpeg": "ffmpeg",
+  "ffprobe": "ffprobe",
+  "interval_seconds": 60,
+  "send": {
+    "mode": "claude",
+    "claude_command": "claude",
+    "allowed_tools": "mcp__claude-artifacts__upload_asset,mcp__claude-artifacts__db_write",
+    "artifact_slug": "ee420fec-2d4d-4cae-b624-f6eedadccf13",
+    "artifact_title": "JIPYEONG COMPANY",
+    "shared_live": "public",
+    "timeout_seconds": 600
+  }
+}
