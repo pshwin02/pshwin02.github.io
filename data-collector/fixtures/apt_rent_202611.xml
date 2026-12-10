@@ -7,7 +7,7 @@
   <body>
     <items>
       <item>
-        <aptNm>래미안베라힐즈</aptNm>
+        <aptNm>가상힐즈아파트</aptNm>
         <buildYear>2019</buildYear>
         <contractTerm>26.12~28.12</contractTerm>
         <contractType>신규</contractType>
@@ -26,7 +26,7 @@
         <useRRRight> </useRRRight>
       </item>
       <item>
-        <aptNm>래미안베라힐즈</aptNm>
+        <aptNm>가상힐즈아파트</aptNm>
         <buildYear>2019</buildYear>
         <contractTerm>26.12~28.12</contractTerm>
         <contractType>갱신</contractType>
@@ -45,7 +45,7 @@
         <useRRRight>사용</useRRRight>
       </item>
       <item>
-        <aptNm>백련산힐스테이트1차</aptNm>
+        <aptNm>가상마을1차</aptNm>
         <buildYear>2011</buildYear>
         <contractTerm> </contractTerm>
         <contractType> </contractType>

@@ -19,6 +19,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 DEFAULT_CONFIG_PATH = BASE_DIR / "config.json"
 DEFAULT_DB_PATH = BASE_DIR / "data.db"
+LOG_TO_FILE = True  # 시험에서는 False로 바꿔 logs 폴더를 만들지 않는다
 
 # 법정동코드 앞 5자리 (행정안전부 법정동코드 파일로 확인)
 REGION_NAMES = {
@@ -85,6 +86,8 @@ def setup_console() -> None:
 def log(msg: str) -> None:
     line = f"{dt.datetime.now():%Y-%m-%d %H:%M:%S} {msg}"
     print(line, flush=True)
+    if not LOG_TO_FILE:
+        return
     try:
         log_dir = BASE_DIR / "logs"
         log_dir.mkdir(exist_ok=True)
@@ -136,6 +139,8 @@ def normalize_service_key(key: str) -> str:
     URL을 만들 때 urlencode가 한 번만 인코딩하므로 이중 인코딩 문제가 없다.
     """
     key = (key or "").strip()
+    if not key.isascii():  # 예시 파일의 한글 안내문이 그대로 남아 있는 경우
+        return ""
     if "%" in key:
         key = urllib.parse.unquote(key)
     return key

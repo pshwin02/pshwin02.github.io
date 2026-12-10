@@ -1,0 +1,8 @@
+# 키와 수집 결과는 깃허브에 올리지 않는다
+config.json
+data.db
+data.db-wal
+data.db-shm
+out/
+logs/
+__pycache__/
