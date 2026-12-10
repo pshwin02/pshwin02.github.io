@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<response>
+  <header>
+    <resultCode>000</resultCode>
+    <resultMsg>OK</resultMsg>
+  </header>
+  <body>
+    <items>
+      <item>
+        <aptDong> </aptDong>
+        <aptNm>래미안베라힐즈</aptNm>
+        <aptSeq>11380-4012</aptSeq>
+        <bonbun>0004</bonbun>
+        <bubun>0000</bubun>
+        <buildYear>2019</buildYear>
+        <buyerGbn>개인</buyerGbn>
+        <cdealDay>26.12.05</cdealDay>
+        <cdealType>O</cdealType>
+        <dealAmount>135,000</dealAmount>
+        <dealDay>3</dealDay>
+        <dealMonth>11</dealMonth>
+        <dealYear>2026</dealYear>
+        <dealingGbn>중개거래</dealingGbn>
+        <estateAgentSggNm>서울 은평구</estateAgentSggNm>
+        <excluUseAr>84.97</excluUseAr>
+        <floor>12</floor>
+        <jibun>4</jibun>
+        <landCd>1</landCd>
+        <landLeaseholdGbn>N</landLeaseholdGbn>
+        <rgstDate> </rgstDate>
+        <roadNm>은평로</roadNm>
+        <roadNmBonbun>00220</roadNmBonbun>
+        <roadNmBubun>00000</roadNmBubun>
+        <roadNmCd>3110007</roadNmCd>
+        <roadNmSeq>01</roadNmSeq>
+        <roadNmSggCd>11380</roadNmSggCd>
+        <roadNmbCd>0</roadNmbCd>
+        <sggCd>11380</sggCd>
+        <slerGbn>개인</slerGbn>
+        <umdCd>10200</umdCd>
+        <umdNm>녹번동</umdNm>
+      </item>
+      <item>
+        <aptDong>101</aptDong>
+        <aptNm>백련산힐스테이트1차</aptNm>
+        <aptSeq>11380-3377</aptSeq>
+        <bonbun>0004</bonbun>
+        <bubun>0000</bubun>
+        <buildYear>2011</buildYear>
+        <buyerGbn>개인</buyerGbn>
+        <cdealDay> </cdealDay>
+        <cdealType> </cdealType>
+        <dealAmount> 82,500</dealAmount>
+        <dealDay>7</dealDay>
+        <dealMonth>11</dealMonth>
+        <dealYear>2026</dealYear>
+        <dealingGbn>중개거래</dealingGbn>
+        <estateAgentSggNm>서울 은평구</estateAgentSggNm>
+        <excluUseAr>59.93</excluUseAr>
+        <floor>5</floor>
+        <jibun>755</jibun>
+        <landCd>1</landCd>
+        <landLeaseholdGbn>N</landLeaseholdGbn>
+        <rgstDate>26.11.28</rgstDate>
+        <roadNm>은평로</roadNm>
+        <roadNmBonbun>00220</roadNmBonbun>
+        <roadNmBubun>00000</roadNmBubun>
+        <roadNmCd>3110007</roadNmCd>
+        <roadNmSeq>01</roadNmSeq>
+        <roadNmSggCd>11380</roadNmSggCd>
+        <roadNmbCd>0</roadNmbCd>
+        <sggCd>11380</sggCd>
+        <slerGbn>개인</slerGbn>
+        <umdCd>10200</umdCd>
+        <umdNm>응암동</umdNm>
+      </item>
+      <item>
+        <aptDong> </aptDong>
+        <aptNm>백련산힐스테이트1차</aptNm>
+        <aptSeq>11380-3377</aptSeq>
+        <bonbun>0004</bonbun>
+        <bubun>0000</bubun>
+        <buildYear>2011</buildYear>
+        <buyerGbn>개인</buyerGbn>
+        <cdealDay> </cdealDay>
+        <cdealType> </cdealType>
+        <dealAmount> 82,500</dealAmount>
+        <dealDay>7</dealDay>
+        <dealMonth>11</dealMonth>
+        <dealYear>2026</dealYear>
+        <dealingGbn>중개거래</dealingGbn>
+        <estateAgentSggNm>서울 은평구</estateAgentSggNm>
+        <excluUseAr>59.93</excluUseAr>
+        <floor>5</floor>
+        <jibun>755</jibun>
+        <landCd>1</landCd>
+        <landLeaseholdGbn>N</landLeaseholdGbn>
+        <rgstDate> </rgstDate>
+        <roadNm>은평로</roadNm>
+        <roadNmBonbun>00220</roadNmBonbun>
+        <roadNmBubun>00000</roadNmBubun>
+        <roadNmCd>3110007</roadNmCd>
+        <roadNmSeq>01</roadNmSeq>
+        <roadNmSggCd>11380</roadNmSggCd>
+        <roadNmbCd>0</roadNmbCd>
+        <sggCd>11380</sggCd>
+        <slerGbn>개인</slerGbn>
+        <umdCd>10200</umdCd>
+        <umdNm>응암동</umdNm>
+      </item>
+      <item>
+        <aptDong> </aptDong>
+        <aptNm>은평뉴타운상림마을</aptNm>
+        <aptSeq>11380-2901</aptSeq>
+        <bonbun>0004</bonbun>
+        <bubun>0000</bubun>
+        <buildYear>2008</buildYear>
+        <buyerGbn>개인</buyerGbn>
+        <cdealDay> </cdealDay>
+        <cdealType> </cdealType>
+        <dealAmount>98,000</dealAmount>
+        <dealDay>15</dealDay>
+        <dealMonth>11</dealMonth>
+        <dealYear>2026</dealYear>
+        <dealingGbn>직거래</dealingGbn>
+        <estateAgentSggNm> </estateAgentSggNm>
+        <excluUseAr>101.96</excluUseAr>
+        <floor>7</floor>
+        <jibun>10</jibun>
+        <landCd>1</landCd>
+        <landLeaseholdGbn>N</landLeaseholdGbn>
+        <rgstDate> </rgstDate>
+        <roadNm>은평로</roadNm>
+        <roadNmBonbun>00220</roadNmBonbun>
+        <roadNmBubun>00000</roadNmBubun>
+        <roadNmCd>3110007</roadNmCd>
+        <roadNmSeq>01</roadNmSeq>
+        <roadNmSggCd>11380</roadNmSggCd>
+        <roadNmbCd>0</roadNmbCd>
+        <sggCd>11380</sggCd>
+        <slerGbn>개인</slerGbn>
+        <umdCd>10200</umdCd>
+        <umdNm>진관동</umdNm>
+      </item>
+      <item>
+        <aptDong> </aptDong>
+        <aptNm>래미안베라힐즈</aptNm>
+        <aptSeq>11380-4012</aptSeq>
+        <bonbun>0004</bonbun>
+        <bubun>0000</bubun>
+        <buildYear>2019</buildYear>
+        <buyerGbn>개인</buyerGbn>
+        <cdealDay> </cdealDay>
+        <cdealType> </cdealType>
+        <dealAmount>103,000</dealAmount>
+        <dealDay>20</dealDay>
+        <dealMonth>11</dealMonth>
+        <dealYear>2026</dealYear>
+        <dealingGbn>중개거래</dealingGbn>
+        <estateAgentSggNm>서울 은평구</estateAgentSggNm>
+        <excluUseAr>59.98</excluUseAr>
+        <floor>3</floor>
+        <jibun>4</jibun>
+        <landCd>1</landCd>
+        <landLeaseholdGbn>N</landLeaseholdGbn>
+        <rgstDate> </rgstDate>
+        <roadNm>은평로</roadNm>
+        <roadNmBonbun>00220</roadNmBonbun>
+        <roadNmBubun>00000</roadNmBubun>
+        <roadNmCd>3110007</roadNmCd>
+        <roadNmSeq>01</roadNmSeq>
+        <roadNmSggCd>11380</roadNmSggCd>
+        <roadNmbCd>0</roadNmbCd>
+        <sggCd>11380</sggCd>
+        <slerGbn>개인</slerGbn>
+        <umdCd>10200</umdCd>
+        <umdNm>녹번동</umdNm>
+      </item>
+    </items>
+    <numOfRows>1000</numOfRows>
+    <pageNo>1</pageNo>
+    <totalCount>5</totalCount>
+  </body>
+</response>

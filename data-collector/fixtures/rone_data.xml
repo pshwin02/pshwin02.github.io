@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SttsApiTblData>
+  <head>
+    <list_total_count>4</list_total_count>
+    <RESULT>
+      <CODE>INFO-000</CODE>
+      <MESSAGE>정상 처리되었습니다.</MESSAGE>
+    </RESULT>
+  </head>
+  <row>
+    <STATBL_ID>A_2024_00178</STATBL_ID>
+    <DTACYCLE_CD>MM</DTACYCLE_CD>
+    <WRTTIME_IDTFR_ID>202609</WRTTIME_IDTFR_ID>
+    <GRP_ID></GRP_ID>
+    <GRP_NM></GRP_NM>
+    <GRP_FULLNM></GRP_FULLNM>
+    <CLS_ID>500007</CLS_ID>
+    <CLS_NM>서울</CLS_NM>
+    <CLS_FULLNM>서울</CLS_FULLNM>
+    <ITM_ID>100001</ITM_ID>
+    <ITM_NM>지수</ITM_NM>
+    <ITM_FULLNM>지수</ITM_FULLNM>
+    <DTA_VAL>171.2</DTA_VAL>
+    <UI_NM></UI_NM>
+    <WRTTIME_DESC>2026년 9월</WRTTIME_DESC>
+  </row>
+  <row>
+    <STATBL_ID>A_2024_00178</STATBL_ID>
+    <DTACYCLE_CD>MM</DTACYCLE_CD>
+    <WRTTIME_IDTFR_ID>202610</WRTTIME_IDTFR_ID>
+    <GRP_ID></GRP_ID>
+    <GRP_NM></GRP_NM>
+    <GRP_FULLNM></GRP_FULLNM>
+    <CLS_ID>500007</CLS_ID>
+    <CLS_NM>서울</CLS_NM>
+    <CLS_FULLNM>서울</CLS_FULLNM>
+    <ITM_ID>100001</ITM_ID>
+    <ITM_NM>지수</ITM_NM>
+    <ITM_FULLNM>지수</ITM_FULLNM>
+    <DTA_VAL>172.9</DTA_VAL>
+    <UI_NM></UI_NM>
+    <WRTTIME_DESC>2026년 10월</WRTTIME_DESC>
+  </row>
+  <row>
+    <STATBL_ID>A_2024_00178</STATBL_ID>
+    <DTACYCLE_CD>MM</DTACYCLE_CD>
+    <WRTTIME_IDTFR_ID>202609</WRTTIME_IDTFR_ID>
+    <GRP_ID></GRP_ID>
+    <GRP_NM></GRP_NM>
+    <GRP_FULLNM></GRP_FULLNM>
+    <CLS_ID>510012</CLS_ID>
+    <CLS_NM>서북권</CLS_NM>
+    <CLS_FULLNM>서울>서북권</CLS_FULLNM>
+    <ITM_ID>100001</ITM_ID>
+    <ITM_NM>지수</ITM_NM>
+    <ITM_FULLNM>지수</ITM_FULLNM>
+    <DTA_VAL>165.4</DTA_VAL>
+    <UI_NM></UI_NM>
+    <WRTTIME_DESC>2026년 9월</WRTTIME_DESC>
+  </row>
+  <row>
+    <STATBL_ID>A_2024_00178</STATBL_ID>
+    <DTACYCLE_CD>MM</DTACYCLE_CD>
+    <WRTTIME_IDTFR_ID>202610</WRTTIME_IDTFR_ID>
+    <GRP_ID></GRP_ID>
+    <GRP_NM></GRP_NM>
+    <GRP_FULLNM></GRP_FULLNM>
+    <CLS_ID>510012</CLS_ID>
+    <CLS_NM>서북권</CLS_NM>
+    <CLS_FULLNM>서울>서북권</CLS_FULLNM>
+    <ITM_ID>100001</ITM_ID>
+    <ITM_NM>지수</ITM_NM>
+    <ITM_FULLNM>지수</ITM_FULLNM>
+    <DTA_VAL>166.8</DTA_VAL>
+    <UI_NM></UI_NM>
+    <WRTTIME_DESC>2026년 10월</WRTTIME_DESC>
+  </row>
+</SttsApiTblData>

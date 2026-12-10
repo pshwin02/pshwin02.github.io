@@ -1,0 +1,51 @@
+{
+ "currentCount": 3,
+ "matchCount": 3,
+ "page": 1,
+ "perPage": 200,
+ "totalCount": 3,
+ "data": [
+  {
+   "HOUSE_MANAGE_NO": "2026000611",
+   "PBLANC_NO": "2026000611",
+   "HOUSE_NM": "은평 대조1구역 힐스테이트메디알레",
+   "HOUSE_SECD_NM": "APT",
+   "SUBSCRPT_AREA_CODE_NM": "서울",
+   "HSSPLY_ADRES": "서울특별시 은평구 대조동 88번지 일원",
+   "TOT_SUPLY_HSHLDCO": 483,
+   "RCRIT_PBLANC_DE": "2026-12-04",
+   "RCEPT_BGNDE": "2026-12-14",
+   "RCEPT_ENDDE": "2026-12-17",
+   "PRZWNER_PRESNATN_DE": "2026-12-24",
+   "PBLANC_URL": "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancDetail.do?houseManageNo=2026000611&pblancNo=2026000611"
+  },
+  {
+   "HOUSE_MANAGE_NO": "2026000599",
+   "PBLANC_NO": "2026000599",
+   "HOUSE_NM": "부산 테스트 아파트",
+   "HOUSE_SECD_NM": "APT",
+   "SUBSCRPT_AREA_CODE_NM": "부산",
+   "HSSPLY_ADRES": "부산광역시 해운대구",
+   "TOT_SUPLY_HSHLDCO": 210,
+   "RCRIT_PBLANC_DE": "2026-11-28",
+   "RCEPT_BGNDE": "2026-12-08",
+   "RCEPT_ENDDE": "2026-12-10",
+   "PRZWNER_PRESNATN_DE": "2026-12-17",
+   "PBLANC_URL": null
+  },
+  {
+   "HOUSE_MANAGE_NO": "2026000580",
+   "PBLANC_NO": "2026000580",
+   "HOUSE_NM": "고양 덕양 테스트 단지",
+   "HOUSE_SECD_NM": "APT",
+   "SUBSCRPT_AREA_CODE_NM": "경기",
+   "HSSPLY_ADRES": "경기도 고양시 덕양구 향동동",
+   "TOT_SUPLY_HSHLDCO": 350,
+   "RCRIT_PBLANC_DE": "20261120",
+   "GNRL_RCEPT_BGNDE": "20261201",
+   "GNRL_RCEPT_ENDDE": "20261203",
+   "PRZWNER_PRESNATN_DE": "20261210",
+   "PBLANC_URL": ""
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "response": {
+  "header": {
+   "resultCode": "000",
+   "resultMsg": "OK"
+  },
+  "body": {
+   "items": {
+    "item": {
+     "aptDong": " ",
+     "aptNm": "래미안베라힐즈",
+     "aptSeq": "11380-4012",
+     "bonbun": "0004",
+     "bubun": "0000",
+     "buildYear": 2019,
+     "buyerGbn": "개인",
+     "cdealDay": " ",
+     "cdealType": " ",
+     "dealAmount": "135,000",
+     "dealDay": 3,
+     "dealMonth": 11,
+     "dealYear": 2026,
+     "dealingGbn": "중개거래",
+     "estateAgentSggNm": "서울 은평구",
+     "excluUseAr": "84.97",
+     "floor": 12,
+     "jibun": "4",
+     "landCd": "1",
+     "landLeaseholdGbn": "N",
+     "rgstDate": " ",
+     "roadNm": "은평로",
+     "roadNmBonbun": "00220",
+     "roadNmBubun": "00000",
+     "roadNmCd": "3110007",
+     "roadNmSeq": "01",
+     "roadNmSggCd": "11380",
+     "roadNmbCd": "0",
+     "sggCd": "11380",
+     "slerGbn": "개인",
+     "umdCd": "10200",
+     "umdNm": "녹번동"
+    }
+   },
+   "numOfRows": 10,
+   "pageNo": 1,
+   "totalCount": 1
+  }
+ }
+}
