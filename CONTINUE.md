@@ -12,6 +12,7 @@
 | 사무실 자동화 (Home Assistant) | office-automation/README.md | 설계·규칙 초안 완성, 기기 준비 남음 |
 
 오늘 요약: SUMMARY-2026-12-10.md
+연구(5가지 준비~판매): research/README.md
 
 화면(휴대폰에서도 바로 열림):
 - 공돌이 컴퍼니(결재함·회의록): https://claude.ai/artifact/5fhsWXmcwpd7HqsFNtAvDp
