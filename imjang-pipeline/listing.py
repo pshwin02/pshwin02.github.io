@@ -167,11 +167,11 @@ def end_card(cfg, card_lines, seconds, out, font):
         wrapped.append(l)
     txt = out.with_suffix(".txt")
     txt.write_text("\n".join(wrapped), encoding="utf-8")
-    draw = (f"drawtext=fontfile='{ff_path(font)}':textfile='{ff_path(txt)}':fontsize=40:line_spacing=18:"
+    draw = (f"drawtext=fontfile='{ff_path(font)}':textfile='{txt.name}':fontsize=40:line_spacing=18:"
             "fontcolor=white:x=90:y=(h-th)/2") if font else "null"
     run([cfg["ffmpeg"], "-y", "-loglevel", "error", "-f", "lavfi", "-i",
          f"color=c=0x1f1b16:s=1080x1920:d={seconds}:r=30", "-vf", f"{draw},format=yuv420p",
-         "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", str(out)])
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", str(out)], cwd=str(out.parent))
 
 
 def make(cfg, folder, job):
@@ -245,13 +245,13 @@ def make(cfg, folder, job):
                        encoding="utf-8")
         style = (f"FontName={cfg['sub_font_name']},FontSize=13,Bold=1,PrimaryColour=&H00FFFFFF,"
                  "OutlineColour=&H00000000,BorderStyle=1,Outline=2,Shadow=0,Alignment=2,MarginV=48")
-        draw.append(f"subtitles='{ff_path(srt)}':force_style='{style}'")
+        draw.append(f"subtitles='{srt.name}':force_style='{style}'")
     if font:
         (job / "title.txt").write_text(plan["title"], encoding="utf-8")
-        draw.append(f"drawtext=fontfile='{ff_path(font)}':textfile='{ff_path(job / 'title.txt')}':fontsize=66:"
+        draw.append(f"drawtext=fontfile='{ff_path(font)}':textfile='title.txt':fontsize=66:"
                     f"fontcolor=white:borderw=5:bordercolor=black@0.85:x=(w-tw)/2:y=170:enable='lt(t,{body:.2f})'")
         (job / "brand.txt").write_text(f"{lc['office']['name']} {lc['office']['phone']}", encoding="utf-8")
-        draw.append(f"drawtext=fontfile='{ff_path(font)}':textfile='{ff_path(job / 'brand.txt')}':fontsize=40:"
+        draw.append(f"drawtext=fontfile='{ff_path(font)}':textfile='brand.txt':fontsize=40:"
                     f"fontcolor=white:borderw=3:bordercolor=black@0.8:x=(w-tw)/2:y=h-150:enable='lt(t,{body:.2f})'")
 
     cmd = [cfg["ffmpeg"], "-y", "-loglevel", "error", "-i", str(silent)]
@@ -283,7 +283,7 @@ def make(cfg, folder, job):
     final = job / "short.mp4"
     cmd += ["-map", vmap, "-map", amap, "-c:v", "libx264", "-preset", "medium", "-crf", "23",
             "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-t", f"{total:.2f}", "-movflags", "+faststart", str(final)]
-    run(cmd)
+    run(cmd, cwd=str(job))
     for p in parts + [silent, lst]:
         p.unlink(missing_ok=True)
     return final, total, plan, said
@@ -325,6 +325,9 @@ def main():
     ap.add_argument("--watch", action="store_true")
     a = ap.parse_args()
     cfg = load()
+    for exe in (cfg["ffmpeg"], cfg["ffprobe"]):
+        if not shutil.which(exe) and not Path(exe).exists():
+            raise SystemExit(f"{exe} 를 찾을 수 없어요. ffmpeg 를 설치하거나 config.json 에 경로를 적어 주세요.")
     work = Path(cfg["work_folder"])
     work.mkdir(parents=True, exist_ok=True)
     state = base.State(work / "state.json")

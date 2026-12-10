@@ -74,6 +74,8 @@ def load_config():
             merged[k].update(v)
         else:
             merged[k] = v
+    wf = Path(merged["work_folder"])          # 상대 경로면 이 프로그램 폴더 기준으로
+    merged["work_folder"] = str(wf if wf.is_absolute() else (HERE / wf).resolve())
     return merged
 
 
@@ -351,14 +353,14 @@ def edit(cfg, group, job_dir, fallback_title):
                        encoding="utf-8")
         style = (f"FontName={cfg['sub_font_name']},FontSize=13,Bold=1,PrimaryColour=&H00FFFFFF,"
                  "OutlineColour=&H00000000,BorderStyle=1,Outline=2,Shadow=0,Alignment=2,MarginV=48")
-        draw.append(f"subtitles='{ff_path(srt)}':force_style='{style}'")
+        draw.append(f"subtitles='{srt.name}':force_style='{style}'")
     if font:
         (job_dir / "title.txt").write_text(title, encoding="utf-8")
-        draw.append(f"drawtext=fontfile='{ff_path(font)}':textfile='{ff_path(job_dir / 'title.txt')}':"
+        draw.append(f"drawtext=fontfile='{ff_path(font)}':textfile='title.txt':"
                     "fontsize=68:fontcolor=white:borderw=5:bordercolor=black@0.85:x=(w-tw)/2:y=170")
         if cfg.get("brand_text"):
             (job_dir / "brand.txt").write_text(cfg["brand_text"], encoding="utf-8")
-            draw.append(f"drawtext=fontfile='{ff_path(font)}':textfile='{ff_path(job_dir / 'brand.txt')}':"
+            draw.append(f"drawtext=fontfile='{ff_path(font)}':textfile='brand.txt':"
                         "fontsize=40:fontcolor=white:borderw=3:bordercolor=black@0.8:x=(w-tw)/2:y=h-150")
     else:
         log("  한글 글꼴을 못 찾아 제목은 넣지 않아요 (config 의 font_file 지정)")
@@ -372,7 +374,7 @@ def edit(cfg, group, job_dir, fallback_title):
             cmd += ["-vf", ",".join(draw)]
         cmd += ["-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:v", "libx264", "-preset", "medium"] + extra + \
                ["-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(final)]
-        run(cmd)
+        run(cmd, cwd=str(job_dir))
 
     encode(["-crf", "23"])
     if final.stat().st_size > max_bytes:
@@ -467,11 +469,45 @@ def cycle(cfg, state):
             shutil.move(str(job_dir), str(sent / job_dir.name))
 
 
+def doctor(cfg):
+    """설치 점검: 무엇이 준비됐고 무엇이 빠졌는지 한눈에."""
+    bad = 0
+
+    def line(ok, name, note=""):
+        nonlocal bad
+        bad += 0 if ok else 1
+        print(("  [준비됨] " if ok else "  [빠짐]   ") + name + (" — " + note if note else ""))
+
+    print("임장 영상 자동 편집기 설치 점검")
+    for exe in (cfg["ffmpeg"], cfg["ffprobe"]):
+        line(bool(shutil.which(exe) or Path(exe).exists()), exe, "" if shutil.which(exe) else "winget install Gyan.FFmpeg")
+    font = find_font(cfg)
+    line(bool(font), "한글 글꼴", font or "config 의 font_file 에 ttf 경로")
+    try:
+        import faster_whisper  # noqa: F401
+        line(True, "음성 인식 (faster-whisper)")
+    except ImportError:
+        line(False, "음성 인식 (faster-whisper)", "pip install faster-whisper (없어도 말 없이 편집은 됨)")
+    wf = Path(cfg["watch_folder"])
+    line(wf.exists(), "임장 영상 폴더", str(wf))
+    lf = Path(cfg.get("listing", {}).get("listing_folder", "G:/내 드라이브/매물 사진"))
+    line(lf.exists(), "매물 사진 폴더", str(lf))
+    exe = shutil.which(cfg["send"]["claude_command"])
+    line(bool(exe), "Claude Code 명령", exe or "claude 명령을 찾을 수 없음 (보내기와 AI 제목에 필요)")
+    reg = cfg.get("listing", {}).get("office", {}).get("reg_no", "")
+    line(bool(reg), "중개사무소 등록번호", "config 의 listing.office.reg_no 에 입력" if not reg else "")
+    print("모두 준비됐어요." if not bad else f"빠진 것 {bad}개. 위 안내대로 채우고 다시 점검하세요.")
+    return 1 if bad else 0
+
+
 def main():
     ap = argparse.ArgumentParser(description="임장 영상 자동 편집기")
     ap.add_argument("--watch", action="store_true", help="계속 지켜보기")
+    ap.add_argument("--check", action="store_true", help="설치 점검만 하고 끝내기")
     args = ap.parse_args()
     cfg = load_config()
+    if args.check:
+        sys.exit(doctor(cfg))
     for exe in (cfg["ffmpeg"], cfg["ffprobe"]):
         if not shutil.which(exe) and not Path(exe).exists():
             sys.exit(f"{exe} 를 찾을 수 없어요. ffmpeg 를 설치하거나 config.json 에 경로를 적어 주세요.")

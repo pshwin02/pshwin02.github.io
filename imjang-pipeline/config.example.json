@@ -24,5 +24,23 @@
     "artifact_title": "JIPYEONG COMPANY",
     "shared_live": "public",
     "timeout_seconds": 600
+  },
+  "listing": {
+    "listing_folder": "G:/내 드라이브/매물 사진",
+    "channel": "지평부동산",
+    "settle_seconds": 300,
+    "max_photos": 12,
+    "tts": "auto",
+    "tts_voice": "ko-KR-SunHiNeural",
+    "bgm_file": "",
+    "bgm_volume": 0.1,
+    "end_card_seconds": 4.5,
+    "office": {
+      "name": "지평부동산",
+      "ceo": "대표 공인중개사 박현희",
+      "address": "서울 은평구 은평터널로 27 DMC아트포레자이 상가동 126호",
+      "phone": "02-304-8489",
+      "reg_no": ""
+    }
   }
 }
