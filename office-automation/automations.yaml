@@ -1,0 +1,105 @@
+# 지평 사무실 자동 규칙 (예시)
+# entity_id 는 기기를 연결한 뒤 실제 이름으로 바꾸세요 (설정 → 기기 및 서비스 → 구성요소).
+# 텔레그램 알림은 telegram_bot 통합구성요소에 꽁돌봇을 연결하고 chat_id 를 secrets.yaml 에.
+
+- id: office_open
+  alias: "출근: 첫 문 열림"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.office_door
+      to: "on"
+  condition:
+    - condition: time
+      after: "07:00:00"
+      before: "11:00:00"
+      weekday: [mon, tue, wed, thu, fri, sat]
+    - condition: template   # 오늘 처음일 때만
+      value_template: "{{ states('input_boolean.office_opened_today') == 'off' }}"
+  action:
+    - service: input_boolean.turn_on
+      target: { entity_id: input_boolean.office_opened_today }
+    - service: light.turn_on
+      target: { entity_id: light.office }
+    - service: climate.turn_on
+      target: { entity_id: climate.office_ac }
+    - service: media_player.turn_on
+      target: { entity_id: media_player.stanbyme }
+    - service: notify.telegram_kkongdori
+      data: { message: "지평 사무실 출근 감지 {{ now().strftime('%H:%M') }}" }
+
+- id: office_reset_daily
+  alias: "하루 시작 표시 초기화"
+  trigger: [{ platform: time, at: "03:00:00" }]
+  action:
+    - service: input_boolean.turn_off
+      target: { entity_id: input_boolean.office_opened_today }
+
+- id: office_close
+  alias: "퇴근·외출: 다 끄기"
+  trigger:
+    - platform: state
+      entity_id: person.boss
+      from: "home"
+      for: "00:10:00"
+  condition:
+    - condition: state
+      entity_id: binary_sensor.office_motion
+      state: "off"
+      for: "00:10:00"
+  action:
+    - service: light.turn_off
+      target: { entity_id: light.office }
+    - service: climate.turn_off
+      target: { entity_id: climate.office_ac }
+    - service: media_player.turn_off
+      target: { entity_id: media_player.stanbyme }
+    - service: switch.turn_off
+      target: { entity_id: [switch.coffee_pot, switch.printer] }
+    - service: notify.telegram_kkongdori
+      data: { message: "지평 사무실 비움 — 조명·에어컨·화면 껐어요" }
+
+- id: office_security
+  alias: "보안: 빈 사무실 문 열림"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.office_door
+      to: "on"
+  condition:
+    - condition: not
+      conditions:
+        - condition: state
+          entity_id: person.boss
+          state: "home"
+  action:
+    - service: notify.telegram_kkongdori
+      data: { message: "⚠ 지평 사무실 문이 열렸어요 ({{ now().strftime('%H:%M') }}), 사장님은 밖에 계세요" }
+
+- id: office_guest
+  alias: "손님 왔어요"
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.office_door
+      to: "on"
+  condition:
+    - condition: time
+      after: "09:00:00"
+      before: "20:00:00"
+  action:
+    - service: notify.mobile_app_galaxy_tab
+      data:
+        message: "문이 열렸어요 — 손님일 수 있어요"
+        data: { ttl: 0, priority: high }
+
+- id: sign_on
+  alias: "간판 켜기 (해 질 때)"
+  trigger: [{ platform: sun, event: sunset }]
+  action:
+    - service: switch.turn_on
+      target: { entity_id: switch.sign_light }
+
+- id: sign_off
+  alias: "간판 끄기 (밤 11시)"
+  trigger: [{ platform: time, at: "23:00:00" }]
+  action:
+    - service: switch.turn_off
+      target: { entity_id: switch.sign_light }
