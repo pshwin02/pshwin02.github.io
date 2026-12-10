@@ -1,0 +1,6 @@
+config.json
+data.db
+data.db-journal
+out/
+logs/
+__pycache__/

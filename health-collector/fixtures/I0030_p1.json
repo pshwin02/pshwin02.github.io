@@ -1,0 +1,49 @@
+{
+ "I0030": {
+  "total_count": "5",
+  "row": [
+   {
+    "LCNS_NO": "200400000001",
+    "BSSH_NM": "가상건강(주)",
+    "PRDLST_REPORT_NO": "20040000000001",
+    "PRDLST_NM": "시험용 비타민D 1000",
+    "PRMS_DT": "20260102",
+    "POG_DAYCNT": "제조일로부터 24개월",
+    "DISPOS": "고유의 색택과 향미",
+    "NTK_MTHD": "1일 1회, 1회 1캡슐을 물과 함께 섭취",
+    "PRIMARY_FNCLTY": "칼슘과 인이 흡수되고 이용되는데 필요",
+    "IFTKN_ATNT_MATR_CN": "의약품 복용 시 전문가와 상담할 것",
+    "CSTDY_MTHD": "직사광선을 피해 서늘한 곳",
+    "SHAP": "",
+    "STDR_STND": "시험용 규격",
+    "RAWMTRL_NM": "시험용 원료",
+    "PRDT_SHAP_CD_NM": "캡슐",
+    "CRET_DTM": "20260105",
+    "LAST_UPDT_DTM": "20260105"
+   },
+   {
+    "LCNS_NO": "200400000002",
+    "BSSH_NM": "가상건강(주)",
+    "PRDLST_REPORT_NO": "20040000000002",
+    "PRDLST_NM": "시험용 오메가3",
+    "PRMS_DT": "20260103",
+    "POG_DAYCNT": "제조일로부터 24개월",
+    "DISPOS": "고유의 색택과 향미",
+    "NTK_MTHD": "1일 1회, 1회 1캡슐을 물과 함께 섭취",
+    "PRIMARY_FNCLTY": "혈중 중성지질 개선ㆍ혈행 개선에 도움을 줄 수 있음",
+    "IFTKN_ATNT_MATR_CN": "의약품 복용 시 전문가와 상담할 것",
+    "CSTDY_MTHD": "직사광선을 피해 서늘한 곳",
+    "SHAP": "",
+    "STDR_STND": "시험용 규격",
+    "RAWMTRL_NM": "시험용 원료",
+    "PRDT_SHAP_CD_NM": "캡슐",
+    "CRET_DTM": "20260105",
+    "LAST_UPDT_DTM": "20260105"
+   }
+  ],
+  "RESULT": {
+   "MSG": "정상처리되었습니다.",
+   "CODE": "INFO-000"
+  }
+ }
+}

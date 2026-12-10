@@ -1,0 +1,78 @@
+{
+ "header": {
+  "type": "esummary",
+  "version": "0.3"
+ },
+ "result": {
+  "uids": [
+   "90000001",
+   "90000002"
+  ],
+  "90000001": {
+   "uid": "90000001",
+   "pubdate": "2026 Nov",
+   "epubdate": "",
+   "source": "Synth J Nutr",
+   "fulljournalname": "Synthetic Journal of Nutrition",
+   "authors": [
+    {
+     "name": "Kim A",
+     "authtype": "Author"
+    },
+    {
+     "name": "Lee B",
+     "authtype": "Author"
+    }
+   ],
+   "title": "Synthetic title: vitamin D supplementation and falls, a meta-analysis.",
+   "pubtype": [
+    "Journal Article",
+    "Meta-Analysis"
+   ],
+   "articleids": [
+    {
+     "idtype": "pubmed",
+     "value": "90000001"
+    },
+    {
+     "idtype": "doi",
+     "value": "10.0000/synth.1"
+    }
+   ],
+   "elocationid": "doi: 10.0000/synth.1"
+  },
+  "90000002": {
+   "uid": "90000002",
+   "pubdate": "2026 Nov",
+   "epubdate": "",
+   "source": "Synth J Nutr",
+   "fulljournalname": "Synthetic Journal of Nutrition",
+   "authors": [
+    {
+     "name": "Kim A",
+     "authtype": "Author"
+    },
+    {
+     "name": "Lee B",
+     "authtype": "Author"
+    }
+   ],
+   "title": "Synthetic title: vitamin D and bone density, systematic review.",
+   "pubtype": [
+    "Journal Article",
+    "Systematic Review"
+   ],
+   "articleids": [
+    {
+     "idtype": "pubmed",
+     "value": "90000002"
+    },
+    {
+     "idtype": "doi",
+     "value": "10.0000/synth.2"
+    }
+   ],
+   "elocationid": "doi: 10.0000/synth.2"
+  }
+ }
+}

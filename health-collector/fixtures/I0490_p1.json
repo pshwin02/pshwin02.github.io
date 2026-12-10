@@ -1,0 +1,50 @@
+{
+ "I0490": {
+  "total_count": "3",
+  "row": [
+   {
+    "PRDTNM": "시험용 다이어트 캡슐",
+    "RTRVLPRVNS": "시험용 사유: 기준 초과 성분 검출",
+    "BSSHNM": "가상식품(주)",
+    "ADDR": "가상시 가상구 1",
+    "TELNO": "000-0000-0000",
+    "BRCDNO": "8800000000001",
+    "FRMLCUNIT": "60캡슐",
+    "MNFDT": "2026-03-01",
+    "RTRVLPLANDOC_RTRVLMTHD": "반품",
+    "DISTBTMLMT": "2028-02-28",
+    "PRDLST_TYPE": "건강기능식품",
+    "IMG_FILE_PATH": "",
+    "PRDLST_CD": "",
+    "CRET_DTM": "2026-11-30 10:00:00.0",
+    "RTRVLDSUSE_SEQ": "900001",
+    "PRDLST_REPORT_NO": "20040000000001",
+    "RTRVL_GRDCD_NM": "2등급",
+    "LCNS_NO": ""
+   },
+   {
+    "PRDTNM": "시험용 과자",
+    "RTRVLPRVNS": "시험용 사유: 알레르기 표시 누락",
+    "BSSHNM": "가상제과",
+    "ADDR": "가상시 2",
+    "PRDLST_TYPE": "가공식품",
+    "CRET_DTM": "2026-12-01 09:00:00.0",
+    "RTRVLDSUSE_SEQ": "900002",
+    "RTRVL_GRDCD_NM": "3등급",
+    "MNFDT": "2026-10-10",
+    "DISTBTMLMT": "2027-10-09"
+   },
+   {
+    "PRDTNM": "시험용 일련번호 없는 제품",
+    "RTRVLPRVNS": "시험용 사유",
+    "BSSHNM": "가상상사",
+    "PRDLST_TYPE": "가공식품",
+    "CRET_DTM": "2026-12-02 09:00:00.0"
+   }
+  ],
+  "RESULT": {
+   "MSG": "정상처리되었습니다.",
+   "CODE": "INFO-000"
+  }
+ }
+}

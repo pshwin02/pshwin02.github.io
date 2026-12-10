@@ -1,0 +1,33 @@
+{
+  "foodsafety_key": "여기에_식품안전나라_인증키를_붙여넣으세요",
+  "ncbi_api_key": "",
+  "ncbi_email": "",
+  "ncbi_tool": "health-collector",
+
+  "foodsafety_base_url": "http://openapi.foodsafetykorea.go.kr/api",
+  "product_service_id": "I0030",
+  "recall_service_id": "I0490",
+  "page_size": 500,
+  "product_max_pages_per_run": 20,
+  "recall_max_pages_per_run": 20,
+  "product_name_filters": [],
+
+  "pubmed_keywords": [
+    "vitamin D supplementation meta-analysis",
+    "omega-3 fatty acids cardiovascular meta-analysis",
+    "probiotics randomized controlled trial systematic review",
+    "magnesium supplementation sleep meta-analysis",
+    "lutein macular meta-analysis",
+    "red ginseng randomized controlled trial",
+    "milk thistle silymarin liver meta-analysis",
+    "collagen peptide skin randomized controlled trial",
+    "saw palmetto benign prostatic hyperplasia",
+    "garcinia cambogia hepatotoxicity"
+  ],
+  "pubmed_retmax": 20,
+  "pubmed_sort": "date",
+
+  "request_interval_sec": 0.5,
+  "max_retries": 3,
+  "timeout_sec": 30
+}
