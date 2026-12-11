@@ -36,6 +36,8 @@ public class Db extends SQLiteOpenHelper {
         public String talk = "";
         /** 한눈에 보는 짧은 제목 */
         public String head = "";
+        /** 다음 연락 날짜. 2026-12-14 모양, 없으면 빈 글자 */
+        public String nextdate = "";
 
         public boolean isCustomer() {
             return "집 찾는 손님".equals(cat) || "집 내놓는 분".equals(cat);
@@ -92,13 +94,13 @@ public class Db extends SQLiteOpenHelper {
     }
 
     public Db(Context c) {
-        super(c.getApplicationContext(), "memo.db", null, 7);
+        super(c.getApplicationContext(), "memo.db", null, 8);
     }
 
     @Override
     public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE memo (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, number TEXT, digits TEXT,"
-                + " name TEXT, deal TEXT, want TEXT, budget TEXT, note TEXT, kind TEXT, dur INTEGER, rec TEXT, cat TEXT, size TEXT, movein TEXT, nextcall TEXT, talk TEXT, head TEXT)");
+                + " name TEXT, deal TEXT, want TEXT, budget TEXT, note TEXT, kind TEXT, dur INTEGER, rec TEXT, cat TEXT, size TEXT, movein TEXT, nextcall TEXT, talk TEXT, head TEXT, nextdate TEXT)");
         db.execSQL("CREATE INDEX memo_digits ON memo(digits)");
     }
 
@@ -108,6 +110,7 @@ public class Db extends SQLiteOpenHelper {
         if (oldV < 3) db.execSQL("ALTER TABLE memo ADD COLUMN cat TEXT");
         if (oldV < 6) db.execSQL("ALTER TABLE memo ADD COLUMN talk TEXT");
         if (oldV < 7) db.execSQL("ALTER TABLE memo ADD COLUMN head TEXT");
+        if (oldV < 8) db.execSQL("ALTER TABLE memo ADD COLUMN nextdate TEXT");
         if (oldV < 5) {
             db.execSQL("ALTER TABLE memo ADD COLUMN size TEXT");
             db.execSQL("ALTER TABLE memo ADD COLUMN movein TEXT");
@@ -161,6 +164,7 @@ public class Db extends SQLiteOpenHelper {
         v.put("nextcall", m.nextcall);
         v.put("talk", m.talk);
         v.put("head", m.head);
+        v.put("nextdate", m.nextdate);
         return v;
     }
 
@@ -247,6 +251,7 @@ public class Db extends SQLiteOpenHelper {
                 m.nextcall = s(c, "nextcall");
                 m.talk = s(c, "talk");
                 m.head = s(c, "head");
+                m.nextdate = s(c, "nextdate");
                 m.dur = c.getLong(c.getColumnIndexOrThrow("dur"));
                 out.add(m);
             }

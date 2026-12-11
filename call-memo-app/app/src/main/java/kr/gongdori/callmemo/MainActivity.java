@@ -228,12 +228,44 @@ public class MainActivity extends Activity {
                 }
             }
         });
+        // 화면 고르기: 통화 메모 / 일정
+        LinearLayout tabs = U.row(this);
+        tabs.setBackground(U.box(this, 0xFFE5E9F2, 0, 99));
+        tabs.setPadding(U.dp(this, 4), U.dp(this, 4), U.dp(this, 4), U.dp(this, 4));
+        tabMemo = U.text(this, "📞 통화 메모", 15, U.INK, true);
+        tabCal = U.text(this, "📅 일정", 15, U.INK, true);
+        for (TextView t : new TextView[]{tabMemo, tabCal}) {
+            t.setGravity(android.view.Gravity.CENTER);
+            t.setPadding(0, U.dp(this, 10), 0, U.dp(this, 10));
+            tabs.addView(t, U.weight(this, 0));
+        }
+        root.addView(tabs, U.fill(this, 16));
+        memoPane = U.col(this);
+        memoPane.setClipChildren(false);
+        memoPane.setClipToPadding(false);
+        root.addView(memoPane);
+        calPane = new CalendarPane(this);
+        calPane.view().setVisibility(View.GONE);
+        root.addView(calPane.view());
+        tabMemo.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showTab(false);
+            }
+        });
+        tabCal.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showTab(true);
+            }
+        });
+
         aiStatus = U.text(this, "", 14, U.BLUE, true);
         aiStatus.setBackground(U.box(this, U.BLUE_SOFT, 0, 14));
         aiStatus.setPadding(U.dp(this, 14), U.dp(this, 12), U.dp(this, 14), U.dp(this, 12));
         aiStatus.setVisibility(View.GONE);
-        root.addView(aiStatus, U.fill(this, 16));
-        root.addView(head, U.fill(this, 22));
+        memoPane.addView(aiStatus, U.fill(this, 16));
+        memoPane.addView(head, U.fill(this, 18));
 
         LinearLayout filters = U.row(this);
         final String[] cats = {"", "집 찾는 손님", "집 내놓는 분", "기타"};
@@ -259,12 +291,12 @@ public class MainActivity extends Activity {
         android.widget.HorizontalScrollView fs = new android.widget.HorizontalScrollView(this);
         fs.setHorizontalScrollBarEnabled(false);
         fs.addView(filters);
-        root.addView(fs, U.fill(this, 12));
+        memoPane.addView(fs, U.fill(this, 12));
 
         searchIn = U.input(this, "🔍  이름, 번호, 내용으로 찾기", false);
         searchIn.setBackground(U.box(this, Color.WHITE, U.LINE, 99));
         searchIn.setPadding(U.dp(this, 18), U.dp(this, 12), U.dp(this, 18), U.dp(this, 12));
-        root.addView(searchIn, U.fill(this, 10));
+        memoPane.addView(searchIn, U.fill(this, 10));
         searchIn.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int a, int b, int c) {
@@ -283,7 +315,7 @@ public class MainActivity extends Activity {
         listBox = U.col(this);
         listBox.setClipChildren(false);
         listBox.setClipToPadding(false);
-        root.addView(listBox, U.fill(this, 4));
+        memoPane.addView(listBox, U.fill(this, 4));
 
         LinearLayout up = U.card(this);
         LinearLayout upRow = U.row(this);
@@ -319,7 +351,21 @@ public class MainActivity extends Activity {
         setContentView(sv);
     }
 
-    private TextView updateHint;
+    private TextView updateHint, tabMemo, tabCal;
+    private LinearLayout memoPane;
+    private CalendarPane calPane;
+    private boolean onCal;
+
+    private void showTab(boolean cal) {
+        onCal = cal;
+        memoPane.setVisibility(cal ? View.GONE : View.VISIBLE);
+        calPane.view().setVisibility(cal ? View.VISIBLE : View.GONE);
+        tabMemo.setBackground(cal ? null : U.box(this, Color.WHITE, 0, 99));
+        tabCal.setBackground(cal ? U.box(this, Color.WHITE, 0, 99) : null);
+        tabMemo.setTextColor(cal ? U.SUB : U.BLUE);
+        tabCal.setTextColor(cal ? U.BLUE : U.SUB);
+        if (cal) calPane.refresh();
+    }
     private String filter = "";
     private boolean todayOnly;
     private View todayBox, totalBox;
@@ -340,6 +386,7 @@ public class MainActivity extends Activity {
         super.onResume();
         buildSetup();
         loadList();
+        showTab(onCal);
         Updater.schedule(this);
         catchUp();
         boolean can = getPackageManager().canRequestPackageInstalls();
@@ -511,6 +558,10 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int req, String[] perms, int[] results) {
         super.onRequestPermissionsResult(req, perms, results);
+        if (req == CalendarPane.REQ_CAL) {
+            calPane.refresh();
+            return;
+        }
         buildSetup();
         boolean denied = false;
         for (int r : results) if (r != PackageManager.PERMISSION_GRANTED) denied = true;
@@ -520,6 +571,7 @@ public class MainActivity extends Activity {
     }
 
     private void loadList() {
+        if (onCal && calPane != null) calPane.refresh();
         Db db = new Db(this);
         int total = db.count();
         java.util.Calendar cal = java.util.Calendar.getInstance();
@@ -672,7 +724,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void detail(final Db.Memo m) {
+    void detail(final Db.Memo m) {
         LinearLayout box = U.col(this);
         int p = U.dp(this, 22);
         box.setPadding(p, p, p, U.dp(this, 16));
@@ -773,6 +825,24 @@ public class MainActivity extends Activity {
                 }
             });
         }
+        TextView calBtn = U.button(this, m.nextdate.isEmpty() ? "📅 일정에 넣기" : "📅 일정에 넣기 (" + m.nextdate.substring(5).replace('-', '/') + ")", false);
+        box.addView(calBtn, U.fill(this, 8));
+        calBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                long at = System.currentTimeMillis() + 24L * 3600 * 1000;
+                try {
+                    if (!m.nextdate.isEmpty()) {
+                        at = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US)
+                                .parse(m.nextdate + " 10:00").getTime();
+                    }
+                } catch (Exception ignored) {
+                }
+                String who = m.name.isEmpty() ? m.number : m.name;
+                String what = m.nextcall.isEmpty() ? (m.head.isEmpty() ? "다시 연락" : m.head) : m.nextcall;
+                CalendarPane.insert(MainActivity.this, who + " · " + what, m.shareText(), at);
+            }
+        });
         TextView editBtn = U.button(this, "✏ 이름·분류·내용 고치기", false);
         box.addView(editBtn, U.fill(this, 8));
         editBtn.setOnClickListener(new View.OnClickListener() {
@@ -827,6 +897,8 @@ public class MainActivity extends Activity {
         if (m.name.isEmpty()) m.name = Ai.str(o, "name");
         m.talk = Ai.talk(o);
         m.head = Ai.str(o, "head");
+        m.nextdate = Ai.date(o);
+        if (!m.isCustomer()) m.nextcall = Ai.str(o, "next");
         if (m.isCustomer()) {
             if (m.deal.isEmpty()) m.deal = Ai.str(o, "deal");
             if (m.want.isEmpty()) m.want = Ai.str(o, "place");
@@ -876,7 +948,7 @@ public class MainActivity extends Activity {
                         }
                     });
                     try {
-                        org.json.JSONObject o = Ai.summarize(MainActivity.this, m.rec, m.kind, m.name);
+                        org.json.JSONObject o = Ai.summarize(MainActivity.this, m.rec, m.kind, m.name, m.ts);
                         applySummary(m, o);
                         Db d = new Db(MainActivity.this);
                         d.update(m);
@@ -918,7 +990,7 @@ public class MainActivity extends Activity {
                 org.json.JSONObject out = null;
                 String err = null;
                 try {
-                    out = Ai.summarize(MainActivity.this, m.rec, m.kind, m.name);
+                    out = Ai.summarize(MainActivity.this, m.rec, m.kind, m.name, m.ts);
                 } catch (Exception e) {
                     err = e.getMessage() == null ? "요약하지 못했어요." : e.getMessage();
                 }

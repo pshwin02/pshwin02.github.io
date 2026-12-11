@@ -44,6 +44,8 @@ final class Ai {
             + "- size: 크기 (예: \"25~33평\", \"84㎡\", \"방 3개\")\n"
             + "- movein: 찾는 손님이면 입주하고 싶은 때, 내놓는 분이면 비워줄 수 있는 때 (예: \"2027년 3월 10일\", \"내년 1~2월\")\n"
             + "- next: 다음에 연락하거나 할 일과 날짜 (예: \"12/14 매물 보내주기\", \"금요일 2시 방문\")\n"
+            + "- next_date: 다시 연락하거나 만나기로 한 날짜가 통화에 나왔으면 YYYY-MM-DD 모양으로. 기타 통화라도 약속 날짜가 있으면 적어요. 날짜가 안 나왔으면 빈 글자\n"
+            + "- next: (기타 통화도) 약속이나 할 일이 있으면 짧게 (예: \"토요일 6시 단체 식사\")\n"
             + "규칙: 통화에서 실제로 말한 것만 적어요. 말하지 않았거나 안 들린 칸은 빈 글자로 두고, 짐작해서 지어내지 않아요.";
 
     private Ai() {
@@ -59,7 +61,7 @@ final class Ai {
     }
 
     /** 다른 스레드에서 불러야 해요. 실패하면 사람이 읽을 수 있는 이유를 담아 던져요. */
-    static JSONObject summarize(Context c, String recUri, String kind, String name) throws Exception {
+    static JSONObject summarize(Context c, String recUri, String kind, String name, long callTs) throws Exception {
         String key = key(c);
         if (key.isEmpty()) throw new Exception("AI 키가 없어요. 앱 첫 화면의 ‘AI 정리’에 키를 넣어 주세요.");
         Uri uri = Uri.parse(recUri);
@@ -76,7 +78,10 @@ final class Ai {
         if (mime.equals("audio/mp4a-latm") || mime.equals("audio/x-m4a") || mime.equals("audio/m4a")) mime = "audio/mp4";
         if (mime.equals("audio/amr-wb") || mime.equals("audio/3gpp")) mime = "audio/amr";
 
-        String hint = "\n참고: 이 통화는 중개사(나) 쪽에서 보면 ‘" + kind + "’예요."
+        String day = new java.text.SimpleDateFormat("yyyy-MM-dd (E)", java.util.Locale.KOREAN)
+                .format(new java.util.Date(callTs > 0 ? callTs : System.currentTimeMillis()));
+        String hint = "\n참고: 통화한 날은 " + day + "예요. ‘내일’, ‘다음 주 화요일’ 같은 말은 이 날을 기준으로 날짜를 계산해요."
+                + " 이 통화는 중개사(나) 쪽에서 보면 ‘" + kind + "’예요."
                 + ("건 전화".equals(kind) ? " 전화를 건 사람이 ‘나’예요." : "받은 전화".equals(kind) ? " 전화를 받은 사람이 ‘나’예요." : "")
                 + (name == null || name.isEmpty() ? "" : " 연락처에 저장된 이름은 ‘" + name + "’예요.");
         JSONObject inline = new JSONObject().put("mime_type", mime)
@@ -133,6 +138,12 @@ final class Ai {
             b.append(b.length() > 0 ? "\n" : "").append('(').append(who).append(") ").append(text);
         }
         return b.toString();
+    }
+
+    /** 날짜가 2026-12-14 모양일 때만 돌려줘요. */
+    static String date(JSONObject o) {
+        String d = str(o, "next_date");
+        return d.matches("\\d{4}-\\d{2}-\\d{2}") ? d : "";
     }
 
     private static byte[] body(JSONArray contents, boolean fast) throws Exception {
