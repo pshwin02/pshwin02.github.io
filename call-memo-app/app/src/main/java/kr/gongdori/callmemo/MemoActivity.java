@@ -38,6 +38,7 @@ public class MemoActivity extends Activity {
     private String rec = "";
     private String cat = "";
     private String talk = "";
+    private String head = "";
     private boolean aiBusy, aiDone;
     private EditText nameIn, dealIn, wantIn, budgetIn, sizeIn, moveIn, nextIn, noteIn;
     private LinearLayout formBox;
@@ -95,6 +96,7 @@ public class MemoActivity extends Activity {
         rec = "";
         cat = "";
         talk = "";
+        head = "";
         aiDone = false;
     }
 
@@ -407,6 +409,7 @@ public class MemoActivity extends Activity {
         paintChips();
         if (nameIn.getText().length() == 0) nameIn.setText(Ai.str(o, "name"));
         talk = Ai.talk(o);
+        head = Ai.str(o, "head");
         fill(dealIn, Ai.str(o, "deal"));
         fill(wantIn, Ai.str(o, "place"));
         fill(budgetIn, Ai.str(o, "budget"));
@@ -469,6 +472,7 @@ public class MemoActivity extends Activity {
         findRec();
         m.rec = rec;
         m.talk = talk;
+        m.head = head;
         m.cat = picked.isEmpty() ? "" : picked.get(0);
         if (m.name.isEmpty() && m.cat.isEmpty() && m.note.isEmpty()) {
             Toast.makeText(this, "적은 내용이 없어요. 분류만 골라도 저장돼요.", Toast.LENGTH_SHORT).show();

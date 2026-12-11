@@ -588,7 +588,25 @@ public class MainActivity extends Activity {
             if (m.name.isEmpty()) names.addView(U.text(this, "✏ 눌러서 누군지 적기", 13, U.BLUE, true));
             if (!m.name.isEmpty() && !m.number.isEmpty()) names.addView(U.text(this, m.number, 13, U.SUB, false));
             top.addView(names, U.weight(this, 12));
-            top.addView(U.text(this, m.shortWhen(), 12, U.SUB, false));
+            if (m.head.isEmpty()) {
+                top.addView(U.text(this, m.shortWhen(), 12, U.SUB, false));
+            } else {
+                // 이름 오른쪽 빈 자리에 큰 글자 제목을 보여줘요.
+                LinearLayout right = U.col(this);
+                right.setGravity(android.view.Gravity.END);
+                TextView when = U.text(this, m.shortWhen(), 12, U.SUB, false);
+                when.setGravity(android.view.Gravity.END);
+                right.addView(when);
+                TextView big = U.text(this, m.head, 18, m.isCustomer() ? U.BLUE : U.INK, true);
+                big.setGravity(android.view.Gravity.END);
+                big.setMaxLines(2);
+                big.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                right.addView(big);
+                LinearLayout.LayoutParams rp2 = new LinearLayout.LayoutParams(0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT, 1.15f);
+                rp2.leftMargin = U.dp(this, 8);
+                top.addView(right, rp2);
+            }
             c.addView(top);
 
             if (m.rec.isEmpty() && m.ts > System.currentTimeMillis() - 3L * 24 * 60 * 60 * 1000) {
@@ -659,6 +677,7 @@ public class MainActivity extends Activity {
         int p = U.dp(this, 22);
         box.setPadding(p, p, p, U.dp(this, 16));
         box.addView(U.text(this, m.who(), 19, U.INK, true));
+        if (!m.head.isEmpty()) box.addView(U.text(this, m.head, 22, U.BLUE, true), U.fill(this, 6));
         TextView body = U.text(this, m.shareText(), 15, U.INK, false);
         body.setTextIsSelectable(true);
         box.addView(body, U.fill(this, 10));
@@ -807,6 +826,7 @@ public class MainActivity extends Activity {
         m.cat = cat;
         if (m.name.isEmpty()) m.name = Ai.str(o, "name");
         m.talk = Ai.talk(o);
+        m.head = Ai.str(o, "head");
         if (m.isCustomer()) {
             if (m.deal.isEmpty()) m.deal = Ai.str(o, "deal");
             if (m.want.isEmpty()) m.want = Ai.str(o, "place");
@@ -834,7 +854,8 @@ public class MainActivity extends Activity {
         final List<Db.Memo> todo = new ArrayList<>();
         long since = System.currentTimeMillis() - 3L * 24 * 60 * 60 * 1000;
         for (Db.Memo m : db.search("", 200)) {
-            if (!m.rec.isEmpty() && m.cat.isEmpty() && m.ts > since) todo.add(m);
+            // 분류가 안 됐거나, 예전 방식으로 정리돼서 큰 제목이 없는 메모를 다시 정리해요.
+            if (!m.rec.isEmpty() && (m.cat.isEmpty() || m.head.isEmpty()) && m.ts > since) todo.add(m);
         }
         db.close();
         if (todo.isEmpty()) return;

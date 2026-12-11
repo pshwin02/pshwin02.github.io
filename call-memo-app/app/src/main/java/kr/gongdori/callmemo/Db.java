@@ -34,6 +34,8 @@ public class Db extends SQLiteOpenHelper {
         public String nextcall = "";
         /** 대화 흐름. 줄마다 "(나) ..." 또는 "(상대방) ..." */
         public String talk = "";
+        /** 한눈에 보는 짧은 제목 */
+        public String head = "";
 
         public boolean isCustomer() {
             return "집 찾는 손님".equals(cat) || "집 내놓는 분".equals(cat);
@@ -90,13 +92,13 @@ public class Db extends SQLiteOpenHelper {
     }
 
     public Db(Context c) {
-        super(c.getApplicationContext(), "memo.db", null, 6);
+        super(c.getApplicationContext(), "memo.db", null, 7);
     }
 
     @Override
     public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE memo (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, number TEXT, digits TEXT,"
-                + " name TEXT, deal TEXT, want TEXT, budget TEXT, note TEXT, kind TEXT, dur INTEGER, rec TEXT, cat TEXT, size TEXT, movein TEXT, nextcall TEXT, talk TEXT)");
+                + " name TEXT, deal TEXT, want TEXT, budget TEXT, note TEXT, kind TEXT, dur INTEGER, rec TEXT, cat TEXT, size TEXT, movein TEXT, nextcall TEXT, talk TEXT, head TEXT)");
         db.execSQL("CREATE INDEX memo_digits ON memo(digits)");
     }
 
@@ -105,6 +107,7 @@ public class Db extends SQLiteOpenHelper {
         if (oldV < 2) db.execSQL("ALTER TABLE memo ADD COLUMN rec TEXT");
         if (oldV < 3) db.execSQL("ALTER TABLE memo ADD COLUMN cat TEXT");
         if (oldV < 6) db.execSQL("ALTER TABLE memo ADD COLUMN talk TEXT");
+        if (oldV < 7) db.execSQL("ALTER TABLE memo ADD COLUMN head TEXT");
         if (oldV < 5) {
             db.execSQL("ALTER TABLE memo ADD COLUMN size TEXT");
             db.execSQL("ALTER TABLE memo ADD COLUMN movein TEXT");
@@ -157,6 +160,7 @@ public class Db extends SQLiteOpenHelper {
         v.put("movein", m.movein);
         v.put("nextcall", m.nextcall);
         v.put("talk", m.talk);
+        v.put("head", m.head);
         return v;
     }
 
@@ -196,8 +200,8 @@ public class Db extends SQLiteOpenHelper {
         if (q != null && !q.trim().isEmpty()) {
             String like = "%" + q.trim() + "%";
             where.append(" AND (number LIKE ? OR digits LIKE ? OR name LIKE ? OR deal LIKE ? OR want LIKE ?"
-                    + " OR budget LIKE ? OR note LIKE ?)");
-            for (int i = 0; i < 7; i++) args.add(like);
+                    + " OR budget LIKE ? OR note LIKE ? OR head LIKE ?)");
+            for (int i = 0; i < 8; i++) args.add(like);
         }
         return read(db.query("memo", null, where.toString(), args.toArray(new String[0]),
                 null, null, "ts DESC", String.valueOf(limit)));
@@ -242,6 +246,7 @@ public class Db extends SQLiteOpenHelper {
                 m.movein = s(c, "movein");
                 m.nextcall = s(c, "nextcall");
                 m.talk = s(c, "talk");
+                m.head = s(c, "head");
                 m.dur = c.getLong(c.getColumnIndexOrThrow("dur"));
                 out.add(m);
             }
