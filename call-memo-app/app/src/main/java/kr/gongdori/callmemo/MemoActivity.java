@@ -155,21 +155,14 @@ public class MemoActivity extends Activity {
         noteIn = U.input(this, "입주 시기, 다음에 할 일 등", true);
         root.addView(noteIn, U.fill(this, 2));
 
-        TextView save = U.button(this, "저장", true);
-        root.addView(save, U.fill(this, 16));
-        save.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                save(false);
-            }
-        });
-
         LinearLayout row = U.row(this);
         TextView skip = U.button(this, "건너뛰기", false);
-        TextView send = U.button(this, "저장하고 카톡 보내기", false);
+        TextView save = U.button(this, "저장", true);
         row.addView(skip, U.weight(this, 0));
-        row.addView(send, U.weight(this, 8));
-        root.addView(row, U.fill(this, 8));
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 2f);
+        sp.leftMargin = U.dp(this, 8);
+        row.addView(save, sp);
+        root.addView(row, U.fill(this, 16));
         skip.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -177,10 +170,10 @@ public class MemoActivity extends Activity {
                 finish();
             }
         });
-        send.setOnClickListener(new View.OnClickListener() {
+        save.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                save(true);
+                save();
             }
         });
 
@@ -282,7 +275,7 @@ public class MemoActivity extends Activity {
         noteIn.setSelection(noteIn.getText().length());
     }
 
-    private void save(boolean share) {
+    private void save() {
         Db.Memo m = new Db.Memo();
         m.ts = start > 0 ? start : System.currentTimeMillis();
         m.number = number;
@@ -310,7 +303,6 @@ public class MemoActivity extends Activity {
         }
         CallReceiver.cancelNoti(this);
         Toast.makeText(this, "저장했어요", Toast.LENGTH_SHORT).show();
-        if (share) U.share(this, m.shareText());
         finish();
     }
 }
