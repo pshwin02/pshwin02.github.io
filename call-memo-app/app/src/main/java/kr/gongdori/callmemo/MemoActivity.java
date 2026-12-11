@@ -86,16 +86,29 @@ public class MemoActivity extends Activity {
         LinearLayout root = U.col(this);
         int pad = U.dp(this, 18);
         root.setPadding(pad, pad, pad, pad);
-        root.setBackgroundColor(Color.WHITE);
+        int padW = U.dp(this, 20);
+        root.setPadding(padW, U.dp(this, 22), padW, padW);
+        getWindow().setBackgroundDrawable(U.box(this, Color.WHITE, 0, 24));
         sv.addView(root, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        root.addView(U.text(this, "방금 통화 메모", 20, U.INK, true));
+        LinearLayout titleRow = U.row(this);
+        TextView badge = U.text(this, "📞", 20, U.INK, false);
+        badge.setGravity(android.view.Gravity.CENTER);
+        android.graphics.drawable.GradientDrawable circle = new android.graphics.drawable.GradientDrawable();
+        circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        circle.setColor(U.BLUE_SOFT);
+        badge.setBackground(circle);
+        titleRow.addView(badge, new LinearLayout.LayoutParams(U.dp(this, 44), U.dp(this, 44)));
+        LinearLayout titles = U.col(this);
+        titles.addView(U.text(this, "방금 통화 메모", 20, U.INK, true));
         whoView = U.text(this, "", 14, U.SUB, false);
-        root.addView(whoView, U.fill(this, 4));
+        titles.addView(whoView);
+        titleRow.addView(titles, U.weight(this, 12));
+        root.addView(titleRow);
 
         pastBox = U.col(this);
-        pastBox.setBackground(U.box(this, U.SOFT, 0, 10));
+        pastBox.setBackground(U.box(this, U.BLUE_SOFT, 0, 16));
         pastBox.setPadding(U.dp(this, 12), U.dp(this, 10), U.dp(this, 12), U.dp(this, 10));
         pastBox.setVisibility(View.GONE);
         root.addView(pastBox, U.fill(this, 12));
@@ -142,8 +155,9 @@ public class MemoActivity extends Activity {
 
         LinearLayout noteHead = U.row(this);
         noteHead.addView(label("메모"), U.weight(this, 0));
-        TextView mic = U.text(this, "🎤 말로 적기", 15, U.BLUE, true);
-        mic.setPadding(U.dp(this, 10), U.dp(this, 8), U.dp(this, 2), U.dp(this, 8));
+        TextView mic = U.pill(this, "🎤 말로 적기", U.BLUE_SOFT, U.BLUE);
+        mic.setTextSize(14);
+        mic.setPadding(U.dp(this, 14), U.dp(this, 8), U.dp(this, 14), U.dp(this, 8));
         mic.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -187,7 +201,7 @@ public class MemoActivity extends Activity {
     private void paintChips() {
         for (TextView chip : dealChips) {
             boolean on = picked.contains(chip.getText().toString());
-            chip.setBackground(U.box(this, on ? U.BLUE : Color.WHITE, on ? 0 : U.LINE, 10));
+            chip.setBackground(U.box(this, on ? U.BLUE : U.SOFT, on ? 0 : U.LINE, 99));
             chip.setTextColor(on ? Color.WHITE : U.INK);
         }
     }

@@ -8,6 +8,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -37,6 +38,8 @@ public class MainActivity extends Activity {
     private TextView countView;
     private EditText searchIn;
 
+    private TextView statusPill, todayView, totalView;
+
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -46,25 +49,58 @@ public class MainActivity extends Activity {
         ScrollView sv = new ScrollView(this);
         sv.setBackgroundColor(U.SOFT);
         sv.setFitsSystemWindows(true);
-        LinearLayout root = U.col(this);
-        int pad = U.dp(this, 16);
-        root.setPadding(pad, pad, pad, U.dp(this, 40));
-        sv.addView(root, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+        LinearLayout page = U.col(this);
+        sv.addView(page, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        root.addView(U.text(this, "통화메모", 26, U.INK, true));
-        root.addView(U.text(this, "통화가 끝나면 메모 창이 뜨고, 전화가 오면 지난 메모를 보여줘요.", 14, U.SUB, false),
-                U.fill(this, 4));
+        // 위쪽 파란 머리 부분
+        LinearLayout hero = U.col(this);
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{U.BLUE, U.INDIGO});
+        float r = U.dp(this, 28);
+        g.setCornerRadii(new float[]{0, 0, 0, 0, r, r, r, r});
+        hero.setBackground(g);
+        hero.setPadding(U.dp(this, 22), U.dp(this, 22), U.dp(this, 22), U.dp(this, 26));
 
-        setupBox = card();
-        root.addView(setupBox, U.fill(this, 14));
+        LinearLayout top = U.row(this);
+        top.addView(U.text(this, "통화메모", 28, Color.WHITE, true), U.weight(this, 0));
+        statusPill = U.pill(this, "", 0x33FFFFFF, Color.WHITE);
+        statusPill.setTextSize(13);
+        top.addView(statusPill);
+        hero.addView(top);
+        hero.addView(U.text(this, "통화가 끝나면 메모 창이 뜨고,\n전화가 오면 지난 메모를 보여줘요.", 14, 0xE6FFFFFF, false),
+                U.fill(this, 6));
 
-        LinearLayout opt = card();
-        opt.addView(toggle("통화 뒤 메모 창 켜기", "enabled", true));
-        opt.addView(toggle("전화 올 때 지난 메모 보여주기", "popup", true), U.fill(this, 6));
-        opt.addView(toggle("못 받은 전화도 메모하기", "missed", false), U.fill(this, 6));
-        TextView test = U.button(this, "시험해 보기 (메모 창 열기)", false);
-        opt.addView(test, U.fill(this, 12));
+        LinearLayout stats = U.row(this);
+        todayView = U.text(this, "0", 24, Color.WHITE, true);
+        totalView = U.text(this, "0", 24, Color.WHITE, true);
+        stats.addView(statBox("오늘 메모", todayView), U.weight(this, 0));
+        stats.addView(statBox("전체 메모", totalView), U.weight(this, 10));
+        hero.addView(stats, U.fill(this, 18));
+        page.addView(hero);
+
+        LinearLayout root = U.col(this);
+        int pad = U.dp(this, 16);
+        root.setPadding(pad, 0, pad, U.dp(this, 48));
+        root.setClipToPadding(false);
+        root.setClipChildren(false);
+        page.addView(root);
+
+        setupBox = U.card(this);
+        root.addView(setupBox, U.fill(this, 16));
+
+        LinearLayout opt = U.card(this);
+        opt.addView(U.text(this, "설정", 13, U.BLUE, true));
+        opt.addView(toggle("통화 뒤 메모 창", "통화가 끝나면 바로 떠요", "enabled", true), U.fill(this, 10));
+        opt.addView(divider(), U.fill(this, 10));
+        opt.addView(toggle("전화 올 때 지난 메모", "메모가 있는 번호만 카드로 보여줘요", "popup", true), U.fill(this, 10));
+        opt.addView(divider(), U.fill(this, 10));
+        opt.addView(toggle("못 받은 전화도 메모", "부재중 전화에도 창을 띄워요", "missed", false), U.fill(this, 10));
+        TextView test = U.text(this, "메모 창 시험해 보기  ›", 15, U.BLUE, true);
+        test.setGravity(android.view.Gravity.CENTER);
+        test.setBackground(U.box(this, U.BLUE_SOFT, 0, 14));
+        test.setPadding(0, U.dp(this, 13), 0, U.dp(this, 13));
+        opt.addView(test, U.fill(this, 16));
         test.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -73,13 +109,14 @@ public class MainActivity extends Activity {
                 startActivity(i);
             }
         });
-        root.addView(opt, U.fill(this, 12));
+        root.addView(opt, U.fill(this, 14));
 
         LinearLayout head = U.row(this);
-        countView = U.text(this, "메모", 18, U.INK, true);
+        countView = U.text(this, "메모", 20, U.INK, true);
         head.addView(countView, U.weight(this, 0));
-        TextView export = U.text(this, "전체 내보내기", 14, U.BLUE, true);
-        export.setPadding(U.dp(this, 10), U.dp(this, 10), 0, U.dp(this, 10));
+        TextView export = U.pill(this, "전체 내보내기", U.BLUE_SOFT, U.BLUE);
+        export.setTextSize(13);
+        export.setPadding(U.dp(this, 14), U.dp(this, 8), U.dp(this, 14), U.dp(this, 8));
         head.addView(export);
         export.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -95,10 +132,12 @@ public class MainActivity extends Activity {
                 }
             }
         });
-        root.addView(head, U.fill(this, 20));
+        root.addView(head, U.fill(this, 26));
 
-        searchIn = U.input(this, "이름, 번호, 내용으로 찾기", false);
-        root.addView(searchIn, U.fill(this, 8));
+        searchIn = U.input(this, "🔍  이름, 번호, 내용으로 찾기", false);
+        searchIn.setBackground(U.box(this, Color.WHITE, U.LINE, 99));
+        searchIn.setPadding(U.dp(this, 18), U.dp(this, 12), U.dp(this, 18), U.dp(this, 12));
+        root.addView(searchIn, U.fill(this, 10));
         searchIn.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int a, int b, int c) {
@@ -115,7 +154,9 @@ public class MainActivity extends Activity {
         });
 
         listBox = U.col(this);
-        root.addView(listBox, U.fill(this, 8));
+        listBox.setClipChildren(false);
+        listBox.setClipToPadding(false);
+        root.addView(listBox, U.fill(this, 4));
 
         setContentView(sv);
     }
@@ -127,28 +168,59 @@ public class MainActivity extends Activity {
         loadList();
     }
 
-    private LinearLayout card() {
-        LinearLayout c = U.col(this);
-        c.setBackground(U.box(this, Color.WHITE, U.LINE, 14));
-        int p = U.dp(this, 14);
-        c.setPadding(p, p, p, p);
-        return c;
+    private View statBox(String label, TextView value) {
+        LinearLayout b = U.col(this);
+        b.setBackground(U.box(this, 0x26FFFFFF, 0, 16));
+        b.setPadding(U.dp(this, 16), U.dp(this, 12), U.dp(this, 16), U.dp(this, 12));
+        b.addView(U.text(this, label, 12, 0xD9FFFFFF, false));
+        b.addView(value);
+        return b;
     }
 
-    private View toggle(String label, final String key, boolean def) {
-        Switch s = new Switch(this);
-        s.setText(label);
-        s.setTextSize(16);
-        s.setTextColor(U.INK);
-        s.setMinHeight(U.dp(this, 44));
+    private View divider() {
+        View v = new View(this);
+        v.setBackgroundColor(U.LINE);
+        v.setMinimumHeight(U.dp(this, 1));
+        return v;
+    }
+
+    private View toggle(String label, String desc, final String key, boolean def) {
+        LinearLayout r = U.row(this);
+        LinearLayout texts = U.col(this);
+        texts.addView(U.text(this, label, 16, U.INK, true));
+        texts.addView(U.text(this, desc, 13, U.SUB, false));
+        r.addView(texts, U.weight(this, 0));
+        final Switch s = new Switch(this);
+        U.tint(s);
         s.setChecked(pref.getBoolean(key, def));
         s.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton b, boolean on) {
                 pref.edit().putBoolean(key, on).apply();
+                paintStatus();
             }
         });
-        return s;
+        r.addView(s);
+        r.setMinimumHeight(U.dp(this, 48));
+        r.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                s.toggle();
+            }
+        });
+        return r;
+    }
+
+    private boolean ready() {
+        return has(Manifest.permission.READ_PHONE_STATE) && has(Manifest.permission.READ_CALL_LOG)
+                && (Build.VERSION.SDK_INT < 33 || has(Manifest.permission.POST_NOTIFICATIONS))
+                && Settings.canDrawOverlays(this);
+    }
+
+    private void paintStatus() {
+        if (!ready()) statusPill.setText("● 허용 필요");
+        else if (!pref.getBoolean("enabled", true)) statusPill.setText("● 꺼져 있음");
+        else statusPill.setText("● 작동 중");
     }
 
     private boolean has(String perm) {
@@ -162,6 +234,9 @@ public class MainActivity extends Activity {
         boolean noti = Build.VERSION.SDK_INT < 33 || has(Manifest.permission.POST_NOTIFICATIONS);
         boolean overlay = Settings.canDrawOverlays(this);
         boolean all = phone && noti && overlay;
+        paintStatus();
+        setupBox.setVisibility(all ? View.GONE : View.VISIBLE);
+        if (all) return;
 
         setupBox.addView(U.text(this, all ? "준비 끝 ✓" : "처음 한 번만 허용해 주세요", 17, all ? U.GREEN : U.INK, true));
 
@@ -254,30 +329,77 @@ public class MainActivity extends Activity {
     private void loadList() {
         Db db = new Db(this);
         int total = db.count();
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        cal.set(java.util.Calendar.HOUR_OF_DAY, 0);
+        cal.set(java.util.Calendar.MINUTE, 0);
+        cal.set(java.util.Calendar.SECOND, 0);
+        cal.set(java.util.Calendar.MILLISECOND, 0);
+        int today = db.countSince(cal.getTimeInMillis());
         List<Db.Memo> list = db.search(searchIn.getText().toString(), 300);
         db.close();
-        countView.setText("메모 " + total + "건");
+        todayView.setText(today + "건");
+        totalView.setText(total + "건");
+        countView.setText("메모");
         listBox.removeAllViews();
         if (list.isEmpty()) {
-            String msg = total == 0 ? "아직 메모가 없어요. 통화가 끝나면 메모 창이 떠요." : "찾는 메모가 없어요.";
-            TextView empty = U.text(this, msg, 14, U.SUB, false);
-            empty.setPadding(0, U.dp(this, 16), 0, 0);
-            listBox.addView(empty);
+            LinearLayout e = U.col(this);
+            e.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+            e.setPadding(0, U.dp(this, 36), 0, U.dp(this, 20));
+            TextView icon = U.text(this, total == 0 ? "📞" : "🔍", 40, U.INK, false);
+            icon.setGravity(android.view.Gravity.CENTER);
+            e.addView(icon);
+            TextView t1 = U.text(this, total == 0 ? "아직 메모가 없어요" : "찾는 메모가 없어요", 16, U.INK, true);
+            t1.setGravity(android.view.Gravity.CENTER);
+            e.addView(t1, U.fill(this, 10));
+            if (total == 0) {
+                TextView t2 = U.text(this, "통화가 끝나면 메모 창이 저절로 떠요.", 14, U.SUB, false);
+                t2.setGravity(android.view.Gravity.CENTER);
+                e.addView(t2, U.fill(this, 4));
+            }
+            listBox.addView(e);
             return;
         }
         for (final Db.Memo m : list) {
-            LinearLayout c = card();
-            c.addView(U.text(this, m.who(), 16, U.INK, true));
-            TextView body = U.text(this, OverlayService.summary(m), 14, U.SUB, false);
-            body.setMaxLines(4);
-            c.addView(body, U.fill(this, 4));
+            LinearLayout c = U.card(this);
+            c.setPadding(U.dp(this, 16), U.dp(this, 14), U.dp(this, 16), U.dp(this, 14));
+
+            LinearLayout top = U.row(this);
+            top.addView(U.avatar(this, m.name, 42));
+            LinearLayout names = U.col(this);
+            names.addView(U.text(this, m.name.isEmpty() ? (m.number.isEmpty() ? "번호 없음" : m.number) : m.name,
+                    16, U.INK, true));
+            if (!m.name.isEmpty() && !m.number.isEmpty()) names.addView(U.text(this, m.number, 13, U.SUB, false));
+            top.addView(names, U.weight(this, 12));
+            top.addView(U.text(this, m.shortWhen(), 12, U.SUB, false));
+            c.addView(top);
+
+            if (!m.deal.isEmpty()) {
+                LinearLayout chips = U.row(this);
+                for (String d : m.deal.split(", ")) {
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                    lp.rightMargin = U.dp(this, 6);
+                    chips.addView(U.pill(this, d, U.BLUE_SOFT, U.BLUE), lp);
+                }
+                c.addView(chips, U.fill(this, 10));
+            }
+            StringBuilder line = new StringBuilder();
+            if (!m.want.isEmpty()) line.append(m.want);
+            if (!m.budget.isEmpty()) line.append(line.length() > 0 ? "  ·  " : "").append(m.budget);
+            if (line.length() > 0) c.addView(U.text(this, line.toString(), 15, U.INK, false), U.fill(this, 8));
+            if (!m.note.isEmpty()) {
+                TextView note = U.text(this, m.note, 14, U.SUB, false);
+                note.setMaxLines(3);
+                note.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                c.addView(note, U.fill(this, 4));
+            }
             c.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     detail(m);
                 }
             });
-            listBox.addView(c, U.fill(this, 8));
+            listBox.addView(c, U.fill(this, 10));
         }
     }
 

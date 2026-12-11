@@ -31,6 +31,13 @@ public class Db extends SQLiteOpenHelper {
             return new SimpleDateFormat("M월 d일 (E) HH:mm", Locale.KOREAN).format(new Date(ts));
         }
 
+        /** 목록에 쓰는 짧은 시각: 오늘이면 시간만, 아니면 날짜 */
+        public String shortWhen() {
+            SimpleDateFormat day = new SimpleDateFormat("yyyyMMdd", Locale.KOREAN);
+            boolean today = day.format(new Date(ts)).equals(day.format(new Date()));
+            return new SimpleDateFormat(today ? "a h:mm" : "M월 d일", Locale.KOREAN).format(new Date(ts));
+        }
+
         public String who() {
             if (!name.isEmpty() && !number.isEmpty()) return name + " · " + number;
             if (!name.isEmpty()) return name;
@@ -118,6 +125,16 @@ public class Db extends SQLiteOpenHelper {
 
     public int count() {
         Cursor c = getReadableDatabase().rawQuery("SELECT COUNT(*) FROM memo", null);
+        try {
+            return c.moveToFirst() ? c.getInt(0) : 0;
+        } finally {
+            c.close();
+        }
+    }
+
+    public int countSince(long ts) {
+        Cursor c = getReadableDatabase().rawQuery("SELECT COUNT(*) FROM memo WHERE ts>=?",
+                new String[]{String.valueOf(ts)});
         try {
             return c.moveToFirst() ? c.getInt(0) : 0;
         } finally {

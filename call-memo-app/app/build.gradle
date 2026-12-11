@@ -10,8 +10,8 @@ android {
         applicationId 'kr.gongdori.callmemo'
         minSdk 26
         targetSdk 34
-        versionCode 3
-        versionName '1.2'
+        versionCode 4
+        versionName '1.3'
     }
 
     // 개인용 설치 파일이라 고정된 시험용 서명 키를 써요.

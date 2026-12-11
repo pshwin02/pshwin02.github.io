@@ -137,10 +137,12 @@ public class OverlayService extends Service {
         if (wm == null || !Settings.canDrawOverlays(this)) return;
 
         LinearLayout box = U.col(this);
-        box.setBackground(U.box(this, 0xF21B1F24, 0, 16));
+        box.setBackground(U.box(this, 0xF5172033, 0xFF3B82F6, 20));
+        box.setElevation(U.dp(this, 8));
         int pad = U.dp(this, 16);
         box.setPadding(pad, U.dp(this, 14), pad, U.dp(this, 14));
 
+        box.addView(U.text(this, "통화메모 · 지난 메모", 12, 0xFF93B4F8, true));
         LinearLayout head = U.row(this);
         String name = nameOf(past);
         TextView title = U.text(this, name.isEmpty() ? "지난 메모가 있는 손님" : name + " 손님", 18, 0xFFFFFFFF, true);
