@@ -34,6 +34,8 @@ public class MemoActivity extends Activity {
 
     private TextView whoView;
     private LinearLayout pastBox;
+    private TextView recView;
+    private String rec = "";
     private EditText nameIn, wantIn, budgetIn, noteIn;
     private final List<TextView> dealChips = new ArrayList<>();
     private final List<String> picked = new ArrayList<>();
@@ -52,8 +54,18 @@ public class MemoActivity extends Activity {
             @Override
             public void run() {
                 readCallLog();
+                findRec();
             }
         }, 900);
+        new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (!isFinishing()) {
+                    readCallLog();
+                    findRec();
+                }
+            }
+        }, 4000);
     }
 
     @Override
@@ -75,6 +87,7 @@ public class MemoActivity extends Activity {
         if (kind == null) kind = "";
         start = i.getLongExtra(CallReceiver.X_START, System.currentTimeMillis());
         dur = 0;
+        rec = "";
     }
 
     private boolean isEmptyForm() {
@@ -107,6 +120,21 @@ public class MemoActivity extends Activity {
         titles.addView(whoView);
         titleRow.addView(titles, U.weight(this, 12));
         root.addView(titleRow);
+
+        recView = U.pill(this, "🎙 녹음 듣기", U.BLUE_SOFT, U.BLUE);
+        recView.setTextSize(14);
+        recView.setPadding(U.dp(this, 14), U.dp(this, 9), U.dp(this, 14), U.dp(this, 9));
+        recView.setVisibility(View.GONE);
+        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        rp.topMargin = U.dp(this, 12);
+        root.addView(recView, rp);
+        recView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (!rec.isEmpty()) Recordings.play(MemoActivity.this, rec);
+            }
+        });
 
         pastBox = U.col(this);
         pastBox.setBackground(U.box(this, U.BLUE_SOFT, 0, 16));
@@ -267,6 +295,13 @@ public class MemoActivity extends Activity {
         }
     }
 
+    /** 그 통화의 녹음 파일을 찾아요. 폰이 파일을 저장하는 데 몇 초 걸려서 여러 번 불러요. */
+    private void findRec() {
+        if (getIntent().getBooleanExtra("test", false)) return;
+        if (rec.isEmpty()) rec = Recordings.find(this, start, dur, number, nameIn.getText().toString().trim());
+        recView.setVisibility(rec.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
     private void voice() {
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
@@ -305,6 +340,8 @@ public class MemoActivity extends Activity {
         m.note = noteIn.getText().toString().trim();
         m.kind = kind;
         m.dur = dur;
+        findRec();
+        m.rec = rec;
         if (m.name.isEmpty() && m.deal.isEmpty() && m.want.isEmpty() && m.budget.isEmpty() && m.note.isEmpty()) {
             Toast.makeText(this, "적은 내용이 없어요. 한 가지만 적어도 저장돼요.", Toast.LENGTH_SHORT).show();
             return;

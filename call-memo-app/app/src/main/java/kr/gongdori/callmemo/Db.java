@@ -26,6 +26,7 @@ public class Db extends SQLiteOpenHelper {
         public String note = "";
         public String kind = "";
         public long dur;
+        public String rec = "";
 
         public String when() {
             return new SimpleDateFormat("M월 d일 (E) HH:mm", Locale.KOREAN).format(new Date(ts));
@@ -62,18 +63,26 @@ public class Db extends SQLiteOpenHelper {
     }
 
     public Db(Context c) {
-        super(c.getApplicationContext(), "memo.db", null, 1);
+        super(c.getApplicationContext(), "memo.db", null, 2);
     }
 
     @Override
     public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE memo (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, number TEXT, digits TEXT,"
-                + " name TEXT, deal TEXT, want TEXT, budget TEXT, note TEXT, kind TEXT, dur INTEGER)");
+                + " name TEXT, deal TEXT, want TEXT, budget TEXT, note TEXT, kind TEXT, dur INTEGER, rec TEXT)");
         db.execSQL("CREATE INDEX memo_digits ON memo(digits)");
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldV, int newV) {
+        if (oldV < 2) db.execSQL("ALTER TABLE memo ADD COLUMN rec TEXT");
+    }
+
+    /** 찾은 녹음 파일 주소를 메모에 적어 둬요. */
+    public void setRec(long id, String rec) {
+        ContentValues v = new ContentValues();
+        v.put("rec", rec);
+        getWritableDatabase().update("memo", v, "id=?", new String[]{String.valueOf(id)});
     }
 
     /** 번호에서 숫자만 남겨요. +82 10... 과 010... 을 같은 번호로 봐요. */
@@ -96,6 +105,7 @@ public class Db extends SQLiteOpenHelper {
         v.put("note", m.note);
         v.put("kind", m.kind);
         v.put("dur", m.dur);
+        v.put("rec", m.rec);
         return getWritableDatabase().insert("memo", null, v);
     }
 
@@ -156,6 +166,7 @@ public class Db extends SQLiteOpenHelper {
                 m.budget = s(c, "budget");
                 m.note = s(c, "note");
                 m.kind = s(c, "kind");
+                m.rec = s(c, "rec");
                 m.dur = c.getLong(c.getColumnIndexOrThrow("dur"));
                 out.add(m);
             }

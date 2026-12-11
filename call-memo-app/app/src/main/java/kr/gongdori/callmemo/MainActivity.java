@@ -284,12 +284,13 @@ public class MainActivity extends Activity {
         boolean phone = has(Manifest.permission.READ_PHONE_STATE) && has(Manifest.permission.READ_CALL_LOG);
         boolean noti = Build.VERSION.SDK_INT < 33 || has(Manifest.permission.POST_NOTIFICATIONS);
         boolean overlay = Settings.canDrawOverlays(this);
-        boolean all = phone && noti && overlay;
+        boolean audio = Recordings.allowed(this);
+        boolean all = phone && noti && overlay && audio;
         paintStatus();
         setupBox.setVisibility(all ? View.GONE : View.VISIBLE);
         if (all) return;
 
-        setupBox.addView(U.text(this, all ? "준비 끝 ✓" : "처음 한 번만 허용해 주세요", 17, all ? U.GREEN : U.INK, true));
+        setupBox.addView(U.text(this, all ? "준비 끝 ✓" : "허용이 필요한 게 있어요", 17, all ? U.GREEN : U.INK, true));
 
         setupBox.addView(step("1. 전화와 통화 기록", "통화가 끝난 걸 알고, 번호를 읽어요.", phone, new View.OnClickListener() {
             @Override
@@ -318,6 +319,14 @@ public class MainActivity extends Activity {
                         } catch (Exception e) {
                             openAppInfo();
                         }
+                    }
+                }), U.fill(this, 8));
+
+        setupBox.addView(step("4. 통화 녹음 파일", "메모에 ‘녹음 듣기’를 붙여요. (음악·오디오 권한)", audio,
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        requestPermissions(new String[]{Recordings.permission()}, REQ_PERM);
                     }
                 }), U.fill(this, 8));
 
@@ -424,9 +433,25 @@ public class MainActivity extends Activity {
             top.addView(U.text(this, m.shortWhen(), 12, U.SUB, false));
             c.addView(top);
 
-            if (!m.deal.isEmpty()) {
+            if (m.rec.isEmpty() && m.ts > System.currentTimeMillis() - 3L * 24 * 60 * 60 * 1000) {
+                // 저장할 때 못 찾았던 녹음을 나중에 다시 찾아봐요.
+                String found = Recordings.find(this, m.ts, m.dur, m.number, m.name);
+                if (!found.isEmpty()) {
+                    m.rec = found;
+                    Db d2 = new Db(this);
+                    d2.setRec(m.id, found);
+                    d2.close();
+                }
+            }
+            if (!m.deal.isEmpty() || !m.rec.isEmpty()) {
                 LinearLayout chips = U.row(this);
-                for (String d : m.deal.split(", ")) {
+                if (!m.rec.isEmpty()) {
+                    LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                    rl.rightMargin = U.dp(this, 6);
+                    chips.addView(U.pill(this, "🎙 녹음", 0xFFFFEDD5, 0xFFC2410C), rl);
+                }
+                for (String d : m.deal.isEmpty() ? new String[0] : m.deal.split(", ")) {
                     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
                     lp.rightMargin = U.dp(this, 6);
@@ -455,32 +480,62 @@ public class MainActivity extends Activity {
     }
 
     private void detail(final Db.Memo m) {
-        new AlertDialog.Builder(this)
-                .setTitle(m.who())
-                .setMessage(m.shareText())
-                .setPositiveButton("보내기", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface d, int w) {
-                        U.share(MainActivity.this, m.shareText());
+        LinearLayout box = U.col(this);
+        int p = U.dp(this, 22);
+        box.setPadding(p, p, p, U.dp(this, 16));
+        box.addView(U.text(this, m.who(), 19, U.INK, true));
+        TextView body = U.text(this, m.shareText(), 15, U.INK, false);
+        body.setTextIsSelectable(true);
+        box.addView(body, U.fill(this, 10));
+
+        final AlertDialog dlg = new AlertDialog.Builder(this).setView(box).create();
+
+        if (!m.rec.isEmpty()) {
+            TextView play = U.button(this, "🎙 녹음 듣기", true);
+            box.addView(play, U.fill(this, 16));
+            play.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Recordings.play(MainActivity.this, m.rec);
+                }
+            });
+        }
+        LinearLayout row = U.row(this);
+        if (!m.number.isEmpty()) {
+            TextView call = U.button(this, "전화 걸기", false);
+            row.addView(call, U.weight(this, 0));
+            call.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + m.number)));
+                    } catch (Exception ignored) {
                     }
-                })
-                .setNeutralButton(m.number.isEmpty() ? null : "전화 걸기",
-                        m.number.isEmpty() ? null : new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface d, int w) {
-                                try {
-                                    startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + m.number)));
-                                } catch (Exception ignored) {
-                                }
-                            }
-                        })
-                .setNegativeButton("지우기", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface d, int w) {
-                        confirmDelete(m);
-                    }
-                })
-                .show();
+                }
+            });
+        }
+        TextView send = U.button(this, "보내기", false);
+        row.addView(send, U.weight(this, m.number.isEmpty() ? 0 : 8));
+        send.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                U.share(MainActivity.this, m.shareText());
+            }
+        });
+        TextView del = U.button(this, "지우기", false);
+        del.setTextColor(U.RED);
+        row.addView(del, U.weight(this, 8));
+        del.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dlg.dismiss();
+                confirmDelete(m);
+            }
+        });
+        box.addView(row, U.fill(this, m.rec.isEmpty() ? 16 : 8));
+
+        dlg.show();
+        if (dlg.getWindow() != null) dlg.getWindow().setBackgroundDrawable(U.box(this, Color.WHITE, 0, 24));
     }
 
     private void confirmDelete(final Db.Memo m) {
