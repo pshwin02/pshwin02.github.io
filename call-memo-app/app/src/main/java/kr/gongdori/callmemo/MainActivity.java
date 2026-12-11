@@ -550,10 +550,21 @@ public class MainActivity extends Activity {
             c.setPadding(U.dp(this, 16), U.dp(this, 14), U.dp(this, 16), U.dp(this, 14));
 
             LinearLayout top = U.row(this);
-            top.addView(U.avatar(this, m.name, 42));
+            TextView av = U.avatar(this, m.name, 42);
+            top.addView(av);
+            if (m.name.isEmpty()) {
+                // 물음표를 누르면 누군지 바로 적을 수 있어요.
+                av.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        edit(m, null);
+                    }
+                });
+            }
             LinearLayout names = U.col(this);
             names.addView(U.text(this, m.name.isEmpty() ? (m.number.isEmpty() ? "번호 없음" : m.number) : m.name,
                     16, U.INK, true));
+            if (m.name.isEmpty()) names.addView(U.text(this, "✏ 눌러서 누군지 적기", 13, U.BLUE, true));
             if (!m.name.isEmpty() && !m.number.isEmpty()) names.addView(U.text(this, m.number, 13, U.SUB, false));
             top.addView(names, U.weight(this, 12));
             top.addView(U.text(this, m.shortWhen(), 12, U.SUB, false));
@@ -677,6 +688,14 @@ public class MainActivity extends Activity {
                 }
             });
         }
+        TextView editBtn = U.button(this, "✏ 이름·분류·내용 고치기", false);
+        box.addView(editBtn, U.fill(this, 8));
+        editBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                edit(m, dlg);
+            }
+        });
         LinearLayout row = U.row(this);
         if (!m.number.isEmpty()) {
             TextView call = U.button(this, "전화 걸기", false);
@@ -841,6 +860,104 @@ public class MainActivity extends Activity {
                 });
             }
         }).start();
+    }
+
+    /** 이름, 분류, 내용을 손으로 고쳐요. */
+    private void edit(final Db.Memo m, final AlertDialog parent) {
+        LinearLayout box = U.col(this);
+        int p = U.dp(this, 22);
+        box.setPadding(p, p, p, U.dp(this, 16));
+        box.addView(U.text(this, m.number.isEmpty() ? "메모 고치기" : m.number, 18, U.INK, true));
+
+        box.addView(U.text(this, "누구인가요?", 13, U.SUB, true), U.fill(this, 14));
+        final EditText nameIn = U.input(this, "예: 김OO 손님, 식당, 인테리어 업체", false);
+        nameIn.setText(m.name);
+        box.addView(nameIn, U.fill(this, 4));
+
+        box.addView(U.text(this, "분류", 13, U.SUB, true), U.fill(this, 12));
+        final String[] cats = {"집 찾는 손님", "집 내놓는 분", "기타"};
+        final String[] picked = {m.cat};
+        final List<TextView> chips = new ArrayList<>();
+        LinearLayout chipRow = U.row(this);
+        final Runnable paint = new Runnable() {
+            @Override
+            public void run() {
+                for (TextView c : chips) {
+                    boolean on = c.getText().toString().equals(picked[0]);
+                    c.setBackground(U.box(MainActivity.this, on ? U.BLUE : U.SOFT, on ? 0 : U.LINE, 99));
+                    c.setTextColor(on ? Color.WHITE : U.INK);
+                }
+            }
+        };
+        for (int i = 0; i < cats.length; i++) {
+            final String c = cats[i];
+            TextView chip = U.text(this, c, 14, U.INK, true);
+            chip.setGravity(android.view.Gravity.CENTER);
+            chip.setPadding(0, U.dp(this, 10), 0, U.dp(this, 10));
+            chip.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    picked[0] = c.equals(picked[0]) ? "" : c;
+                    paint.run();
+                }
+            });
+            chips.add(chip);
+            chipRow.addView(chip, U.weight(this, i == 0 ? 0 : 6));
+        }
+        paint.run();
+        box.addView(chipRow, U.fill(this, 4));
+
+        box.addView(U.text(this, "통화 내용", 13, U.SUB, true), U.fill(this, 12));
+        final EditText noteIn = U.input(this, "누가, 무슨 일로 전화했는지", true);
+        noteIn.setText(m.note);
+        box.addView(noteIn, U.fill(this, 4));
+
+        ScrollView sv = new ScrollView(this);
+        sv.addView(box);
+        final AlertDialog dlg = new AlertDialog.Builder(this).setView(sv).create();
+
+        LinearLayout row = U.row(this);
+        TextView cancel = U.button(this, "취소", false);
+        TextView ok = U.button(this, "저장", true);
+        row.addView(cancel, U.weight(this, 0));
+        LinearLayout.LayoutParams op = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 2f);
+        op.leftMargin = U.dp(this, 8);
+        row.addView(ok, op);
+        box.addView(row, U.fill(this, 16));
+        cancel.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dlg.dismiss();
+            }
+        });
+        ok.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                m.name = nameIn.getText().toString().trim();
+                m.cat = picked[0];
+                m.note = noteIn.getText().toString().trim();
+                Db db = new Db(MainActivity.this);
+                db.update(m);
+                db.nameSameNumber(m.number, m.name);
+                db.close();
+                dlg.dismiss();
+                if (parent != null) {
+                    try {
+                        parent.dismiss();
+                    } catch (Exception ignored) {
+                    }
+                }
+                loadList();
+                Toast.makeText(MainActivity.this, "고쳤어요", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        dlg.show();
+        if (dlg.getWindow() != null) {
+            dlg.getWindow().setBackgroundDrawable(U.box(this, Color.WHITE, 0, 24));
+            dlg.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
+        if (m.name.isEmpty()) nameIn.requestFocus();
     }
 
     private void confirmDelete(final Db.Memo m) {

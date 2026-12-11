@@ -156,6 +156,15 @@ public class Db extends SQLiteOpenHelper {
         return v;
     }
 
+    /** 같은 번호인데 이름이 비어 있는 다른 메모에도 이름을 넣어요. */
+    public void nameSameNumber(String number, String name) {
+        String d = digits(number);
+        if (d.isEmpty() || name.isEmpty()) return;
+        ContentValues v = new ContentValues();
+        v.put("name", name);
+        getWritableDatabase().update("memo", v, "digits=? AND (name IS NULL OR name='')", new String[]{d});
+    }
+
     public void delete(long id) {
         getWritableDatabase().delete("memo", "id=?", new String[]{String.valueOf(id)});
     }
