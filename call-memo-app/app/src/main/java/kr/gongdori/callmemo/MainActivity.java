@@ -207,6 +207,11 @@ public class MainActivity extends Activity {
                 }
             }
         });
+        aiStatus = U.text(this, "", 14, U.BLUE, true);
+        aiStatus.setBackground(U.box(this, U.BLUE_SOFT, 0, 14));
+        aiStatus.setPadding(U.dp(this, 14), U.dp(this, 12), U.dp(this, 14), U.dp(this, 12));
+        aiStatus.setVisibility(View.GONE);
+        root.addView(aiStatus, U.fill(this, 16));
         root.addView(head, U.fill(this, 22));
 
         LinearLayout filters = U.row(this);
@@ -315,6 +320,7 @@ public class MainActivity extends Activity {
         buildSetup();
         loadList();
         Updater.schedule(this);
+        catchUp();
         boolean can = getPackageManager().canRequestPackageInstalls();
         updateHint.setText(can ? "새 버전이 나오면 스스로 업데이트해요" : "눌러서 ‘이 앱의 설치 허용’을 켜 주세요 (한 번만)");
         updateHint.setTextColor(can ? U.SUB : U.RED);
@@ -617,6 +623,12 @@ public class MainActivity extends Activity {
         body.setTextIsSelectable(true);
         box.addView(body, U.fill(this, 10));
 
+        if (m.note.isEmpty()) {
+            String hint = m.rec.isEmpty() ? "적어 둔 내용이 없어요."
+                    : "아직 정리된 내용이 없어요. 아래 ‘AI로 정리하기’를 누르면 통화 내용이 여기에 적혀요.";
+            box.addView(U.text(this, hint, 14, U.SUB, false), U.fill(this, 8));
+        }
+
         final AlertDialog dlg = new AlertDialog.Builder(this).setView(box).create();
 
         if (!m.rec.isEmpty()) {
@@ -684,6 +696,78 @@ public class MainActivity extends Activity {
         if (dlg.getWindow() != null) dlg.getWindow().setBackgroundDrawable(U.box(this, Color.WHITE, 0, 24));
     }
 
+    /** AI가 준 분류와 내용을 메모에 적어요. 직접 적은 내용은 지우지 않아요. */
+    private static void applySummary(Db.Memo m, org.json.JSONObject o) {
+        String cat = Ai.str(o, "cat");
+        if (!cat.equals("집 찾는 손님") && !cat.equals("집 내놓는 분")) cat = "기타";
+        m.cat = cat;
+        if (m.name.isEmpty()) m.name = Ai.str(o, "name");
+        String sum = Ai.str(o, "summary");
+        String mark = "[AI 정리]\n";
+        String old = m.note;
+        int cut = old.indexOf(mark);
+        if (cut >= 0) old = old.substring(0, cut).trim();
+        if (old.startsWith("[AI 요약]")) old = "";
+        m.note = old.isEmpty() ? sum : old + "\n\n" + mark + sum;
+    }
+
+    private static volatile boolean catchingUp;
+    private TextView aiStatus;
+
+    /** 녹음은 있는데 아직 정리 안 된 메모를 뒤에서 하나씩 정리해요. */
+    private void catchUp() {
+        if (catchingUp || !Ai.auto(this) || Ai.key(this).isEmpty()) return;
+        Db db = new Db(this);
+        final List<Db.Memo> todo = new ArrayList<>();
+        long since = System.currentTimeMillis() - 3L * 24 * 60 * 60 * 1000;
+        for (Db.Memo m : db.search("", 200)) {
+            if (!m.rec.isEmpty() && m.cat.isEmpty() && m.ts > since) todo.add(m);
+        }
+        db.close();
+        if (todo.isEmpty()) return;
+        catchingUp = true;
+        aiStatus.setText("✨ AI가 통화 " + todo.size() + "건을 정리하고 있어요…");
+        aiStatus.setVisibility(View.VISIBLE);
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String err = null;
+                for (Db.Memo m : todo) {
+                    try {
+                        org.json.JSONObject o = Ai.summarize(MainActivity.this, m.rec, m.kind, m.name);
+                        applySummary(m, o);
+                        Db d = new Db(MainActivity.this);
+                        d.update(m);
+                        d.close();
+                    } catch (Exception e) {
+                        err = e.getMessage();
+                        break;
+                    }
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (!isFinishing()) loadList();
+                        }
+                    });
+                }
+                final String error = err;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        catchingUp = false;
+                        if (isFinishing()) return;
+                        if (error == null) {
+                            aiStatus.setVisibility(View.GONE);
+                        } else {
+                            aiStatus.setText("AI 정리가 안 됐어요: " + error);
+                        }
+                        loadList();
+                    }
+                });
+            }
+        }).start();
+    }
+
     /** 이미 저장한 메모를 AI로 요약해서, 비어 있는 칸을 채우고 메모 아래에 요약을 붙여요. */
     private void summarizeSaved(final Db.Memo m, final AlertDialog dlg, final TextView btn) {
         new Thread(new Runnable() {
@@ -708,17 +792,7 @@ public class MainActivity extends Activity {
                             Toast.makeText(MainActivity.this, error, Toast.LENGTH_LONG).show();
                             return;
                         }
-                        String cat = Ai.str(o, "cat");
-                        if (!cat.equals("집 찾는 손님") && !cat.equals("집 내놓는 분")) cat = "기타";
-                        m.cat = cat;
-                        if (m.name.isEmpty()) m.name = Ai.str(o, "name");
-                        String sum = Ai.str(o, "summary");
-                        String mark = "[AI 정리]\n";
-                        String old = m.note;
-                        int cut = old.indexOf(mark);
-                        if (cut >= 0) old = old.substring(0, cut).trim();
-                        if (old.startsWith("[AI 요약]")) old = "";
-                        m.note = old.isEmpty() ? sum : old + "\n\n" + mark + sum;
+                        applySummary(m, o);
                         Db db = new Db(MainActivity.this);
                         db.update(m);
                         db.close();
