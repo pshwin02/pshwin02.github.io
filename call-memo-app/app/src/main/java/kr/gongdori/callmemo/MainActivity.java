@@ -45,7 +45,10 @@ public class MainActivity extends Activity {
         super.onCreate(saved);
         pref = getSharedPreferences(CallReceiver.PREF, MODE_PRIVATE);
         onCal = "cal".equals(getIntent().getStringExtra("tab"));
-        getWindow().setStatusBarColor(U.BLUE);
+        getWindow().setStatusBarColor(U.SOFT);
+        getWindow().setNavigationBarColor(U.SOFT);
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
 
         ScrollView sv = new ScrollView(this);
         sv.setBackgroundColor(U.SOFT);
@@ -54,36 +57,32 @@ public class MainActivity extends Activity {
         sv.addView(page, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        // 위쪽 파란 머리 부분
+        // 위쪽 큰 제목 (아이폰 기본 앱처럼 배경 위에 큰 글자)
         LinearLayout hero = U.col(this);
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{U.BLUE, U.INDIGO});
-        float r = U.dp(this, 28);
-        g.setCornerRadii(new float[]{0, 0, 0, 0, r, r, r, r});
-        hero.setBackground(g);
-        hero.setPadding(U.dp(this, 22), U.dp(this, 22), U.dp(this, 22), U.dp(this, 26));
+        hero.setPadding(U.dp(this, 16), U.dp(this, 10), U.dp(this, 16), U.dp(this, 4));
+
+        LinearLayout bar = U.row(this);
+        statusPill = U.text(this, "", 13, U.GREEN, true);
+        bar.addView(statusPill, U.weight(this, 0));
+        final TextView gear = U.text(this, "설정", 17, U.BLUE, false);
+        gear.setPadding(U.dp(this, 12), U.dp(this, 8), 0, U.dp(this, 8));
+        hero.addView(bar);
 
         LinearLayout top = U.row(this);
-        top.addView(U.text(this, "통화메모", 28, Color.WHITE, true), U.weight(this, 0));
-        statusPill = U.pill(this, "", 0x33FFFFFF, Color.WHITE);
-        statusPill.setTextSize(13);
-        top.addView(statusPill);
-        final TextView gear = U.pill(this, "⚙ 설정", 0x33FFFFFF, Color.WHITE);
-        gear.setTextSize(13);
-        gear.setPadding(U.dp(this, 12), U.dp(this, 6), U.dp(this, 12), U.dp(this, 6));
+        top.addView(U.text(this, "통화메모", 34, U.INK, true), U.weight(this, 0));
         LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         gl.leftMargin = U.dp(this, 8);
-        top.addView(gear, gl);
-        hero.addView(top);
-        hero.addView(U.text(this, "통화가 끝나면 메모 창이 뜨고,\n전화가 오면 지난 메모를 보여줘요.", 14, 0xE6FFFFFF, false),
-                U.fill(this, 6));
+        bar.addView(gear, gl);
+        hero.addView(top, U.fill(this, 2));
+        hero.addView(U.text(this, "통화가 끝나면 메모 창이 뜨고, 전화가 오면 지난 메모를 보여줘요.", 14, U.SUB, false),
+                U.fill(this, 4));
 
         LinearLayout stats = U.row(this);
-        todayView = U.text(this, "0", 24, Color.WHITE, true);
-        totalView = U.text(this, "0", 24, Color.WHITE, true);
-        todayBox = statBox("오늘 메모  ›", todayView);
-        totalBox = statBox("전체 메모  ›", totalView);
+        todayView = U.text(this, "0", 28, U.INK, true);
+        totalView = U.text(this, "0", 28, U.INK, true);
+        todayBox = statBox("오늘 메모", todayView);
+        totalBox = statBox("전체 메모", totalView);
         stats.addView(todayBox, U.weight(this, 0));
         stats.addView(totalBox, U.weight(this, 10));
         todayBox.setOnClickListener(new View.OnClickListener() {
@@ -124,7 +123,9 @@ public class MainActivity extends Activity {
             public void onClick(View v) {
                 boolean open = settingsBox.getVisibility() != View.VISIBLE;
                 settingsBox.setVisibility(open ? View.VISIBLE : View.GONE);
-                gear.setText(open ? "✕ 설정 닫기" : "⚙ 설정");
+                gear.setText(open ? "완료" : "설정");
+                gear.setTypeface(android.graphics.Typeface.create("sans-serif", open
+                        ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL));
             }
         });
 
@@ -233,13 +234,13 @@ public class MainActivity extends Activity {
         });
         // 화면 고르기: 통화 메모 / 일정
         LinearLayout tabs = U.row(this);
-        tabs.setBackground(U.box(this, 0xFFE5E9F2, 0, 99));
-        tabs.setPadding(U.dp(this, 4), U.dp(this, 4), U.dp(this, 4), U.dp(this, 4));
-        tabMemo = U.text(this, "📞 통화 메모", 15, U.INK, true);
-        tabCal = U.text(this, "📅 일정", 15, U.INK, true);
+        tabs.setBackground(U.box(this, U.FILL, 0, 10));
+        tabs.setPadding(U.dp(this, 2), U.dp(this, 2), U.dp(this, 2), U.dp(this, 2));
+        tabMemo = U.text(this, "통화 메모", 14, U.INK, true);
+        tabCal = U.text(this, "일정", 14, U.INK, true);
         for (TextView t : new TextView[]{tabMemo, tabCal}) {
             t.setGravity(android.view.Gravity.CENTER);
-            t.setPadding(0, U.dp(this, 10), 0, U.dp(this, 10));
+            t.setPadding(0, U.dp(this, 8), 0, U.dp(this, 8));
             tabs.addView(t, U.weight(this, 0));
         }
         root.addView(tabs, U.fill(this, 16));
@@ -264,7 +265,7 @@ public class MainActivity extends Activity {
         });
 
         aiStatus = U.text(this, "", 14, U.BLUE, true);
-        aiStatus.setBackground(U.box(this, U.BLUE_SOFT, 0, 14));
+        aiStatus.setBackground(U.box(this, U.BLUE_SOFT, 0, 12));
         aiStatus.setPadding(U.dp(this, 14), U.dp(this, 12), U.dp(this, 14), U.dp(this, 12));
         aiStatus.setVisibility(View.GONE);
         memoPane.addView(aiStatus, U.fill(this, 16));
@@ -296,9 +297,9 @@ public class MainActivity extends Activity {
         fs.addView(filters);
         memoPane.addView(fs, U.fill(this, 12));
 
-        searchIn = U.input(this, "🔍  이름, 번호, 내용으로 찾기", false);
-        searchIn.setBackground(U.box(this, Color.WHITE, U.LINE, 99));
-        searchIn.setPadding(U.dp(this, 18), U.dp(this, 12), U.dp(this, 18), U.dp(this, 12));
+        searchIn = U.input(this, "🔍  검색", false);
+        searchIn.setBackground(U.box(this, U.FILL, 0, 11));
+        searchIn.setPadding(U.dp(this, 12), U.dp(this, 9), U.dp(this, 12), U.dp(this, 9));
         memoPane.addView(searchIn, U.fill(this, 10));
         searchIn.addTextChangedListener(new TextWatcher() {
             @Override
@@ -370,10 +371,10 @@ public class MainActivity extends Activity {
         onCal = cal;
         memoPane.setVisibility(cal ? View.GONE : View.VISIBLE);
         calPane.view().setVisibility(cal ? View.VISIBLE : View.GONE);
-        tabMemo.setBackground(cal ? null : U.box(this, Color.WHITE, 0, 99));
-        tabCal.setBackground(cal ? U.box(this, Color.WHITE, 0, 99) : null);
-        tabMemo.setTextColor(cal ? U.SUB : U.BLUE);
-        tabCal.setTextColor(cal ? U.BLUE : U.SUB);
+        tabMemo.setBackground(cal ? null : U.box(this, Color.WHITE, 0, 8));
+        tabCal.setBackground(cal ? U.box(this, Color.WHITE, 0, 8) : null);
+        tabMemo.setElevation(cal ? 0 : U.dp(this, 1.5f));
+        tabCal.setElevation(cal ? U.dp(this, 1.5f) : 0);
         if (cal) calPane.refresh();
     }
     private String filter = "";
@@ -412,10 +413,10 @@ public class MainActivity extends Activity {
 
     private View statBox(String label, TextView value) {
         LinearLayout b = U.col(this);
-        b.setBackground(U.box(this, 0x26FFFFFF, 0, 16));
+        b.setBackground(U.box(this, Color.WHITE, 0, 16));
         b.setPadding(U.dp(this, 16), U.dp(this, 12), U.dp(this, 16), U.dp(this, 12));
-        b.addView(U.text(this, label, 12, 0xD9FFFFFF, false));
         b.addView(value);
+        b.addView(U.text(this, label, 13, U.SUB, true));
         return b;
     }
 
@@ -460,9 +461,9 @@ public class MainActivity extends Activity {
     }
 
     private void paintStatus() {
-        if (!ready()) statusPill.setText("● 허용 필요");
-        else if (!pref.getBoolean("enabled", true)) statusPill.setText("● 꺼져 있음");
-        else statusPill.setText("● 작동 중");
+        if (!ready()) { statusPill.setText("● 허용 필요"); statusPill.setTextColor(U.RED); }
+        else if (!pref.getBoolean("enabled", true)) { statusPill.setText("● 꺼져 있음"); statusPill.setTextColor(U.SUB); }
+        else { statusPill.setText("● 작동 중"); statusPill.setTextColor(U.GREEN); }
     }
 
     private boolean has(String perm) {
@@ -599,12 +600,13 @@ public class MainActivity extends Activity {
             for (Db.Memo x : list) if (x.ts >= midnight) only.add(x);
             list = only;
         }
-        todayBox.setBackground(U.box(this, todayOnly ? 0x59FFFFFF : 0x26FFFFFF, 0, 16));
-        totalBox.setBackground(U.box(this, todayOnly ? 0x26FFFFFF : 0x59FFFFFF, 0, 16));
+        // 고른 쪽은 파란 숫자로 표시해요.
+        todayView.setTextColor(todayOnly ? U.BLUE : U.INK);
+        totalView.setTextColor(todayOnly ? U.INK : U.BLUE);
         String[] fc = {"", "집 찾는 손님", "집 내놓는 분", "기타"};
         for (int i = 0; i < filterViews.size(); i++) {
             boolean on = fc[i].equals(filter);
-            filterViews.get(i).setBackground(U.box(this, on ? U.BLUE : Color.WHITE, on ? 0 : U.LINE, 99));
+            filterViews.get(i).setBackground(U.box(this, on ? U.INK : Color.WHITE, 0, 99));
             filterViews.get(i).setTextColor(on ? Color.WHITE : U.INK);
         }
         todayView.setText(today + "건");
@@ -690,20 +692,20 @@ public class MainActivity extends Activity {
                     cl.rightMargin = U.dp(this, 6);
                     boolean listing = "집 내놓는 분".equals(m.cat);
                     boolean etc = "기타".equals(m.cat);
-                    chips.addView(U.pill(this, m.cat, etc ? 0xFFE5E7EB : listing ? 0xFFDCFCE7 : 0xFFEDE9FE,
-                            etc ? 0xFF4B5563 : listing ? 0xFF15803D : 0xFF6D28D9), cl);
+                    chips.addView(U.pill(this, m.cat, etc ? 0xFFEFEFF4 : listing ? 0xFFE1F6E6 : 0xFFE9E9FB,
+                            etc ? 0xFF636366 : listing ? 0xFF248A3D : 0xFF5856D6), cl);
                 }
                 if ("기타".equals(m.cat) && Words.score(this, m.talk + " " + m.note).realEstate()) {
                     LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(
                             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
                     wl.rightMargin = U.dp(this, 6);
-                    chips.addView(U.pill(this, "🏠 부동산 단어 많음", 0xFFFEF3C7, 0xFFB45309), wl);
+                    chips.addView(U.pill(this, "🏠 부동산 단어 많음", 0xFFFFF4D6, 0xFFB25000), wl);
                 }
                 if (!m.rec.isEmpty()) {
                     LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(
                             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
                     rl.rightMargin = U.dp(this, 6);
-                    chips.addView(U.pill(this, "🎙 녹음", 0xFFFFEDD5, 0xFFC2410C), rl);
+                    chips.addView(U.pill(this, "🎙 녹음", 0xFFFFEFD9, 0xFFC93400), rl);
                 }
                 for (String d : m.deal.isEmpty() ? new String[0] : m.deal.trim().split("[,\\s]+")) {
                     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -769,7 +771,7 @@ public class MainActivity extends Activity {
                 boolean me = line.startsWith("(나)");
                 String text = line.replaceFirst("^\\((나|상대방)\\)\\s*", "");
                 LinearLayout bubble = U.col(this);
-                bubble.setBackground(U.box(this, me ? U.BLUE : 0xFFEEF0F4, 0, 16));
+                bubble.setBackground(U.box(this, me ? U.BLUE : 0xFFE9E9EB, 0, 18));
                 bubble.setPadding(U.dp(this, 12), U.dp(this, 8), U.dp(this, 12), U.dp(this, 9));
                 bubble.addView(U.text(this, me ? "나" : "상대방", 11, me ? 0xCCFFFFFF : U.SUB, true));
                 TextView tv = U.text(this, text, 15, me ? Color.WHITE : U.INK, false);
@@ -917,7 +919,7 @@ public class MainActivity extends Activity {
         box.addView(row, U.fill(this, m.rec.isEmpty() ? 16 : 8));
 
         dlg.show();
-        if (dlg.getWindow() != null) dlg.getWindow().setBackgroundDrawable(U.box(this, Color.WHITE, 0, 24));
+        if (dlg.getWindow() != null) dlg.getWindow().setBackgroundDrawable(U.box(this, Color.WHITE, 0, 18));
     }
 
     private TextView aiStatus;
@@ -1032,7 +1034,7 @@ public class MainActivity extends Activity {
             public void run() {
                 for (TextView c : chips) {
                     boolean on = c.getText().toString().equals(picked[0]);
-                    c.setBackground(U.box(MainActivity.this, on ? U.BLUE : U.SOFT, on ? 0 : U.LINE, 99));
+                    c.setBackground(U.box(MainActivity.this, on ? U.BLUE : U.FILL, 0, 99));
                     c.setTextColor(on ? Color.WHITE : U.INK);
                 }
             }
@@ -1102,7 +1104,7 @@ public class MainActivity extends Activity {
 
         dlg.show();
         if (dlg.getWindow() != null) {
-            dlg.getWindow().setBackgroundDrawable(U.box(this, Color.WHITE, 0, 24));
+            dlg.getWindow().setBackgroundDrawable(U.box(this, Color.WHITE, 0, 18));
             dlg.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         }
         if (m.name.isEmpty()) nameIn.requestFocus();

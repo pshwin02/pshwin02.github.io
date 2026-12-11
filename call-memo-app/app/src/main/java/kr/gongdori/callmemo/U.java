@@ -18,15 +18,19 @@ import android.widget.TextView;
 
 /** 화면을 만드는 작은 도구들 */
 final class U {
-    static final int BLUE = 0xFF2563EB;
-    static final int INDIGO = 0xFF4F46E5;
-    static final int BLUE_SOFT = 0xFFE8EFFE;
-    static final int INK = 0xFF111827;
-    static final int SUB = 0xFF6B7280;
-    static final int LINE = 0xFFE5E7EB;
-    static final int SOFT = 0xFFF4F6FA;
-    static final int RED = 0xFFC62828;
-    static final int GREEN = 0xFF1B7F3B;
+    // 아이폰 기본 앱과 같은 색 체계예요.
+    static final int BLUE = 0xFF007AFF;
+    static final int INDIGO = 0xFF5856D6;
+    static final int BLUE_SOFT = 0xFFE3F0FF;
+    static final int INK = 0xFF000000;
+    static final int SUB = 0xFF8A8A8E;
+    static final int LINE = 0xFFE5E5EA;
+    static final int SOFT = 0xFFF2F2F7;
+    static final int RED = 0xFFFF3B30;
+    static final int GREEN = 0xFF248A3D;
+    static final int ORANGE = 0xFFFF9500;
+    /** 회색 반투명 채움 (검색창, 회색 버튼, 구분 선택 막대) */
+    static final int FILL = 0x1F767680;
 
     private U() {
     }
@@ -48,17 +52,18 @@ final class U {
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
-        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        if (bold) t.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
+        if (sp >= 20) t.setLetterSpacing(-0.02f);
         t.setLineSpacing(0, 1.15f);
         return t;
     }
 
     static TextView button(Context c, String s, boolean primary) {
-        TextView t = text(c, s, 16, primary ? Color.WHITE : INK, true);
+        TextView t = text(c, s, 16, primary ? Color.WHITE : BLUE, true);
         t.setGravity(Gravity.CENTER);
-        t.setBackground(box(c, primary ? BLUE : Color.WHITE, primary ? 0 : LINE, 14));
+        t.setBackground(box(c, primary ? BLUE : FILL, 0, 14));
         t.setPadding(dp(c, 14), dp(c, 13), dp(c, 14), dp(c, 13));
-        t.setMinHeight(dp(c, 48));
+        t.setMinHeight(dp(c, 50));
         t.setClickable(true);
         t.setFocusable(true);
         return t;
@@ -69,12 +74,12 @@ final class U {
         e.setHint(hint);
         e.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         e.setTextColor(INK);
-        e.setHintTextColor(0xFF98A1AD);
+        e.setHintTextColor(0xFFAEAEB2);
         StateListDrawable bg = new StateListDrawable();
-        GradientDrawable on = box(c, Color.WHITE, 0, 14);
-        on.setStroke(dp(c, 2), BLUE);
+        GradientDrawable on = box(c, Color.WHITE, 0, 12);
+        on.setStroke(dp(c, 1.5f), BLUE);
         bg.addState(new int[]{android.R.attr.state_focused}, on);
-        bg.addState(new int[]{}, box(c, SOFT, LINE, 14));
+        bg.addState(new int[]{}, box(c, FILL, 0, 12));
         e.setBackground(bg);
         e.setPadding(dp(c, 12), dp(c, 11), dp(c, 12), dp(c, 11));
         if (multi) {
@@ -89,13 +94,12 @@ final class U {
         return e;
     }
 
-    /** 살짝 떠 보이는 흰 카드 */
+    /** 그림자 없이 납작한 흰 카드 (아이폰 설정 화면 느낌) */
     static LinearLayout card(Context c) {
         LinearLayout l = col(c);
-        l.setBackground(box(c, Color.WHITE, 0, 20));
+        l.setBackground(box(c, Color.WHITE, 0, 16));
         int p = dp(c, 18);
         l.setPadding(p, p, p, p);
-        l.setElevation(dp(c, 2));
         return l;
     }
 
@@ -122,8 +126,9 @@ final class U {
 
     static void tint(Switch s) {
         int[][] st = {new int[]{android.R.attr.state_checked}, new int[]{}};
-        s.setThumbTintList(new ColorStateList(st, new int[]{BLUE, 0xFFFFFFFF}));
-        s.setTrackTintList(new ColorStateList(st, new int[]{0xFF93B4F8, 0xFFCBD5E1}));
+        s.setThumbTintList(new ColorStateList(st, new int[]{0xFFFFFFFF, 0xFFFFFFFF}));
+        s.setTrackTintList(new ColorStateList(st, new int[]{0xFF34C759, 0xFFD1D1D6}));
+        s.setTrackTintMode(android.graphics.PorterDuff.Mode.SRC_IN);
     }
 
     static LinearLayout col(Context c) {

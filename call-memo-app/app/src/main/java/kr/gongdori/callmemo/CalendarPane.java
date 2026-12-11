@@ -33,7 +33,7 @@ import java.util.TimeZone;
 final class CalendarPane {
     static final int REQ_CAL = 31;
     private static final int EVENT = 0, FOLLOW = 1, CALL = 2;
-    private static final int C_EVENT = U.BLUE, C_FOLLOW = 0xFFEA580C, C_CALL = 0xFF9CA3AF;
+    private static final int C_EVENT = U.BLUE, C_FOLLOW = U.ORANGE, C_CALL = 0xFFC7C7CC;
 
     private static final class Item {
         int kind;
@@ -223,7 +223,8 @@ final class CalendarPane {
         }
         TextView sum = U.text(a, "일정 " + events + "건 · 연락 약속 " + follow + "건\n통화 " + calls + "건 (집 찾는 손님 " + find
                 + " · 집 내놓는 분 " + list + " · 기타 " + (calls - find - list) + ")", 14, U.INK, false);
-        sum.setBackground(U.box(a, U.BLUE_SOFT, 0, 14));
+        sum.setBackground(U.box(a, Color.WHITE, 0, 14));
+        sum.setTextColor(U.SUB);
         sum.setPadding(U.dp(a, 14), U.dp(a, 11), U.dp(a, 14), U.dp(a, 11));
         root.addView(sum, U.fill(a, 12));
 
@@ -231,7 +232,7 @@ final class CalendarPane {
         if (thisMonth) {
             List<Db.Memo> due = Reminder.due(a);
             if (!due.isEmpty()) {
-                root.addView(U.text(a, "오늘 연락할 사람 " + due.size() + "명", 18, 0xFFEA580C, true), U.fill(a, 18));
+                root.addView(U.text(a, "오늘 연락할 사람 " + due.size() + "명", 20, U.INK, true), U.fill(a, 18));
                 String td = Reminder.today();
                 for (final Db.Memo m : due) {
                     Item it = new Item();
@@ -266,7 +267,7 @@ final class CalendarPane {
         String[] wd = {"일", "월", "화", "수", "목", "금", "토"};
         LinearLayout wr = U.row(a);
         for (int i = 0; i < 7; i++) {
-            TextView t = U.text(a, wd[i], 12, i == 0 ? U.RED : i == 6 ? U.BLUE : U.SUB, true);
+            TextView t = U.text(a, wd[i], 12, U.SUB, true);
             t.setGravity(Gravity.CENTER);
             wr.addView(t, U.weight(a, 0));
         }
@@ -285,10 +286,10 @@ final class CalendarPane {
                 if (d >= 1 && d <= days) {
                     boolean sel = d == selDay;
                     TextView num = U.text(a, String.valueOf(d), 15,
-                            sel ? Color.WHITE : d == today ? U.BLUE : i == 0 ? U.RED : U.INK, d == today || sel);
+                            sel ? Color.WHITE : d == today ? U.RED : i == 0 || i == 6 ? U.SUB : U.INK, d == today || sel);
                     num.setGravity(Gravity.CENTER);
-                    if (sel) num.setBackground(U.box(a, U.BLUE, 0, 99));
-                    else if (d == today) num.setBackground(U.box(a, U.BLUE_SOFT, 0, 99));
+                    // 아이폰 달력처럼: 오늘은 빨강, 고른 날은 검정 동그라미
+                    if (sel) num.setBackground(U.box(a, d == today ? U.RED : U.INK, 0, 99));
                     cell.addView(num, new LinearLayout.LayoutParams(U.dp(a, 32), U.dp(a, 32)));
                     SpannableStringBuilder dots = new SpannableStringBuilder();
                     boolean e = false, f = false, c = false;
@@ -339,7 +340,7 @@ final class CalendarPane {
         LinearLayout dh = U.row(a);
         dh.addView(U.text(a, new SimpleDateFormat("M월 d일 (E)", Locale.KOREAN).format(sd.getTime()), 18, U.INK, true),
                 U.weight(a, 0));
-        TextView add = U.pill(a, "＋ 일정 추가", U.BLUE_SOFT, U.BLUE);
+        TextView add = U.pill(a, "＋ 일정 추가", 0xFFFFE9E7, U.RED);
         add.setTextSize(13);
         add.setPadding(U.dp(a, 14), U.dp(a, 8), U.dp(a, 14), U.dp(a, 8));
         dh.addView(add);
@@ -360,7 +361,7 @@ final class CalendarPane {
         if (shown == 0) root.addView(U.text(a, "이날은 일정도 통화도 없어요.", 14, U.SUB, false), U.fill(a, 8));
 
         // ---- 이번 달 할 일 (일정 + 연락 약속)
-        root.addView(U.text(a, (month.get(Calendar.MONTH) + 1) + "월 할 일", 18, U.INK, true), U.fill(a, 26));
+        root.addView(U.text(a, (month.get(Calendar.MONTH) + 1) + "월 할 일", 20, U.INK, true), U.fill(a, 26));
         int todo = 0;
         for (Item it : items) {
             if (it.kind == CALL) continue;
@@ -373,7 +374,7 @@ final class CalendarPane {
 
         // ---- 앞으로 주요 일정 (오늘부터 두 달, 달이 바뀌어도 쭉)
         List<Item> up = upcoming();
-        root.addView(U.text(a, "📌 앞으로 주요 일정", 18, U.INK, true), U.fill(a, 26));
+        root.addView(U.text(a, "앞으로 주요 일정", 20, U.INK, true), U.fill(a, 26));
         root.addView(U.text(a, "오늘부터 두 달 동안 잡힌 일정과 연락 약속이에요.", 13, U.SUB, false), U.fill(a, 2));
         if (up.isEmpty()) {
             root.addView(U.text(a, canRead() ? "앞으로 잡힌 일정이 없어요." : "위의 ‘구글 캘린더 일정 가져오기’를 누르면 여기에 나와요.",
@@ -389,7 +390,7 @@ final class CalendarPane {
                 String when = diff <= 0 ? "오늘" : diff == 1 ? "내일" : diff + "일 뒤";
                 LinearLayout h = U.row(a);
                 h.addView(U.text(a, dl, 15, U.INK, true));
-                TextView w = U.text(a, "  " + when, 13, diff <= 1 ? 0xFFEA580C : U.SUB, diff <= 1);
+                TextView w = U.text(a, "  " + when, 13, diff <= 1 ? U.RED : U.SUB, diff <= 1);
                 h.addView(w);
                 root.addView(h, U.fill(a, 14));
                 lastDay = dl;
@@ -512,9 +513,8 @@ final class CalendarPane {
     }
 
     private TextView nav(String s) {
-        TextView t = U.text(a, s, 24, U.BLUE, true);
+        TextView t = U.text(a, s, 30, U.RED, false);
         t.setGravity(Gravity.CENTER);
-        t.setBackground(U.box(a, Color.WHITE, U.LINE, 99));
         t.setLayoutParams(new LinearLayout.LayoutParams(U.dp(a, 44), U.dp(a, 44)));
         return t;
     }
@@ -527,8 +527,7 @@ final class CalendarPane {
 
     private View row(final Item it, boolean withDay) {
         LinearLayout c = U.row(a);
-        c.setBackground(U.box(a, Color.WHITE, 0, 16));
-        c.setElevation(U.dp(a, 1));
+        c.setBackground(U.box(a, Color.WHITE, 0, 14));
         c.setPadding(U.dp(a, 14), U.dp(a, 12), U.dp(a, 14), U.dp(a, 12));
         int color = it.kind == EVENT ? C_EVENT : it.kind == FOLLOW ? C_FOLLOW : C_CALL;
         View bar = new View(a);

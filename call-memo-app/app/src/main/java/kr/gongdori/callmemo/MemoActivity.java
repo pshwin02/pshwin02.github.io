@@ -116,16 +116,23 @@ public class MemoActivity extends Activity {
         int pad = U.dp(this, 18);
         root.setPadding(pad, pad, pad, pad);
         int padW = U.dp(this, 20);
-        root.setPadding(padW, U.dp(this, 22), padW, padW);
+        root.setPadding(padW, U.dp(this, 8), padW, padW);
         // 화면 아래쪽에 붙여요. 엄지로 누르기 편해요.
         android.graphics.drawable.GradientDrawable sheet = new android.graphics.drawable.GradientDrawable();
         sheet.setColor(Color.WHITE);
-        float rr = U.dp(this, 26);
+        float rr = U.dp(this, 18);
         sheet.setCornerRadii(new float[]{rr, rr, rr, rr, 0, 0, 0, 0});
         getWindow().setBackgroundDrawable(sheet);
         sv.addView(root, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
 
+        // 위에 작은 손잡이 (아이폰 아래 창 느낌)
+        View grab = new View(this);
+        grab.setBackground(U.box(this, 0xFFD1D1D6, 0, 99));
+        LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(U.dp(this, 36), U.dp(this, 5));
+        gp.gravity = android.view.Gravity.CENTER_HORIZONTAL;
+        gp.bottomMargin = U.dp(this, 14);
+        root.addView(grab, gp);
         LinearLayout titleRow = U.row(this);
         TextView badge = U.text(this, "📞", 20, U.INK, false);
         badge.setGravity(android.view.Gravity.CENTER);
@@ -279,7 +286,6 @@ public class MemoActivity extends Activity {
     private EditText formRow(TextView label, String hint) {
         formBox.addView(label, U.fill(this, 8));
         EditText e = U.input(this, hint, false);
-        e.setBackground(U.box(this, Color.WHITE, U.LINE, 12));
         e.setPadding(U.dp(this, 12), U.dp(this, 9), U.dp(this, 12), U.dp(this, 9));
         formBox.addView(e, U.fill(this, 3));
         return e;
@@ -299,7 +305,7 @@ public class MemoActivity extends Activity {
         }
         for (TextView chip : dealChips) {
             boolean on = picked.contains(chip.getText().toString());
-            chip.setBackground(U.box(this, on ? U.BLUE : U.SOFT, on ? 0 : U.LINE, 99));
+            chip.setBackground(U.box(this, on ? U.BLUE : U.FILL, 0, 99));
             chip.setTextColor(on ? Color.WHITE : U.INK);
         }
     }
