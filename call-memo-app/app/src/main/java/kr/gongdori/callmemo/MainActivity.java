@@ -920,91 +920,48 @@ public class MainActivity extends Activity {
         if (dlg.getWindow() != null) dlg.getWindow().setBackgroundDrawable(U.box(this, Color.WHITE, 0, 24));
     }
 
-    /** AI가 준 분류와 내용을 메모에 적어요. 직접 적은 내용은 지우지 않아요. */
-    private static void applySummary(Db.Memo m, org.json.JSONObject o) {
-        String cat = Ai.str(o, "cat");
-        if (!cat.equals("집 찾는 손님") && !cat.equals("집 내놓는 분")) cat = "기타";
-        m.cat = cat;
-        if (m.name.isEmpty()) m.name = Ai.str(o, "name");
-        m.talk = Ai.talk(o);
-        m.head = Ai.str(o, "head");
-        m.nextdate = Ai.date(o);
-        if (!m.isCustomer()) m.nextcall = Ai.str(o, "next");
-        if (m.isCustomer()) {
-            if (m.deal.isEmpty()) m.deal = Ai.str(o, "deal");
-            if (m.want.isEmpty()) m.want = Ai.str(o, "place");
-            if (m.budget.isEmpty()) m.budget = Ai.str(o, "budget");
-            if (m.size.isEmpty()) m.size = Ai.str(o, "size");
-            if (m.movein.isEmpty()) m.movein = Ai.str(o, "movein");
-            if (m.nextcall.isEmpty()) m.nextcall = Ai.str(o, "next");
-        }
-        String sum = Ai.str(o, "summary");
-        String mark = "[AI 정리]\n";
-        String old = m.note;
-        int cut = old.indexOf(mark);
-        if (cut >= 0) old = old.substring(0, cut).trim();
-        if (old.startsWith("[AI 요약]")) old = "";
-        m.note = old.isEmpty() ? sum : old + "\n\n" + mark + sum;
-    }
-
-    private static volatile boolean catchingUp;
     private TextView aiStatus;
+    private boolean catchingUp;
 
-    /** 녹음은 있는데 아직 정리 안 된 메모를 뒤에서 하나씩 정리해요. */
+    /** 녹음은 있는데 아직 정리 안 된 메모를 뒤에서 하나씩 정리해요. 실패한 건 나중에 다시 해요. */
     private void catchUp() {
         if (catchingUp || !Ai.auto(this) || Ai.key(this).isEmpty()) return;
-        Db db = new Db(this);
-        final List<Db.Memo> todo = new ArrayList<>();
-        long since = System.currentTimeMillis() - 3L * 24 * 60 * 60 * 1000;
-        for (Db.Memo m : db.search("", 200)) {
-            // 분류가 안 됐거나, 예전 방식으로 정리돼서 큰 제목이 없는 메모를 다시 정리해요.
-            if (!m.rec.isEmpty() && (m.cat.isEmpty() || m.head.isEmpty()) && m.ts > since) todo.add(m);
+        final int total = Ai.pending(this).size();
+        if (total == 0) {
+            aiStatus.setVisibility(View.GONE);
+            return;
         }
-        db.close();
-        if (todo.isEmpty()) return;
         catchingUp = true;
-        aiStatus.setText("✨ AI가 통화 " + todo.size() + "건을 정리하고 있어요…");
+        aiStatus.setText("✨ AI가 통화 " + total + "건을 정리하고 있어요…");
         aiStatus.setVisibility(View.VISIBLE);
         new Thread(new Runnable() {
             @Override
             public void run() {
-                String err = null;
-                int n = 0;
-                for (Db.Memo m : todo) {
-                    final int now = ++n;
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            aiStatus.setText("✨ AI가 통화를 정리하고 있어요… (" + now + "/" + todo.size() + ")\n긴 통화는 1분쯤 걸려요. 다른 일을 하셔도 돼요.");
-                        }
-                    });
-                    try {
-                        org.json.JSONObject o = Ai.summarize(MainActivity.this, m.rec, m.kind, m.name, m.ts);
-                        applySummary(m, o);
-                        Db d = new Db(MainActivity.this);
-                        d.update(m);
-                        d.close();
-                    } catch (Exception e) {
-                        err = e.getMessage();
-                        break;
+                final int left = Ai.runPending(MainActivity.this, new Ai.Progress() {
+                    @Override
+                    public void at(final int now, final int all) {
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (isFinishing()) return;
+                                aiStatus.setText("✨ AI가 통화를 정리하고 있어요… (" + now + "/" + all
+                                        + ")\n긴 통화는 1분쯤 걸려요. 다른 일을 하셔도 돼요.");
+                                loadList();
+                            }
+                        });
                     }
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            if (!isFinishing()) loadList();
-                        }
-                    });
-                }
-                final String error = err;
+                });
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
                         catchingUp = false;
                         if (isFinishing()) return;
-                        if (error == null) {
+                        if (left <= 0) {
                             aiStatus.setVisibility(View.GONE);
                         } else {
-                            aiStatus.setText("AI 정리가 안 됐어요: " + error);
+                            aiStatus.setText("⏳ " + left + "건은 아직 정리하지 못했어요 (" + Ai.lastError
+                                    + ")\n몇 분 뒤에 알아서 다시 해요. 앱을 닫아도 돼요.");
+                            AiJob.schedule(MainActivity.this, 3L * 60 * 1000);
                         }
                         loadList();
                     }
@@ -1037,7 +994,7 @@ public class MainActivity extends Activity {
                             Toast.makeText(MainActivity.this, error, Toast.LENGTH_LONG).show();
                             return;
                         }
-                        applySummary(m, o);
+                        Ai.apply(m, o);
                         Db db = new Db(MainActivity.this);
                         db.update(m);
                         db.close();

@@ -519,6 +519,8 @@ public class MemoActivity extends Activity {
             return;
         }
         CallReceiver.cancelNoti(this);
+        // AI 정리가 안 된 채로 저장했으면, 조금 뒤에 뒤에서 알아서 정리해요.
+        if (!m.rec.isEmpty() && m.head.isEmpty()) AiJob.schedule(this, 60L * 1000);
         Toast.makeText(this, "저장했어요", Toast.LENGTH_SHORT).show();
         finish();
     }

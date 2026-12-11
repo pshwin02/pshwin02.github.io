@@ -21,6 +21,7 @@ import java.net.URL;
 final class Ai {
     static final String HOST = "https://generativelanguage.googleapis.com/v1beta/";
     static final String DEFAULT_MODEL = "gemini-flash-latest";
+    static final String LITE_MODEL = "gemini-flash-lite-latest";
     static final int MAX_BYTES = 14 * 1024 * 1024;
 
     static final String PROMPT = "이 소리는 한국의 부동산 중개사무소(지평부동산) 중개사가 한 전화 통화 녹음이에요.\n"
@@ -97,6 +98,18 @@ final class Ai {
 
         String model = p.getString("ai_model", DEFAULT_MODEL);
         Http r = post(HOST + "models/" + model + ":generateContent", key, payload);
+        // 서버가 바쁘다고 하면(503 등) 조금 기다렸다 다시 하고, 그래도 안 되면 다른 모델로 해봐요.
+        String[] others = {model, LITE_MODEL, LITE_MODEL};
+        long[] waits = {4000, 2000, 8000};
+        for (int i = 0; i < others.length && (r.code == 503 || r.code == 500 || r.code == 429); i++) {
+            try {
+                Thread.sleep(waits[i]);
+            } catch (InterruptedException ignored) {
+            }
+            Http r2 = post(HOST + "models/" + others[i] + ":generateContent", key, payload);
+            if (r2.code == 404 || r2.code == 400) continue;
+            r = r2;
+        }
         if (r.code == 400 && fast && !r.text.contains("API key")) {
             p.edit().putBoolean("ai_fast", false).apply();
             payload = body(contents, false);
@@ -138,6 +151,91 @@ final class Ai {
             b.append(b.length() > 0 ? "\n" : "").append('(').append(who).append(") ").append(text);
         }
         return b.toString();
+    }
+
+    /** AI가 준 분류와 내용을 메모에 적어요. 직접 적은 내용은 지우지 않아요. */
+    static void apply(Db.Memo m, JSONObject o) {
+        String cat = str(o, "cat");
+        if (!cat.equals("집 찾는 손님") && !cat.equals("집 내놓는 분")) cat = "기타";
+        m.cat = cat;
+        if (m.name.isEmpty()) m.name = str(o, "name");
+        m.talk = talk(o);
+        m.head = str(o, "head");
+        m.nextdate = date(o);
+        if (!m.isCustomer()) m.nextcall = str(o, "next");
+        if (m.isCustomer()) {
+            if (m.deal.isEmpty()) m.deal = str(o, "deal");
+            if (m.want.isEmpty()) m.want = str(o, "place");
+            if (m.budget.isEmpty()) m.budget = str(o, "budget");
+            if (m.size.isEmpty()) m.size = str(o, "size");
+            if (m.movein.isEmpty()) m.movein = str(o, "movein");
+            if (m.nextcall.isEmpty()) m.nextcall = str(o, "next");
+        }
+        String sum = str(o, "summary");
+        String mark = "[AI 정리]\n";
+        String old = m.note;
+        int cut = old.indexOf(mark);
+        if (cut >= 0) old = old.substring(0, cut).trim();
+        if (old.startsWith("[AI 요약]")) old = "";
+        m.note = old.isEmpty() ? sum : old + "\n\n" + mark + sum;
+    }
+
+    interface Progress {
+        void at(int now, int all);
+    }
+
+    static volatile String lastError = "";
+    private static final Object LOCK = new Object();
+
+    /** 녹음은 있는데 아직 정리가 안 됐거나 큰 제목이 없는 최근 3일 메모 */
+    static java.util.List<Db.Memo> pending(Context c) {
+        java.util.List<Db.Memo> todo = new java.util.ArrayList<>();
+        if (key(c).isEmpty()) return todo;
+        SharedPreferences p = c.getSharedPreferences(CallReceiver.PREF, Context.MODE_PRIVATE);
+        long since = System.currentTimeMillis() - 3L * 24 * 60 * 60 * 1000;
+        Db db = new Db(c);
+        for (Db.Memo m : db.search("", 300)) {
+            if (m.ts <= since) break;
+            if (m.rec.isEmpty() || !(m.cat.isEmpty() || m.head.isEmpty())) continue;
+            // 여러 번 해도 안 되는 건(파일이 지워졌거나 너무 긴 통화) 그만둬요.
+            if (p.getInt("ai_fail_" + m.id, 0) >= 8) continue;
+            todo.add(m);
+        }
+        db.close();
+        return todo;
+    }
+
+    /**
+     * 밀린 메모를 하나씩 정리해요. 하나가 실패해도 나머지는 계속해요.
+     * 돌려주는 숫자는 아직 못 한 건수예요. 다른 스레드에서 불러야 해요.
+     */
+    static int runPending(Context c, Progress progress) {
+        synchronized (LOCK) {
+            java.util.List<Db.Memo> todo = pending(c);
+            SharedPreferences p = c.getSharedPreferences(CallReceiver.PREF, Context.MODE_PRIVATE);
+            int left = 0;
+            int n = 0;
+            for (Db.Memo m : todo) {
+                n++;
+                if (progress != null) progress.at(n, todo.size());
+                try {
+                    JSONObject o = summarize(c, m.rec, m.kind, m.name, m.ts);
+                    apply(m, o);
+                    if (m.head.isEmpty()) m.head = m.cat;
+                    Db d = new Db(c);
+                    d.update(m);
+                    d.close();
+                    p.edit().remove("ai_fail_" + m.id).apply();
+                } catch (Exception e) {
+                    left++;
+                    lastError = e.getMessage() == null ? "알 수 없는 이유" : e.getMessage();
+                    boolean forever = lastError.contains("너무 길어요") || lastError.contains("읽지 못했어요");
+                    p.edit().putInt("ai_fail_" + m.id, forever ? 99 : p.getInt("ai_fail_" + m.id, 0) + 1).apply();
+                    if (lastError.contains("키")) break;
+                }
+            }
+            return left;
+        }
     }
 
     /** 날짜가 2026-12-14 모양일 때만 돌려줘요. */
