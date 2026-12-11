@@ -44,6 +44,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         pref = getSharedPreferences(CallReceiver.PREF, MODE_PRIVATE);
+        onCal = "cal".equals(getIntent().getStringExtra("tab"));
         getWindow().setStatusBarColor(U.BLUE);
 
         ScrollView sv = new ScrollView(this);
@@ -134,6 +135,8 @@ public class MainActivity extends Activity {
         opt.addView(toggle("전화 올 때 지난 메모", "메모가 있는 번호만 카드로 보여줘요", "popup", true), U.fill(this, 10));
         opt.addView(divider(), U.fill(this, 10));
         opt.addView(toggle("못 받은 전화도 메모", "부재중 전화에도 창을 띄워요", "missed", false), U.fill(this, 10));
+        opt.addView(divider(), U.fill(this, 10));
+        opt.addView(toggle("아침 알림 (8시 30분)", "오늘 연락할 사람과 어제 통화를 알려줘요", "morning", true), U.fill(this, 10));
         TextView test = U.text(this, "메모 창 시험해 보기  ›", 15, U.BLUE, true);
         test.setGravity(android.view.Gravity.CENTER);
         test.setBackground(U.box(this, U.BLUE_SOFT, 0, 14));
@@ -356,6 +359,13 @@ public class MainActivity extends Activity {
     private CalendarPane calPane;
     private boolean onCal;
 
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        // 아침 알림을 누르고 들어오면 일정 화면을 보여줘요.
+        if ("cal".equals(intent.getStringExtra("tab"))) onCal = true;
+    }
+
     private void showTab(boolean cal) {
         onCal = cal;
         memoPane.setVisibility(cal ? View.GONE : View.VISIBLE);
@@ -388,6 +398,7 @@ public class MainActivity extends Activity {
         loadList();
         showTab(onCal);
         Updater.schedule(this);
+        Reminder.schedule(this);
         catchUp();
         boolean can = getPackageManager().canRequestPackageInstalls();
         updateHint.setText(can ? "새 버전이 나오면 스스로 업데이트해요" : "눌러서 ‘이 앱의 설치 허용’을 켜 주세요 (한 번만)");
@@ -843,6 +854,26 @@ public class MainActivity extends Activity {
                 CalendarPane.insert(MainActivity.this, who + " · " + what, m.shareText(), at);
             }
         });
+        if (!m.nextdate.isEmpty()) {
+            TextView done = U.button(this, "✅ 연락했어요 (약속 끝내기)", false);
+            done.setTextColor(U.GREEN);
+            box.addView(done, U.fill(this, 8));
+            done.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    m.nextdate = "";
+                    Db db = new Db(MainActivity.this);
+                    db.update(m);
+                    db.close();
+                    try {
+                        dlg.dismiss();
+                    } catch (Exception ignored) {
+                    }
+                    loadList();
+                    Toast.makeText(MainActivity.this, "약속을 끝냈어요. 알림과 달력에서 빠져요.", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
         TextView editBtn = U.button(this, "✏ 이름·분류·내용 고치기", false);
         box.addView(editBtn, U.fill(this, 8));
         editBtn.setOnClickListener(new View.OnClickListener() {

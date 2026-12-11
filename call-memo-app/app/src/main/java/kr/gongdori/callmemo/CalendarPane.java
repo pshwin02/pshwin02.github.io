@@ -227,6 +227,24 @@ final class CalendarPane {
         sum.setPadding(U.dp(a, 14), U.dp(a, 11), U.dp(a, 14), U.dp(a, 11));
         root.addView(sum, U.fill(a, 12));
 
+        // ---- 오늘 연락할 사람 (지난 약속 포함)
+        if (thisMonth) {
+            List<Db.Memo> due = Reminder.due(a);
+            if (!due.isEmpty()) {
+                root.addView(U.text(a, "오늘 연락할 사람 " + due.size() + "명", 18, 0xFFEA580C, true), U.fill(a, 18));
+                String td = Reminder.today();
+                for (final Db.Memo m : due) {
+                    Item it = new Item();
+                    it.kind = FOLLOW;
+                    it.memo = m;
+                    it.title = (m.name.isEmpty() ? m.number : m.name) + " · "
+                            + (m.nextcall.isEmpty() ? "다시 연락" : m.nextcall)
+                            + (m.nextdate.compareTo(td) < 0 ? "  (" + m.nextdate.substring(5).replace('-', '/') + " 약속, 지남)" : "");
+                    root.addView(row(it, false), U.fill(a, 8));
+                }
+            }
+        }
+
         if (!canRead()) {
             TextView ask = U.button(a, "📅 폰 캘린더 일정도 같이 보기 (허용하기)", true);
             root.addView(ask, U.fill(a, 10));

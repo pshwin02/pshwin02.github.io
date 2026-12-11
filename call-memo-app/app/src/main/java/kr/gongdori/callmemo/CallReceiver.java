@@ -30,6 +30,7 @@ public class CallReceiver extends BroadcastReceiver {
     public void onReceive(Context ctx, Intent intent) {
         if (intent == null || !TelephonyManager.ACTION_PHONE_STATE_CHANGED.equals(intent.getAction())) return;
         Updater.schedule(ctx);
+        Reminder.schedule(ctx);
         SharedPreferences p = ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE);
         if (!p.getBoolean("enabled", true)) return;
 
