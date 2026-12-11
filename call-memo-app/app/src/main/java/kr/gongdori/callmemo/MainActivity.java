@@ -112,13 +112,25 @@ public class MainActivity extends Activity {
         root.addView(opt, U.fill(this, 14));
 
         LinearLayout ai = U.card(this);
-        ai.addView(U.text(this, "AI 요약", 13, U.BLUE, true));
-        ai.addView(U.text(this, "통화 녹음을 구글 AI(Gemini)에 보내 요약을 받아요. 키가 없으면 아무것도 보내지 않아요.",
+        ai.addView(U.text(this, "AI 정리", 13, U.BLUE, true));
+        ai.addView(U.text(this, "통화 녹음을 구글 AI가 듣고, 누가 무슨 일로 전화했는지 적고 분류해 줘요. 키는 구글 AI를 쓰기 위한 비밀번호예요.",
                 13, U.SUB, false), U.fill(this, 6));
         final EditText keyIn = U.input(this, "Gemini API 키 붙여넣기", false);
         keyIn.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
         keyIn.setText(Ai.key(this));
         ai.addView(keyIn, U.fill(this, 10));
+        TextView keyHelp = U.text(this, "키 받으러 가기 (무료)  ›", 14, U.BLUE, true);
+        keyHelp.setPadding(0, U.dp(this, 10), 0, U.dp(this, 2));
+        ai.addView(keyHelp);
+        keyHelp.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://aistudio.google.com/apikey")));
+                } catch (Exception ignored) {
+                }
+            }
+        });
         final TextView keySave = U.button(this, "키 저장", false);
         ai.addView(keySave, U.fill(this, 8));
         keySave.setOnClickListener(new View.OnClickListener() {
@@ -132,7 +144,7 @@ public class MainActivity extends Activity {
             }
         });
         ai.addView(divider(), U.fill(this, 12));
-        ai.addView(toggle("통화 끝나면 자동 요약", "꺼두면 ‘AI 요약으로 채우기’를 누를 때만 보내요", "ai_auto", true),
+        ai.addView(toggle("통화 끝나면 자동 정리", "꺼두면 ‘AI로 정리하기’를 누를 때만 해요", "ai_auto", true),
                 U.fill(this, 10));
         root.addView(ai, U.fill(this, 14));
 
@@ -160,16 +172,16 @@ public class MainActivity extends Activity {
         root.addView(head, U.fill(this, 26));
 
         LinearLayout filters = U.row(this);
-        final String[] cats = {"", "손님 문의", "매물 접수"};
-        final String[] catNames = {"전체", "손님 문의", "매물 접수"};
+        final String[] cats = {"", "집 찾는 손님", "집 내놓는 분", "기타"};
+        final String[] catNames = {"전체", "집 찾는 손님", "집 내놓는 분", "기타"};
         for (int i = 0; i < cats.length; i++) {
             final int idx = i;
             TextView f = U.pill(this, catNames[i], Color.WHITE, U.INK);
-            f.setTextSize(14);
-            f.setPadding(U.dp(this, 16), U.dp(this, 9), U.dp(this, 16), U.dp(this, 9));
+            f.setTextSize(13);
+            f.setPadding(U.dp(this, 13), U.dp(this, 9), U.dp(this, 13), U.dp(this, 9));
             LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            fl.rightMargin = U.dp(this, 8);
+            fl.rightMargin = U.dp(this, 6);
             filters.addView(f, fl);
             filterViews.add(f);
             f.setOnClickListener(new View.OnClickListener() {
@@ -180,7 +192,10 @@ public class MainActivity extends Activity {
                 }
             });
         }
-        root.addView(filters, U.fill(this, 12));
+        android.widget.HorizontalScrollView fs = new android.widget.HorizontalScrollView(this);
+        fs.setHorizontalScrollBarEnabled(false);
+        fs.addView(filters);
+        root.addView(fs, U.fill(this, 12));
 
         searchIn = U.input(this, "🔍  이름, 번호, 내용으로 찾기", false);
         searchIn.setBackground(U.box(this, Color.WHITE, U.LINE, 99));
@@ -447,7 +462,7 @@ public class MainActivity extends Activity {
         int today = db.countSince(cal.getTimeInMillis());
         List<Db.Memo> list = db.search(searchIn.getText().toString(), filter, 300);
         db.close();
-        String[] fc = {"", "손님 문의", "매물 접수"};
+        String[] fc = {"", "집 찾는 손님", "집 내놓는 분", "기타"};
         for (int i = 0; i < filterViews.size(); i++) {
             boolean on = fc[i].equals(filter);
             filterViews.get(i).setBackground(U.box(this, on ? U.BLUE : Color.WHITE, on ? 0 : U.LINE, 99));
@@ -505,9 +520,10 @@ public class MainActivity extends Activity {
                     LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(
                             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
                     cl.rightMargin = U.dp(this, 6);
-                    boolean listing = "매물 접수".equals(m.cat);
-                    chips.addView(U.pill(this, m.cat, listing ? 0xFFDCFCE7 : 0xFFEDE9FE,
-                            listing ? 0xFF15803D : 0xFF6D28D9), cl);
+                    boolean listing = "집 내놓는 분".equals(m.cat);
+                    boolean etc = "기타".equals(m.cat);
+                    chips.addView(U.pill(this, m.cat, etc ? 0xFFE5E7EB : listing ? 0xFFDCFCE7 : 0xFFEDE9FE,
+                            etc ? 0xFF4B5563 : listing ? 0xFF15803D : 0xFF6D28D9), cl);
                 }
                 if (!m.rec.isEmpty()) {
                     LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(
@@ -565,17 +581,17 @@ public class MainActivity extends Activity {
             });
         }
         if (!m.rec.isEmpty()) {
-            final TextView aiBtn = U.button(this, "✨ AI로 요약하기", false);
+            final TextView aiBtn = U.button(this, "✨ AI로 정리하기", false);
             aiBtn.setTextColor(U.BLUE);
             box.addView(aiBtn, U.fill(this, 8));
             aiBtn.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     if (Ai.key(MainActivity.this).isEmpty()) {
-                        Toast.makeText(MainActivity.this, "‘AI 요약’ 칸에 키를 먼저 넣어 주세요.", Toast.LENGTH_LONG).show();
+                        Toast.makeText(MainActivity.this, "‘AI 정리’ 칸에 키를 먼저 넣어 주세요.", Toast.LENGTH_LONG).show();
                         return;
                     }
-                    aiBtn.setText("✨ 요약하는 중…");
+                    aiBtn.setText("✨ 정리하는 중…");
                     aiBtn.setEnabled(false);
                     summarizeSaved(m, dlg, aiBtn);
                 }
@@ -638,26 +654,22 @@ public class MainActivity extends Activity {
                     public void run() {
                         if (isFinishing()) return;
                         if (o == null) {
-                            btn.setText("✨ 다시 요약하기");
+                            btn.setText("✨ 다시 정리하기");
                             btn.setEnabled(true);
                             Toast.makeText(MainActivity.this, error, Toast.LENGTH_LONG).show();
                             return;
                         }
                         String cat = Ai.str(o, "cat");
-                        if (!cat.equals("손님 문의") && !cat.equals("매물 접수")) cat = cat.isEmpty() ? "" : "기타";
+                        if (!cat.equals("집 찾는 손님") && !cat.equals("집 내놓는 분")) cat = "기타";
                         m.cat = cat;
                         if (m.name.isEmpty()) m.name = Ai.str(o, "name");
-                        if (m.deal.isEmpty()) m.deal = Ai.str(o, "deal");
-                        if (m.want.isEmpty()) m.want = Ai.str(o, "want");
-                        if (m.budget.isEmpty()) m.budget = Ai.str(o, "budget");
-                        StringBuilder n = new StringBuilder(Ai.str(o, "summary"));
-                        String todo = Ai.str(o, "todo");
-                        if (!todo.isEmpty()) n.append(n.length() > 0 ? "\n" : "").append("할 일: ").append(todo);
-                        String mark = "[AI 요약]\n";
+                        String sum = Ai.str(o, "summary");
+                        String mark = "[AI 정리]\n";
                         String old = m.note;
                         int cut = old.indexOf(mark);
                         if (cut >= 0) old = old.substring(0, cut).trim();
-                        m.note = old.isEmpty() ? mark + n : old + "\n\n" + mark + n;
+                        if (old.startsWith("[AI 요약]")) old = "";
+                        m.note = old.isEmpty() ? sum : old + "\n\n" + mark + sum;
                         Db db = new Db(MainActivity.this);
                         db.update(m);
                         db.close();

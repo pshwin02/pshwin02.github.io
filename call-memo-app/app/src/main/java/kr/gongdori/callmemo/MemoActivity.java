@@ -25,7 +25,7 @@ import java.util.List;
 /** 통화가 끝나면 뜨는 메모 창 */
 public class MemoActivity extends Activity {
     private static final int REQ_VOICE = 11;
-    private static final String[] DEALS = {"매매", "전세", "월세", "상가", "기타"};
+    private static final String[] DEALS = {"집 찾는 손님", "집 내놓는 분", "기타"};
 
     private String number = "";
     private String kind = "";
@@ -129,7 +129,7 @@ public class MemoActivity extends Activity {
         recView.setTextSize(14);
         recView.setPadding(U.dp(this, 14), U.dp(this, 9), U.dp(this, 14), U.dp(this, 9));
         recView.setVisibility(View.GONE);
-        aiView = U.pill(this, "✨ AI 요약으로 채우기", U.BLUE, Color.WHITE);
+        aiView = U.pill(this, "✨ AI로 정리하기", U.BLUE, Color.WHITE);
         aiView.setTextSize(14);
         aiView.setPadding(U.dp(this, 14), U.dp(this, 9), U.dp(this, 14), U.dp(this, 9));
         aiView.setVisibility(View.GONE);
@@ -169,7 +169,7 @@ public class MemoActivity extends Activity {
             }
         });
 
-        root.addView(label("거래 종류 (여러 개 가능)"), U.fill(this, 12));
+        root.addView(label("분류"), U.fill(this, 12));
         LinearLayout chips = U.row(this);
         for (int i = 0; i < DEALS.length; i++) {
             final String d = DEALS[i];
@@ -180,8 +180,9 @@ public class MemoActivity extends Activity {
             chip.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    if (picked.contains(d)) picked.remove(d);
-                    else picked.add(d);
+                    boolean was = picked.contains(d);
+                    picked.clear();
+                    if (!was) picked.add(d);
                     paintChips();
                 }
             });
@@ -191,16 +192,12 @@ public class MemoActivity extends Activity {
         root.addView(chips, U.fill(this, 4));
         paintChips();
 
-        root.addView(label("찾는 것"), U.fill(this, 12));
-        wantIn = U.input(this, "예: 수색동 84㎡, 역 가까운 곳", false);
-        root.addView(wantIn, U.fill(this, 4));
-
-        root.addView(label("예산"), U.fill(this, 12));
-        budgetIn = U.input(this, "예: 6억대, 보증금 1억에 월 80", false);
-        root.addView(budgetIn, U.fill(this, 4));
+        // 예전 버전의 칸이에요. 화면에는 안 보여요.
+        wantIn = U.input(this, "", false);
+        budgetIn = U.input(this, "", false);
 
         LinearLayout noteHead = U.row(this);
-        noteHead.addView(label("메모"), U.weight(this, 0));
+        noteHead.addView(label("통화 내용"), U.weight(this, 0));
         TextView mic = U.pill(this, "🎤 말로 적기", U.BLUE_SOFT, U.BLUE);
         mic.setTextSize(14);
         mic.setPadding(U.dp(this, 14), U.dp(this, 8), U.dp(this, 14), U.dp(this, 8));
@@ -212,7 +209,8 @@ public class MemoActivity extends Activity {
         });
         noteHead.addView(mic);
         root.addView(noteHead, U.fill(this, 8));
-        noteIn = U.input(this, "입주 시기, 다음에 할 일 등", true);
+        noteIn = U.input(this, "누가, 무슨 일로 전화했는지", true);
+        noteIn.setMinLines(4);
         root.addView(noteIn, U.fill(this, 2));
 
         LinearLayout row = U.row(this);
@@ -326,11 +324,11 @@ public class MemoActivity extends Activity {
     private void runAi(boolean byHand) {
         if (aiBusy || rec.isEmpty()) return;
         if (Ai.key(this).isEmpty()) {
-            Toast.makeText(this, "앱 첫 화면의 ‘AI 요약’에 키를 먼저 넣어 주세요.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "앱 첫 화면의 ‘AI 정리’에 키를 먼저 넣어 주세요.", Toast.LENGTH_LONG).show();
             return;
         }
         aiBusy = true;
-        aiView.setText("✨ 요약하는 중…");
+        aiView.setText("✨ 정리하는 중…");
         final String recNow = rec;
         final String nameNow = nameIn.getText().toString().trim();
         new Thread(new Runnable() {
@@ -351,12 +349,12 @@ public class MemoActivity extends Activity {
                         aiBusy = false;
                         if (isFinishing()) return;
                         if (o == null) {
-                            aiView.setText("✨ 다시 요약하기");
+                            aiView.setText("✨ 다시 정리하기");
                             Toast.makeText(MemoActivity.this, error, Toast.LENGTH_LONG).show();
                             return;
                         }
                         aiDone = true;
-                        aiView.setText("✨ 요약 완료 · 다시 하기");
+                        aiView.setText("✨ 정리 완료 · 다시 하기");
                         applyAi(o);
                     }
                 });
@@ -366,25 +364,18 @@ public class MemoActivity extends Activity {
 
     private void applyAi(org.json.JSONObject o) {
         cat = Ai.str(o, "cat");
-        if (!cat.equals("손님 문의") && !cat.equals("매물 접수")) cat = cat.isEmpty() ? "" : "기타";
+        if (!cat.equals("집 찾는 손님") && !cat.equals("집 내놓는 분")) cat = "기타";
+        picked.clear();
+        picked.add(cat);
+        paintChips();
         if (nameIn.getText().length() == 0) nameIn.setText(Ai.str(o, "name"));
-        if (picked.isEmpty()) {
-            String deal = Ai.str(o, "deal");
-            for (String d : DEALS) if (deal.contains(d)) picked.add(d);
-            paintChips();
-        }
-        if (wantIn.getText().length() == 0) wantIn.setText(Ai.str(o, "want"));
-        if (budgetIn.getText().length() == 0) budgetIn.setText(Ai.str(o, "budget"));
-        StringBuilder n = new StringBuilder(Ai.str(o, "summary"));
-        String todo = Ai.str(o, "todo");
-        if (!todo.isEmpty()) n.append(n.length() > 0 ? "\n" : "").append("할 일: ").append(todo);
+        String sum = Ai.str(o, "summary");
         String old = noteIn.getText().toString().trim();
-        // 직접 적은 메모는 지우지 않고, 그 아래에 요약을 붙여요.
-        String mark = "[AI 요약]\n";
+        // 직접 적은 내용은 지우지 않고, 그 아래에 AI가 정리한 내용을 붙여요.
+        String mark = "[AI 정리]\n";
         int cut = old.indexOf(mark);
         if (cut >= 0) old = old.substring(0, cut).trim();
-        noteIn.setText(old.isEmpty() ? mark + n : old + "\n\n" + mark + n);
-        if (!cat.isEmpty()) whoView.setText(whoView.getText() + " · " + cat);
+        noteIn.setText(old.isEmpty() ? sum : old + "\n\n" + mark + sum);
     }
 
     private void voice() {
@@ -415,11 +406,7 @@ public class MemoActivity extends Activity {
         m.ts = start > 0 ? start : System.currentTimeMillis();
         m.number = number;
         m.name = nameIn.getText().toString().trim();
-        StringBuilder d = new StringBuilder();
-        for (String s : DEALS) {
-            if (picked.contains(s)) d.append(d.length() > 0 ? ", " : "").append(s);
-        }
-        m.deal = d.toString();
+        m.deal = "";
         m.want = wantIn.getText().toString().trim();
         m.budget = budgetIn.getText().toString().trim();
         m.note = noteIn.getText().toString().trim();
@@ -427,9 +414,9 @@ public class MemoActivity extends Activity {
         m.dur = dur;
         findRec();
         m.rec = rec;
-        m.cat = cat;
-        if (m.name.isEmpty() && m.deal.isEmpty() && m.want.isEmpty() && m.budget.isEmpty() && m.note.isEmpty()) {
-            Toast.makeText(this, "적은 내용이 없어요. 한 가지만 적어도 저장돼요.", Toast.LENGTH_SHORT).show();
+        m.cat = picked.isEmpty() ? "" : picked.get(0);
+        if (m.name.isEmpty() && m.cat.isEmpty() && m.note.isEmpty()) {
+            Toast.makeText(this, "적은 내용이 없어요. 분류만 골라도 저장돼요.", Toast.LENGTH_SHORT).show();
             return;
         }
         Db db = new Db(this);

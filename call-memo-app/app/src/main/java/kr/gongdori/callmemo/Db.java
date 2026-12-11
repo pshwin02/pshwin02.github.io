@@ -27,7 +27,7 @@ public class Db extends SQLiteOpenHelper {
         public String kind = "";
         public long dur;
         public String rec = "";
-        /** 분류: 손님 문의, 매물 접수, 기타, 또는 빈 글자 */
+        /** 분류: 집 찾는 손님, 집 내놓는 분, 기타, 또는 빈 글자 */
         public String cat = "";
 
         public String when() {
@@ -57,16 +57,16 @@ public class Db extends SQLiteOpenHelper {
             if (dur > 0) b.append(" ").append(dur / 60).append("분 ").append(dur % 60).append("초");
             if (!kind.isEmpty() || dur > 0) b.append('\n');
             if (!deal.isEmpty()) b.append("거래: ").append(deal).append('\n');
-            boolean listing = "매물 접수".equals(cat);
+            boolean listing = "집 내놓는 분".equals(cat);
             if (!want.isEmpty()) b.append(listing ? "물건: " : "찾는 것: ").append(want).append('\n');
             if (!budget.isEmpty()) b.append(listing ? "희망 가격: " : "예산: ").append(budget).append('\n');
-            if (!note.isEmpty()) b.append("메모: ").append(note).append('\n');
+            if (!note.isEmpty()) b.append("내용: ").append(note).append('\n');
             return b.toString().trim();
         }
     }
 
     public Db(Context c) {
-        super(c.getApplicationContext(), "memo.db", null, 3);
+        super(c.getApplicationContext(), "memo.db", null, 4);
     }
 
     @Override
@@ -80,6 +80,10 @@ public class Db extends SQLiteOpenHelper {
     public void onUpgrade(SQLiteDatabase db, int oldV, int newV) {
         if (oldV < 2) db.execSQL("ALTER TABLE memo ADD COLUMN rec TEXT");
         if (oldV < 3) db.execSQL("ALTER TABLE memo ADD COLUMN cat TEXT");
+        if (oldV < 4) {
+            db.execSQL("UPDATE memo SET cat='집 찾는 손님' WHERE cat='손님 문의'");
+            db.execSQL("UPDATE memo SET cat='집 내놓는 분' WHERE cat='매물 접수'");
+        }
     }
 
     /** 찾은 녹음 파일 주소를 메모에 적어 둬요. */
