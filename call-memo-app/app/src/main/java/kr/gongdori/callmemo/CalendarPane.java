@@ -245,8 +245,12 @@ final class CalendarPane {
             }
         }
 
+        if (canRead()) {
+            TextView src = U.text(a, source(), 13, U.SUB, false);
+            root.addView(src, U.fill(a, 8));
+        }
         if (!canRead()) {
-            TextView ask = U.button(a, "📅 폰 캘린더 일정도 같이 보기 (허용하기)", true);
+            TextView ask = U.button(a, "📅 구글 캘린더 일정 가져오기 (허용하기)", true);
             root.addView(ask, U.fill(a, 10));
             ask.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -368,6 +372,31 @@ final class CalendarPane {
         }
     }
 
+    /** 어느 캘린더에서 일정을 가져오는지 한 줄로 알려줘요. */
+    private String source() {
+        int google = 0, other = 0;
+        Cursor c = null;
+        try {
+            c = a.getContentResolver().query(CalendarContract.Calendars.CONTENT_URI,
+                    new String[]{CalendarContract.Calendars.ACCOUNT_TYPE, CalendarContract.Calendars.VISIBLE},
+                    null, null, null);
+            while (c != null && c.moveToNext()) {
+                if (c.getInt(1) != 1) continue;
+                if ("com.google".equals(c.getString(0))) google++;
+                else other++;
+            }
+        } catch (Exception e) {
+            return "캘린더를 읽지 못했어요.";
+        } finally {
+            if (c != null) c.close();
+        }
+        if (google > 0) {
+            return "📅 구글 캘린더 " + google + "개에서 가져오고 있어요" + (other > 0 ? " (폰 캘린더 " + other + "개 포함)" : "") + ".";
+        }
+        return "⚠ 이 폰에 구글 캘린더가 연결돼 있지 않아요. 폰 설정 → 계정에서 구글 계정의 ‘캘린더 동기화’를 켜 주세요."
+                + (other > 0 ? " 지금은 폰 캘린더 " + other + "개만 보여요." : "");
+    }
+
     private long dayAt(int day, int hour) {
         Calendar c = (Calendar) month.clone();
         c.set(Calendar.DAY_OF_MONTH, day);
@@ -437,6 +466,13 @@ final class CalendarPane {
             i.putExtra(CalendarContract.Events.DESCRIPTION, desc);
             i.putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, begin);
             i.putExtra(CalendarContract.EXTRA_EVENT_END_TIME, begin + 30L * 60 * 1000);
+            // 구글 캘린더 앱이 있으면 그걸로 열어요. 없으면 폰의 캘린더 앱으로 열어요.
+            try {
+                Intent g = new Intent(i).setPackage("com.google.android.calendar");
+                c.startActivity(g);
+                return;
+            } catch (Exception ignored) {
+            }
             c.startActivity(i);
         } catch (Exception e) {
             Toast.makeText(c, "캘린더 앱을 열 수 없어요.", Toast.LENGTH_LONG).show();
