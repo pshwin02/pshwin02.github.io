@@ -205,6 +205,35 @@ final class Ai {
         return todo;
     }
 
+    /** 여러 번 해도 안 돼서 그만둔 최근 3일 메모 수 */
+    static int stuck(Context c) {
+        if (key(c).isEmpty()) return 0;
+        SharedPreferences p = c.getSharedPreferences(CallReceiver.PREF, Context.MODE_PRIVATE);
+        long since = System.currentTimeMillis() - 3L * 24 * 60 * 60 * 1000;
+        int n = 0;
+        Db db = new Db(c);
+        for (Db.Memo m : db.search("", 300)) {
+            if (m.ts <= since) break;
+            if (m.rec.isEmpty() || !(m.cat.isEmpty() || m.head.isEmpty())) continue;
+            if (p.getInt("ai_fail_" + m.id, 0) >= 8) n++;
+        }
+        db.close();
+        return n;
+    }
+
+    /** 그만둔 것들을 처음부터 다시 해보게 해요. */
+    static void retryAll(Context c) {
+        SharedPreferences p = c.getSharedPreferences(CallReceiver.PREF, Context.MODE_PRIVATE);
+        SharedPreferences.Editor e = p.edit();
+        for (String k : p.getAll().keySet()) if (k.startsWith("ai_fail_")) e.remove(k);
+        e.apply();
+    }
+
+    /** 이 메모가 왜 정리가 안 됐는지 (없으면 빈 글자) */
+    static String errorOf(Context c, long id) {
+        return c.getSharedPreferences(CallReceiver.PREF, Context.MODE_PRIVATE).getString("ai_err_" + id, "");
+    }
+
     /**
      * 밀린 메모를 하나씩 정리해요. 하나가 실패해도 나머지는 계속해요.
      * 돌려주는 숫자는 아직 못 한 건수예요. 다른 스레드에서 불러야 해요.
@@ -225,12 +254,21 @@ final class Ai {
                     Db d = new Db(c);
                     d.update(m);
                     d.close();
-                    p.edit().remove("ai_fail_" + m.id).apply();
+                    p.edit().remove("ai_fail_" + m.id).remove("ai_err_" + m.id).apply();
                 } catch (Exception e) {
                     left++;
                     lastError = e.getMessage() == null ? "알 수 없는 이유" : e.getMessage();
-                    boolean forever = lastError.contains("너무 길어요") || lastError.contains("읽지 못했어요");
-                    p.edit().putInt("ai_fail_" + m.id, forever ? 99 : p.getInt("ai_fail_" + m.id, 0) + 1).apply();
+                    boolean forever = lastError.contains("너무 길어요") || lastError.contains("녹음 파일을 읽지 못했어요");
+                    // 사용량 초과, 서버 바쁨, 인터넷 끊김은 내 잘못이 아니라서 횟수를 세지 않고 계속 다시 해요.
+                    boolean wait = lastError.contains("(429)") || lastError.contains("서버가") || lastError.contains("인터넷");
+                    SharedPreferences.Editor ed = p.edit().putString("ai_err_" + m.id, lastError);
+                    if (!wait) ed.putInt("ai_fail_" + m.id, forever ? 99 : p.getInt("ai_fail_" + m.id, 0) + 1);
+                    ed.apply();
+                    if (lastError.contains("(429)")) {
+                        // 사용량이 넘었을 때 계속 부르면 더 늦어져요. 남은 건 다음에 해요.
+                        left += todo.size() - n;
+                        break;
+                    }
                     if (lastError.contains("키")) break;
                 }
             }
@@ -296,7 +334,11 @@ final class Ai {
         }
         if (r.code == 400 && msg.contains("API key")) return "AI 키가 맞지 않아요. 키를 다시 확인해 주세요.";
         if (r.code == 403) return "이 키로는 쓸 수 없어요 (403). " + msg;
-        if (r.code == 429) return "지금은 사용량이 넘었어요 (429). 잠시 뒤에 다시 눌러 주세요.";
+        if (r.code == 429) {
+            boolean day = msg.contains("PerDay") || msg.contains("per day") || msg.contains("daily");
+            return day ? "오늘 무료 사용량을 다 썼어요 (429). 내일 다시 알아서 정리해요."
+                    : "지금은 사용량이 넘었어요 (429). 잠시 뒤에 알아서 다시 해요.";
+        }
         if (r.code >= 500) return "AI 서버가 잠깐 안 돼요 (" + r.code + "). 잠시 뒤에 다시 눌러 주세요.";
         return "요약하지 못했어요 (" + r.code + "). " + msg;
     }

@@ -721,6 +721,19 @@ public class MainActivity extends Activity {
             if (!m.size.isEmpty()) line.append(line.length() > 0 ? "  ·  " : "").append(m.size);
             if (!m.movein.isEmpty()) line.append(line.length() > 0 ? "  ·  " : "").append(m.movein);
             if (line.length() > 0) c.addView(U.text(this, line.toString(), 15, U.INK, false), U.fill(this, 8));
+            if (!m.rec.isEmpty() && (m.cat.isEmpty() || m.head.isEmpty())) {
+                // 녹음은 있는데 아직 정리가 안 된 이유를 카드에 바로 보여줘요.
+                String why = Ai.errorOf(this, m.id);
+                String msg;
+                boolean bad = false;
+                if (Ai.key(this).isEmpty()) msg = "AI 키가 없어서 정리하지 못해요 (설정 → AI 정리)";
+                else if (!why.isEmpty()) {
+                    msg = "⚠ 정리 안 됨: " + why;
+                    bad = true;
+                } else if (!Ai.auto(this)) msg = "눌러서 ‘AI로 정리하기’를 하면 요약돼요";
+                else msg = "⏳ AI 정리를 기다리는 중이에요";
+                c.addView(U.text(this, msg, 13, bad ? U.RED : U.SUB, bad), U.fill(this, 8));
+            }
             if (!m.note.isEmpty()) {
                 TextView note = U.text(this, m.note, 14, U.SUB, false);
                 note.setMaxLines(3);
@@ -928,9 +941,26 @@ public class MainActivity extends Activity {
     /** 녹음은 있는데 아직 정리 안 된 메모를 뒤에서 하나씩 정리해요. 실패한 건 나중에 다시 해요. */
     private void catchUp() {
         if (catchingUp || !Ai.auto(this) || Ai.key(this).isEmpty()) return;
+        if (!pref.getBoolean("ai_reset_25", false)) {
+            // 예전 버전에서 조용히 그만둔 것들을 한 번 다시 해봐요.
+            Ai.retryAll(this);
+            pref.edit().putBoolean("ai_reset_25", true).apply();
+        }
+        aiStatus.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (catchingUp) return;
+                Ai.retryAll(MainActivity.this);
+                catchUp();
+            }
+        });
         final int total = Ai.pending(this).size();
         if (total == 0) {
-            aiStatus.setVisibility(View.GONE);
+            int stuck = Ai.stuck(this);
+            if (stuck > 0) {
+                aiStatus.setText("⚠ " + stuck + "건은 여러 번 해도 정리가 안 됐어요.\n여기를 누르면 다시 해봐요.");
+                aiStatus.setVisibility(View.VISIBLE);
+            } else aiStatus.setVisibility(View.GONE);
             return;
         }
         catchingUp = true;
@@ -962,7 +992,7 @@ public class MainActivity extends Activity {
                             aiStatus.setVisibility(View.GONE);
                         } else {
                             aiStatus.setText("⏳ " + left + "건은 아직 정리하지 못했어요 (" + Ai.lastError
-                                    + ")\n몇 분 뒤에 알아서 다시 해요. 앱을 닫아도 돼요.");
+                                    + ")\n몇 분 뒤에 알아서 다시 해요. 여기를 누르면 지금 다시 해봐요.");
                             AiJob.schedule(MainActivity.this, 3L * 60 * 1000);
                         }
                         loadList();
