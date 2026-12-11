@@ -58,6 +58,7 @@ public class OverlayService extends Service {
 
     static String summary(Db.Memo m) {
         StringBuilder b = new StringBuilder(m.when());
+        if (!m.head.isEmpty()) b.append(" · ").append(m.head);
         if (!m.deal.isEmpty()) b.append(" · ").append(m.deal);
         if (!m.want.isEmpty()) b.append(" · ").append(m.want);
         if (!m.budget.isEmpty()) b.append(" · ").append(m.budget);

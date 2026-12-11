@@ -41,6 +41,8 @@ public class MemoActivity extends Activity {
     private String head = "";
     private String nextdate = "";
     private boolean aiBusy, aiDone;
+    private int aiTries;
+    private TextView errView;
     private EditText nameIn, dealIn, wantIn, budgetIn, sizeIn, moveIn, nextIn, noteIn;
     private LinearLayout formBox;
     private TextView wantLabel, budgetLabel, moveLabel;
@@ -99,6 +101,7 @@ public class MemoActivity extends Activity {
         talk = "";
         head = "";
         nextdate = "";
+        aiTries = 0;
         aiDone = false;
     }
 
@@ -114,7 +117,12 @@ public class MemoActivity extends Activity {
         root.setPadding(pad, pad, pad, pad);
         int padW = U.dp(this, 20);
         root.setPadding(padW, U.dp(this, 22), padW, padW);
-        getWindow().setBackgroundDrawable(U.box(this, Color.WHITE, 0, 24));
+        // 화면 아래쪽에 붙여요. 엄지로 누르기 편해요.
+        android.graphics.drawable.GradientDrawable sheet = new android.graphics.drawable.GradientDrawable();
+        sheet.setColor(Color.WHITE);
+        float rr = U.dp(this, 26);
+        sheet.setCornerRadii(new float[]{rr, rr, rr, rr, 0, 0, 0, 0});
+        getWindow().setBackgroundDrawable(sheet);
         sv.addView(root, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -154,6 +162,9 @@ public class MemoActivity extends Activity {
         ap.leftMargin = U.dp(this, 8);
         recRow.addView(aiView, ap);
         root.addView(recRow, U.fill(this, 12));
+        errView = U.text(this, "", 13, U.RED, false);
+        errView.setVisibility(View.GONE);
+        root.addView(errView, U.fill(this, 6));
         recView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -257,6 +268,8 @@ public class MemoActivity extends Activity {
         });
 
         setContentView(sv);
+        getWindow().setGravity(android.view.Gravity.BOTTOM);
+        getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
     }
 
     private TextView label(String s) {
@@ -358,7 +371,7 @@ public class MemoActivity extends Activity {
         recView.setVisibility(rec.isEmpty() ? View.GONE : View.VISIBLE);
         aiView.setVisibility(rec.isEmpty() ? View.GONE : View.VISIBLE);
         // 자동 요약이 켜져 있으면 녹음을 찾자마자 한 번 요약해요.
-        if (!rec.isEmpty() && !aiDone && !aiBusy && Ai.auto(this) && !Ai.key(this).isEmpty()) runAi(false);
+        if (!rec.isEmpty() && !aiDone && !aiBusy && aiTries == 0 && Ai.auto(this) && !Ai.key(this).isEmpty()) runAi(false);
     }
 
     /** 녹음을 AI에 보내 요약을 받아, 비어 있는 칸을 채워요. 저장은 사장님이 눌러야 돼요. */
@@ -369,6 +382,8 @@ public class MemoActivity extends Activity {
             return;
         }
         aiBusy = true;
+        aiTries++;
+        final boolean byHandNow = byHand;
         aiView.setText("✨ 정리하는 중…");
         final String recNow = rec;
         final String nameNow = nameIn.getText().toString().trim();
@@ -391,10 +406,23 @@ public class MemoActivity extends Activity {
                         if (isFinishing()) return;
                         if (o == null) {
                             aiView.setText("✨ 다시 정리하기");
-                            Toast.makeText(MemoActivity.this, error, Toast.LENGTH_LONG).show();
+                            // 통화가 끝난 직후에는 폰이 녹음을 아직 다 저장하지 못했을 수 있어요. 한 번 더 해봐요.
+                            if (!byHandNow && aiTries < 2) {
+                                aiView.setText("✨ 정리하는 중…");
+                                new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        if (!isFinishing() && !aiDone) runAi(false);
+                                    }
+                                }, 6000);
+                                return;
+                            }
+                            errView.setText("AI 정리가 안 됐어요: " + error);
+                            errView.setVisibility(View.VISIBLE);
                             return;
                         }
                         aiDone = true;
+                        errView.setVisibility(View.GONE);
                         aiView.setText("✨ 정리 완료 · 다시 하기");
                         applyAi(o);
                     }
