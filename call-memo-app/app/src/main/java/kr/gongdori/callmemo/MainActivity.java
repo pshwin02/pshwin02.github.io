@@ -642,7 +642,34 @@ public class MainActivity extends Activity {
             box.addView(U.text(this, hint, 14, U.SUB, false), U.fill(this, 8));
         }
 
-        final AlertDialog dlg = new AlertDialog.Builder(this).setView(box).create();
+        if (!m.talk.isEmpty()) {
+            box.addView(U.text(this, "대화 내용", 13, U.BLUE, true), U.fill(this, 16));
+            for (String line : m.talk.split("\n")) {
+                boolean me = line.startsWith("(나)");
+                String text = line.replaceFirst("^\\((나|상대방)\\)\\s*", "");
+                LinearLayout bubble = U.col(this);
+                bubble.setBackground(U.box(this, me ? U.BLUE : 0xFFEEF0F4, 0, 16));
+                bubble.setPadding(U.dp(this, 12), U.dp(this, 8), U.dp(this, 12), U.dp(this, 9));
+                bubble.addView(U.text(this, me ? "나" : "상대방", 11, me ? 0xCCFFFFFF : U.SUB, true));
+                TextView tv = U.text(this, text, 15, me ? Color.WHITE : U.INK, false);
+                tv.setTextIsSelectable(true);
+                bubble.addView(tv);
+                LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                bp.topMargin = U.dp(this, 6);
+                bp.gravity = me ? android.view.Gravity.END : android.view.Gravity.START;
+                if (me) bp.leftMargin = U.dp(this, 36);
+                else bp.rightMargin = U.dp(this, 36);
+                box.addView(bubble, bp);
+            }
+        } else if (!m.rec.isEmpty() && !m.cat.isEmpty()) {
+            box.addView(U.text(this, "‘AI로 정리하기’를 다시 누르면 (나)·(상대방) 대화 내용도 볼 수 있어요.",
+                    13, U.SUB, false), U.fill(this, 8));
+        }
+
+        ScrollView dsv = new ScrollView(this);
+        dsv.addView(box);
+        final AlertDialog dlg = new AlertDialog.Builder(this).setView(dsv).create();
 
         if (m.isCustomer()) {
             final boolean listing = "집 내놓는 분".equals(m.cat);
@@ -740,6 +767,7 @@ public class MainActivity extends Activity {
         if (!cat.equals("집 찾는 손님") && !cat.equals("집 내놓는 분")) cat = "기타";
         m.cat = cat;
         if (m.name.isEmpty()) m.name = Ai.str(o, "name");
+        m.talk = Ai.talk(o);
         if (m.isCustomer()) {
             if (m.deal.isEmpty()) m.deal = Ai.str(o, "deal");
             if (m.want.isEmpty()) m.want = Ai.str(o, "place");

@@ -32,6 +32,10 @@ final class Ai {
             + "  \"기타\": 그 밖의 모든 통화 (가족, 지인, 다른 중개사, 업체, 광고, 이미 계약한 손님의 단순 연락 등)\n"
             + "- name: 상대방 이름이나 호칭. 이름이 안 나오면 \"전세 찾는 신혼부부\"처럼 알아보기 쉬운 짧은 별명. 기타면 빈 글자도 돼요\n"
             + "- summary: 누가 무슨 일로 전화했는지 2~4줄. 기타면 한두 줄\n"
+            + "- talk: 대화를 말한 순서대로 옮긴 배열. 항목은 {\"who\": \"나\" 또는 \"상대방\", \"text\": 그 사람이 한 말}\n"
+            + "  \"나\"는 이 폰의 주인인 중개사, \"상대방\"은 통화한 사람이에요. 목소리와 말의 내용으로 둘을 구분해요\n"
+            + "  인사, 맞장구(네, 아), 되풀이는 빼고 뜻이 있는 말만 넣어요. 말한 표현을 살려 한두 문장으로 적어요\n"
+            + "  숫자, 금액, 날짜, 주소, 이름은 들린 그대로 정확히 적어요. 짧은 통화는 전부, 긴 통화는 중요한 말 위주로 최대 20개\n"
             + "cat이 \"집 찾는 손님\"이나 \"집 내놓는 분\"일 때만 아래 칸도 채워요. 기타면 전부 빈 글자로 둬요.\n"
             + "- deal: 거래 종류. \"매매\", \"전세\", \"월세\" 중 통화에 나온 것. 여러 개면 띄어쓰기로 이어요 (예: \"매매 전세\")\n"
             + "- place: 찾는 손님이면 찾는 곳(동네, 단지 이름). 내놓는 분이면 내놓는 집(단지, 동·호수, 주소, 층)\n"
@@ -71,7 +75,8 @@ final class Ai {
         if (mime.equals("audio/mp4a-latm") || mime.equals("audio/x-m4a") || mime.equals("audio/m4a")) mime = "audio/mp4";
         if (mime.equals("audio/amr-wb") || mime.equals("audio/3gpp")) mime = "audio/amr";
 
-        String hint = "\n참고: 이 통화는 중개사 쪽에서 보면 ‘" + kind + "’예요."
+        String hint = "\n참고: 이 통화는 중개사(나) 쪽에서 보면 ‘" + kind + "’예요."
+                + ("건 전화".equals(kind) ? " 전화를 건 사람이 ‘나’예요." : "받은 전화".equals(kind) ? " 전화를 받은 사람이 ‘나’예요." : "")
                 + (name == null || name.isEmpty() ? "" : " 연락처에 저장된 이름은 ‘" + name + "’예요.");
         JSONObject inline = new JSONObject().put("mime_type", mime)
                 .put("data", Base64.encodeToString(audio, Base64.NO_WRAP));
@@ -111,6 +116,22 @@ final class Ai {
         int z = t.lastIndexOf('}');
         if (a < 0 || z <= a) throw new Exception("AI 답을 읽지 못했어요. 다시 눌러 주세요.");
         return new JSONObject(t.substring(a, z + 1));
+    }
+
+    /** 대화 배열을 "(나) ..." 줄로 바꿔요. */
+    static String talk(JSONObject o) {
+        JSONArray arr = o.optJSONArray("talk");
+        if (arr == null) return "";
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject t = arr.optJSONObject(i);
+            if (t == null) continue;
+            String text = t.optString("text", "").replace('\n', ' ').trim();
+            if (text.isEmpty()) continue;
+            String who = t.optString("who", "").contains("나") ? "나" : "상대방";
+            b.append(b.length() > 0 ? "\n" : "").append('(').append(who).append(") ").append(text);
+        }
+        return b.toString();
     }
 
     private static byte[] body(JSONArray contents, boolean fast) throws Exception {

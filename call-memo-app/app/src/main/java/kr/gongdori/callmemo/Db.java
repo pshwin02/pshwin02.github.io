@@ -32,6 +32,8 @@ public class Db extends SQLiteOpenHelper {
         public String size = "";
         public String movein = "";
         public String nextcall = "";
+        /** 대화 흐름. 줄마다 "(나) ..." 또는 "(상대방) ..." */
+        public String talk = "";
 
         public boolean isCustomer() {
             return "집 찾는 손님".equals(cat) || "집 내놓는 분".equals(cat);
@@ -88,13 +90,13 @@ public class Db extends SQLiteOpenHelper {
     }
 
     public Db(Context c) {
-        super(c.getApplicationContext(), "memo.db", null, 5);
+        super(c.getApplicationContext(), "memo.db", null, 6);
     }
 
     @Override
     public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE memo (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, number TEXT, digits TEXT,"
-                + " name TEXT, deal TEXT, want TEXT, budget TEXT, note TEXT, kind TEXT, dur INTEGER, rec TEXT, cat TEXT, size TEXT, movein TEXT, nextcall TEXT)");
+                + " name TEXT, deal TEXT, want TEXT, budget TEXT, note TEXT, kind TEXT, dur INTEGER, rec TEXT, cat TEXT, size TEXT, movein TEXT, nextcall TEXT, talk TEXT)");
         db.execSQL("CREATE INDEX memo_digits ON memo(digits)");
     }
 
@@ -102,6 +104,7 @@ public class Db extends SQLiteOpenHelper {
     public void onUpgrade(SQLiteDatabase db, int oldV, int newV) {
         if (oldV < 2) db.execSQL("ALTER TABLE memo ADD COLUMN rec TEXT");
         if (oldV < 3) db.execSQL("ALTER TABLE memo ADD COLUMN cat TEXT");
+        if (oldV < 6) db.execSQL("ALTER TABLE memo ADD COLUMN talk TEXT");
         if (oldV < 5) {
             db.execSQL("ALTER TABLE memo ADD COLUMN size TEXT");
             db.execSQL("ALTER TABLE memo ADD COLUMN movein TEXT");
@@ -153,6 +156,7 @@ public class Db extends SQLiteOpenHelper {
         v.put("size", m.size);
         v.put("movein", m.movein);
         v.put("nextcall", m.nextcall);
+        v.put("talk", m.talk);
         return v;
     }
 
@@ -237,6 +241,7 @@ public class Db extends SQLiteOpenHelper {
                 m.size = s(c, "size");
                 m.movein = s(c, "movein");
                 m.nextcall = s(c, "nextcall");
+                m.talk = s(c, "talk");
                 m.dur = c.getLong(c.getColumnIndexOrThrow("dur"));
                 out.add(m);
             }
