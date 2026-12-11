@@ -67,6 +67,13 @@ public class MainActivity extends Activity {
         statusPill = U.pill(this, "", 0x33FFFFFF, Color.WHITE);
         statusPill.setTextSize(13);
         top.addView(statusPill);
+        final TextView gear = U.pill(this, "⚙ 설정", 0x33FFFFFF, Color.WHITE);
+        gear.setTextSize(13);
+        gear.setPadding(U.dp(this, 12), U.dp(this, 6), U.dp(this, 12), U.dp(this, 6));
+        LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        gl.leftMargin = U.dp(this, 8);
+        top.addView(gear, gl);
         hero.addView(top);
         hero.addView(U.text(this, "통화가 끝나면 메모 창이 뜨고,\n전화가 오면 지난 메모를 보여줘요.", 14, 0xE6FFFFFF, false),
                 U.fill(this, 6));
@@ -74,8 +81,24 @@ public class MainActivity extends Activity {
         LinearLayout stats = U.row(this);
         todayView = U.text(this, "0", 24, Color.WHITE, true);
         totalView = U.text(this, "0", 24, Color.WHITE, true);
-        stats.addView(statBox("오늘 메모", todayView), U.weight(this, 0));
-        stats.addView(statBox("전체 메모", totalView), U.weight(this, 10));
+        todayBox = statBox("오늘 메모  ›", todayView);
+        totalBox = statBox("전체 메모  ›", totalView);
+        stats.addView(todayBox, U.weight(this, 0));
+        stats.addView(totalBox, U.weight(this, 10));
+        todayBox.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                todayOnly = true;
+                loadList();
+            }
+        });
+        totalBox.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                todayOnly = false;
+                loadList();
+            }
+        });
         hero.addView(stats, U.fill(this, 18));
         page.addView(hero);
 
@@ -88,6 +111,21 @@ public class MainActivity extends Activity {
 
         setupBox = U.card(this);
         root.addView(setupBox, U.fill(this, 16));
+
+        // 설정은 평소에 접어 두고, 위의 "⚙ 설정"을 누르면 펼쳐요.
+        settingsBox = U.col(this);
+        settingsBox.setClipChildren(false);
+        settingsBox.setClipToPadding(false);
+        settingsBox.setVisibility(View.GONE);
+        root.addView(settingsBox);
+        gear.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                boolean open = settingsBox.getVisibility() != View.VISIBLE;
+                settingsBox.setVisibility(open ? View.VISIBLE : View.GONE);
+                gear.setText(open ? "✕ 설정 닫기" : "⚙ 설정");
+            }
+        });
 
         LinearLayout opt = U.card(this);
         opt.addView(U.text(this, "설정", 13, U.BLUE, true));
@@ -109,7 +147,7 @@ public class MainActivity extends Activity {
                 startActivity(i);
             }
         });
-        root.addView(opt, U.fill(this, 14));
+        settingsBox.addView(opt, U.fill(this, 14));
 
         LinearLayout ai = U.card(this);
         ai.addView(U.text(this, "AI 정리", 13, U.BLUE, true));
@@ -146,7 +184,7 @@ public class MainActivity extends Activity {
         ai.addView(divider(), U.fill(this, 12));
         ai.addView(toggle("통화 끝나면 자동 정리", "꺼두면 ‘AI로 정리하기’를 누를 때만 해요", "ai_auto", true),
                 U.fill(this, 10));
-        root.addView(ai, U.fill(this, 14));
+        settingsBox.addView(ai, U.fill(this, 14));
 
         LinearLayout head = U.row(this);
         countView = U.text(this, "메모", 20, U.INK, true);
@@ -169,7 +207,7 @@ public class MainActivity extends Activity {
                 }
             }
         });
-        root.addView(head, U.fill(this, 26));
+        root.addView(head, U.fill(this, 22));
 
         LinearLayout filters = U.row(this);
         final String[] cats = {"", "집 찾는 손님", "집 내놓는 분", "기타"};
@@ -233,7 +271,7 @@ public class MainActivity extends Activity {
         upBtn.setPadding(U.dp(this, 14), U.dp(this, 8), U.dp(this, 14), U.dp(this, 8));
         upRow.addView(upBtn);
         up.addView(upRow);
-        root.addView(up, U.fill(this, 24));
+        settingsBox.addView(up, U.fill(this, 14));
         View.OnClickListener upClick = new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -257,6 +295,9 @@ public class MainActivity extends Activity {
 
     private TextView updateHint;
     private String filter = "";
+    private boolean todayOnly;
+    private View todayBox, totalBox;
+    private LinearLayout settingsBox;
     private final List<TextView> filterViews = new ArrayList<>();
 
     private void checkUpdate(final boolean talk) {
@@ -459,9 +500,17 @@ public class MainActivity extends Activity {
         cal.set(java.util.Calendar.MINUTE, 0);
         cal.set(java.util.Calendar.SECOND, 0);
         cal.set(java.util.Calendar.MILLISECOND, 0);
-        int today = db.countSince(cal.getTimeInMillis());
+        long midnight = cal.getTimeInMillis();
+        int today = db.countSince(midnight);
         List<Db.Memo> list = db.search(searchIn.getText().toString(), filter, 300);
         db.close();
+        if (todayOnly) {
+            List<Db.Memo> only = new ArrayList<>();
+            for (Db.Memo x : list) if (x.ts >= midnight) only.add(x);
+            list = only;
+        }
+        todayBox.setBackground(U.box(this, todayOnly ? 0x59FFFFFF : 0x26FFFFFF, 0, 16));
+        totalBox.setBackground(U.box(this, todayOnly ? 0x26FFFFFF : 0x59FFFFFF, 0, 16));
         String[] fc = {"", "집 찾는 손님", "집 내놓는 분", "기타"};
         for (int i = 0; i < filterViews.size(); i++) {
             boolean on = fc[i].equals(filter);
@@ -470,7 +519,7 @@ public class MainActivity extends Activity {
         }
         todayView.setText(today + "건");
         totalView.setText(total + "건");
-        countView.setText("메모");
+        countView.setText(todayOnly ? "오늘 메모" : "전체 메모");
         listBox.removeAllViews();
         if (list.isEmpty()) {
             LinearLayout e = U.col(this);
@@ -479,7 +528,7 @@ public class MainActivity extends Activity {
             TextView icon = U.text(this, total == 0 ? "📞" : "🔍", 40, U.INK, false);
             icon.setGravity(android.view.Gravity.CENTER);
             e.addView(icon);
-            TextView t1 = U.text(this, total == 0 ? "아직 메모가 없어요" : "찾는 메모가 없어요", 16, U.INK, true);
+            TextView t1 = U.text(this, total == 0 ? "아직 메모가 없어요" : "여기에 해당하는 메모가 없어요", 16, U.INK, true);
             t1.setGravity(android.view.Gravity.CENTER);
             e.addView(t1, U.fill(this, 10));
             if (total == 0) {
