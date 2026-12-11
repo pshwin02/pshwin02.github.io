@@ -1,0 +1,316 @@
+package kr.gongdori.callmemo;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.CallLog;
+import android.speech.RecognizerIntent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** 통화가 끝나면 뜨는 메모 창 */
+public class MemoActivity extends Activity {
+    private static final int REQ_VOICE = 11;
+    private static final String[] DEALS = {"매매", "전세", "월세", "상가", "기타"};
+
+    private String number = "";
+    private String kind = "";
+    private long start;
+    private long dur;
+
+    private TextView whoView;
+    private LinearLayout pastBox;
+    private EditText nameIn, wantIn, budgetIn, noteIn;
+    private final List<TextView> dealChips = new ArrayList<>();
+    private final List<String> picked = new ArrayList<>();
+    private boolean nameTouched;
+
+    @Override
+    protected void onCreate(Bundle saved) {
+        super.onCreate(saved);
+        setFinishOnTouchOutside(false);
+        readIntent(getIntent());
+        build();
+        refreshHeader();
+        // 통화 기록에 방금 통화가 적힐 시간을 조금 기다렸다가 읽어요.
+        new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                readCallLog();
+            }
+        }, 900);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        // 메모를 쓰는 중이면 쓰던 걸 지키고, 비어 있을 때만 새 통화로 바꿔요.
+        if (isEmptyForm()) {
+            setIntent(intent);
+            readIntent(intent);
+            refreshHeader();
+            readCallLog();
+        }
+    }
+
+    private void readIntent(Intent i) {
+        number = i.getStringExtra(CallReceiver.X_NUMBER);
+        if (number == null) number = "";
+        kind = i.getStringExtra(CallReceiver.X_KIND);
+        if (kind == null) kind = "";
+        start = i.getLongExtra(CallReceiver.X_START, System.currentTimeMillis());
+        dur = 0;
+    }
+
+    private boolean isEmptyForm() {
+        return wantIn.getText().length() == 0 && budgetIn.getText().length() == 0
+                && noteIn.getText().length() == 0 && picked.isEmpty();
+    }
+
+    private void build() {
+        ScrollView sv = new ScrollView(this);
+        LinearLayout root = U.col(this);
+        int pad = U.dp(this, 18);
+        root.setPadding(pad, pad, pad, pad);
+        root.setBackgroundColor(Color.WHITE);
+        sv.addView(root, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        root.addView(U.text(this, "방금 통화 메모", 20, U.INK, true));
+        whoView = U.text(this, "", 14, U.SUB, false);
+        root.addView(whoView, U.fill(this, 4));
+
+        pastBox = U.col(this);
+        pastBox.setBackground(U.box(this, U.SOFT, 0, 10));
+        pastBox.setPadding(U.dp(this, 12), U.dp(this, 10), U.dp(this, 12), U.dp(this, 10));
+        pastBox.setVisibility(View.GONE);
+        root.addView(pastBox, U.fill(this, 12));
+
+        root.addView(label("이름"), U.fill(this, 14));
+        nameIn = U.input(this, "예: 김OO 손님", false);
+        root.addView(nameIn, U.fill(this, 4));
+        nameIn.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+            @Override
+            public void onFocusChange(View v, boolean has) {
+                if (has) nameTouched = true;
+            }
+        });
+
+        root.addView(label("거래 종류 (여러 개 가능)"), U.fill(this, 12));
+        LinearLayout chips = U.row(this);
+        for (int i = 0; i < DEALS.length; i++) {
+            final String d = DEALS[i];
+            final TextView chip = U.text(this, d, 15, U.INK, true);
+            chip.setGravity(android.view.Gravity.CENTER);
+            chip.setPadding(0, U.dp(this, 11), 0, U.dp(this, 11));
+            chip.setMinHeight(U.dp(this, 44));
+            chip.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (picked.contains(d)) picked.remove(d);
+                    else picked.add(d);
+                    paintChips();
+                }
+            });
+            dealChips.add(chip);
+            chips.addView(chip, U.weight(this, i == 0 ? 0 : 6));
+        }
+        root.addView(chips, U.fill(this, 4));
+        paintChips();
+
+        root.addView(label("찾는 것"), U.fill(this, 12));
+        wantIn = U.input(this, "예: 수색동 84㎡, 역 가까운 곳", false);
+        root.addView(wantIn, U.fill(this, 4));
+
+        root.addView(label("예산"), U.fill(this, 12));
+        budgetIn = U.input(this, "예: 6억대, 보증금 1억에 월 80", false);
+        root.addView(budgetIn, U.fill(this, 4));
+
+        LinearLayout noteHead = U.row(this);
+        noteHead.addView(label("메모"), U.weight(this, 0));
+        TextView mic = U.text(this, "🎤 말로 적기", 15, U.BLUE, true);
+        mic.setPadding(U.dp(this, 10), U.dp(this, 8), U.dp(this, 2), U.dp(this, 8));
+        mic.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                voice();
+            }
+        });
+        noteHead.addView(mic);
+        root.addView(noteHead, U.fill(this, 8));
+        noteIn = U.input(this, "입주 시기, 다음에 할 일 등", true);
+        root.addView(noteIn, U.fill(this, 2));
+
+        TextView save = U.button(this, "저장", true);
+        root.addView(save, U.fill(this, 16));
+        save.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                save(false);
+            }
+        });
+
+        LinearLayout row = U.row(this);
+        TextView skip = U.button(this, "건너뛰기", false);
+        TextView send = U.button(this, "저장하고 보내기", false);
+        row.addView(skip, U.weight(this, 0));
+        row.addView(send, U.weight(this, 8));
+        root.addView(row, U.fill(this, 8));
+        skip.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                CallReceiver.cancelNoti(MemoActivity.this);
+                finish();
+            }
+        });
+        send.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                save(true);
+            }
+        });
+
+        setContentView(sv);
+    }
+
+    private TextView label(String s) {
+        return U.text(this, s, 13, U.SUB, true);
+    }
+
+    private void paintChips() {
+        for (TextView chip : dealChips) {
+            boolean on = picked.contains(chip.getText().toString());
+            chip.setBackground(U.box(this, on ? U.BLUE : Color.WHITE, on ? 0 : U.LINE, 10));
+            chip.setTextColor(on ? Color.WHITE : U.INK);
+        }
+    }
+
+    private void refreshHeader() {
+        StringBuilder b = new StringBuilder();
+        if (!kind.isEmpty()) b.append(kind);
+        if (!number.isEmpty()) b.append(b.length() > 0 ? " · " : "").append(number);
+        if (dur > 0) b.append(" · ").append(dur / 60).append("분 ").append(dur % 60).append("초");
+        if (b.length() == 0) b.append("번호를 알 수 없어요");
+        whoView.setText(b.toString());
+
+        pastBox.removeAllViews();
+        Db db = new Db(this);
+        List<Db.Memo> past = db.byNumber(number, 3);
+        db.close();
+        if (past.isEmpty()) {
+            pastBox.setVisibility(View.GONE);
+            return;
+        }
+        pastBox.setVisibility(View.VISIBLE);
+        pastBox.addView(U.text(this, "이 번호의 지난 메모", 13, U.BLUE, true));
+        for (Db.Memo m : past) {
+            TextView t = U.text(this, OverlayService.summary(m), 14, U.INK, false);
+            pastBox.addView(t, U.fill(this, 6));
+        }
+        String name = OverlayService.nameOf(past);
+        if (!nameTouched && nameIn.getText().length() == 0 && !name.isEmpty()) nameIn.setText(name);
+    }
+
+    /** 통화 기록에서 방금 통화의 번호, 저장된 이름, 통화 시간을 읽어요. */
+    private void readCallLog() {
+        if (checkSelfPermission(Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED) return;
+        if (getIntent().getBooleanExtra("test", false)) return;
+        Cursor c = null;
+        try {
+            c = getContentResolver().query(CallLog.Calls.CONTENT_URI,
+                    new String[]{CallLog.Calls.NUMBER, CallLog.Calls.CACHED_NAME, CallLog.Calls.DURATION,
+                            CallLog.Calls.DATE},
+                    null, null, CallLog.Calls.DATE + " DESC");
+            if (c != null && c.moveToFirst()) {
+                String n = c.getString(0);
+                String cached = c.getString(1);
+                long d = c.getLong(2);
+                long date = c.getLong(3);
+                // 방금 통화가 맞는지 확인해요 (시작 시각이 3분 안쪽으로 가까워야 해요).
+                boolean recent = Math.abs(date - start) < 3 * 60 * 1000L;
+                boolean same = number.isEmpty() || Db.digits(number).equals(Db.digits(n));
+                if (recent && same) {
+                    if (number.isEmpty() && n != null) number = n;
+                    dur = d;
+                    if (!nameTouched && nameIn.getText().length() == 0 && cached != null && !cached.isEmpty()) {
+                        nameIn.setText(cached);
+                    }
+                    refreshHeader();
+                }
+            }
+        } catch (Exception ignored) {
+            // 통화 기록을 못 읽어도 메모는 쓸 수 있어요.
+        } finally {
+            if (c != null) c.close();
+        }
+    }
+
+    private void voice() {
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ko-KR");
+        i.putExtra(RecognizerIntent.EXTRA_PROMPT, "메모할 내용을 말해 주세요");
+        try {
+            startActivityForResult(i, REQ_VOICE);
+        } catch (Exception e) {
+            Toast.makeText(this, "음성 입력을 열 수 없어요. 자판의 마이크 버튼을 써 주세요.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != REQ_VOICE || res != RESULT_OK || data == null) return;
+        ArrayList<String> out = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+        if (out == null || out.isEmpty()) return;
+        String old = noteIn.getText().toString();
+        noteIn.setText(old.isEmpty() ? out.get(0) : old + " " + out.get(0));
+        noteIn.setSelection(noteIn.getText().length());
+    }
+
+    private void save(boolean share) {
+        Db.Memo m = new Db.Memo();
+        m.ts = start > 0 ? start : System.currentTimeMillis();
+        m.number = number;
+        m.name = nameIn.getText().toString().trim();
+        StringBuilder d = new StringBuilder();
+        for (String s : DEALS) {
+            if (picked.contains(s)) d.append(d.length() > 0 ? ", " : "").append(s);
+        }
+        m.deal = d.toString();
+        m.want = wantIn.getText().toString().trim();
+        m.budget = budgetIn.getText().toString().trim();
+        m.note = noteIn.getText().toString().trim();
+        m.kind = kind;
+        m.dur = dur;
+        if (m.name.isEmpty() && m.deal.isEmpty() && m.want.isEmpty() && m.budget.isEmpty() && m.note.isEmpty()) {
+            Toast.makeText(this, "적은 내용이 없어요. 한 가지만 적어도 저장돼요.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Db db = new Db(this);
+        long id = db.insert(m);
+        db.close();
+        if (id < 0) {
+            Toast.makeText(this, "저장하지 못했어요. 다시 눌러 주세요.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        CallReceiver.cancelNoti(this);
+        Toast.makeText(this, "저장했어요", Toast.LENGTH_SHORT).show();
+        if (share) U.share(this, m.shareText());
+        finish();
+    }
+}

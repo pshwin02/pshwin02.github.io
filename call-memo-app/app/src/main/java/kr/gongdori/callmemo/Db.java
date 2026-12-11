@@ -1,0 +1,172 @@
+package kr.gongdori.callmemo;
+
+import android.content.ContentValues;
+import android.content.Context;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+/** 메모를 폰 안에만 저장해요. 인터넷으로 보내지 않아요. */
+public class Db extends SQLiteOpenHelper {
+
+    public static class Memo {
+        public long id;
+        public long ts;
+        public String number = "";
+        public String name = "";
+        public String deal = "";
+        public String want = "";
+        public String budget = "";
+        public String note = "";
+        public String kind = "";
+        public long dur;
+
+        public String when() {
+            return new SimpleDateFormat("M월 d일 (E) HH:mm", Locale.KOREAN).format(new Date(ts));
+        }
+
+        public String who() {
+            if (!name.isEmpty() && !number.isEmpty()) return name + " · " + number;
+            if (!name.isEmpty()) return name;
+            if (!number.isEmpty()) return number;
+            return "번호 없음";
+        }
+
+        /** 까실장이나 카톡으로 보낼 글 */
+        public String shareText() {
+            StringBuilder b = new StringBuilder();
+            b.append("[통화 메모] ").append(when()).append('\n');
+            b.append("손님: ").append(who()).append('\n');
+            if (!kind.isEmpty()) b.append("통화: ").append(kind);
+            if (dur > 0) b.append(" ").append(dur / 60).append("분 ").append(dur % 60).append("초");
+            if (!kind.isEmpty() || dur > 0) b.append('\n');
+            if (!deal.isEmpty()) b.append("거래: ").append(deal).append('\n');
+            if (!want.isEmpty()) b.append("찾는 것: ").append(want).append('\n');
+            if (!budget.isEmpty()) b.append("예산: ").append(budget).append('\n');
+            if (!note.isEmpty()) b.append("메모: ").append(note).append('\n');
+            return b.toString().trim();
+        }
+    }
+
+    public Db(Context c) {
+        super(c.getApplicationContext(), "memo.db", null, 1);
+    }
+
+    @Override
+    public void onCreate(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE memo (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, number TEXT, digits TEXT,"
+                + " name TEXT, deal TEXT, want TEXT, budget TEXT, note TEXT, kind TEXT, dur INTEGER)");
+        db.execSQL("CREATE INDEX memo_digits ON memo(digits)");
+    }
+
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldV, int newV) {
+    }
+
+    /** 번호에서 숫자만 남겨요. +82 10... 과 010... 을 같은 번호로 봐요. */
+    public static String digits(String number) {
+        if (number == null) return "";
+        String d = number.replaceAll("[^0-9]", "");
+        if (d.startsWith("82") && d.length() >= 11) d = "0" + d.substring(2);
+        return d;
+    }
+
+    public long insert(Memo m) {
+        ContentValues v = new ContentValues();
+        v.put("ts", m.ts);
+        v.put("number", m.number);
+        v.put("digits", digits(m.number));
+        v.put("name", m.name);
+        v.put("deal", m.deal);
+        v.put("want", m.want);
+        v.put("budget", m.budget);
+        v.put("note", m.note);
+        v.put("kind", m.kind);
+        v.put("dur", m.dur);
+        return getWritableDatabase().insert("memo", null, v);
+    }
+
+    public void delete(long id) {
+        getWritableDatabase().delete("memo", "id=?", new String[]{String.valueOf(id)});
+    }
+
+    public List<Memo> byNumber(String number, int limit) {
+        String d = digits(number);
+        if (d.isEmpty()) return new ArrayList<>();
+        return read(getReadableDatabase().query("memo", null, "digits=?", new String[]{d},
+                null, null, "ts DESC", String.valueOf(limit)));
+    }
+
+    public List<Memo> search(String q, int limit) {
+        SQLiteDatabase db = getReadableDatabase();
+        if (q == null || q.trim().isEmpty()) {
+            return read(db.query("memo", null, null, null, null, null, "ts DESC", String.valueOf(limit)));
+        }
+        String like = "%" + q.trim() + "%";
+        String where = "number LIKE ? OR digits LIKE ? OR name LIKE ? OR deal LIKE ? OR want LIKE ?"
+                + " OR budget LIKE ? OR note LIKE ?";
+        return read(db.query("memo", null, where,
+                new String[]{like, like, like, like, like, like, like},
+                null, null, "ts DESC", String.valueOf(limit)));
+    }
+
+    public int count() {
+        Cursor c = getReadableDatabase().rawQuery("SELECT COUNT(*) FROM memo", null);
+        try {
+            return c.moveToFirst() ? c.getInt(0) : 0;
+        } finally {
+            c.close();
+        }
+    }
+
+    private static List<Memo> read(Cursor c) {
+        List<Memo> out = new ArrayList<>();
+        try {
+            while (c.moveToNext()) {
+                Memo m = new Memo();
+                m.id = c.getLong(c.getColumnIndexOrThrow("id"));
+                m.ts = c.getLong(c.getColumnIndexOrThrow("ts"));
+                m.number = s(c, "number");
+                m.name = s(c, "name");
+                m.deal = s(c, "deal");
+                m.want = s(c, "want");
+                m.budget = s(c, "budget");
+                m.note = s(c, "note");
+                m.kind = s(c, "kind");
+                m.dur = c.getLong(c.getColumnIndexOrThrow("dur"));
+                out.add(m);
+            }
+        } finally {
+            c.close();
+        }
+        return out;
+    }
+
+    private static String s(Cursor c, String col) {
+        String v = c.getString(c.getColumnIndexOrThrow(col));
+        return v == null ? "" : v;
+    }
+
+    /** 엑셀에서 열 수 있는 글(CSV) */
+    public String csv() {
+        StringBuilder b = new StringBuilder("날짜,번호,이름,통화,통화시간(초),거래,찾는 것,예산,메모\n");
+        SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.KOREAN);
+        for (Memo m : search("", 100000)) {
+            b.append(q(f.format(new Date(m.ts)))).append(',').append(q(m.number)).append(',')
+                    .append(q(m.name)).append(',').append(q(m.kind)).append(',').append(m.dur).append(',')
+                    .append(q(m.deal)).append(',').append(q(m.want)).append(',')
+                    .append(q(m.budget)).append(',').append(q(m.note)).append('\n');
+        }
+        return b.toString();
+    }
+
+    private static String q(String s) {
+        return "\"" + s.replace("\"", "\"\"").replace("\n", " ") + "\"";
+    }
+}
