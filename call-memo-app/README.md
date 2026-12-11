@@ -9,8 +9,8 @@
 
 ## 설치
 
-1. GitHub 저장소의 **Actions → 통화메모 앱 만들기 → 가장 최근 실행 → call-memo-apk**를 내려받아요.
-2. 압축을 풀어 `call-memo.apk`를 폰에서 열어 설치해요. "출처를 알 수 없는 앱" 경고가 나오면 허용해요.
+1. 폰에서 이 주소를 열면 설치 파일이 내려받아져요: https://github.com/pshwin02/pshwin02.github.io/raw/claude/beautiful-turing-t33qzt/call-memo-app/call-memo.apk
+2. 받은 `call-memo.apk`를 열어 설치해요. "출처를 알 수 없는 앱" 경고가 나오면 허용해요.
 3. 앱을 열고 화면의 3가지(전화와 통화 기록, 알림, 다른 앱 위에 표시)를 허용해요.
 4. 허용 버튼이 회색이면: 앱 정보 → 오른쪽 위 ⋮ → "제한된 설정 허용"을 누른 뒤 다시 해요.
 5. "시험해 보기"로 메모 창을 확인해요.

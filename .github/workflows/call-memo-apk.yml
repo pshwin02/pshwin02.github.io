@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -32,3 +32,11 @@ jobs:
         with:
           name: call-memo-apk
           path: call-memo.apk
+      - name: 설치 파일을 저장소에 올리기
+        run: |
+          cp call-memo.apk call-memo-app/call-memo.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f call-memo-app/call-memo.apk
+          git diff --cached --quiet || git commit -m "통화메모 설치 파일 갱신"
+          git push
