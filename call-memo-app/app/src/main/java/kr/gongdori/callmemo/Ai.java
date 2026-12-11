@@ -70,16 +70,19 @@ final class Ai {
         JSONArray parts = new JSONArray()
                 .put(new JSONObject().put("text", PROMPT + hint))
                 .put(new JSONObject().put("inline_data", inline));
-        JSONObject body = new JSONObject()
-                .put("contents", new JSONArray().put(new JSONObject().put("parts", parts)))
-                .put("generationConfig", new JSONObject()
-                        .put("responseMimeType", "application/json")
-                        .put("temperature", 0.2));
-        byte[] payload = body.toString().getBytes("UTF-8");
-
+        JSONArray contents = new JSONArray().put(new JSONObject().put("parts", parts));
         SharedPreferences p = c.getSharedPreferences(CallReceiver.PREF, Context.MODE_PRIVATE);
+        // "깊이 생각하기"를 끄면 훨씬 빨라요. 이 설정을 모르는 모델이면 빼고 다시 보내요.
+        boolean fast = p.getBoolean("ai_fast", true);
+        byte[] payload = body(contents, fast);
+
         String model = p.getString("ai_model", DEFAULT_MODEL);
         Http r = post(HOST + "models/" + model + ":generateContent", key, payload);
+        if (r.code == 400 && fast && !r.text.contains("API key")) {
+            p.edit().putBoolean("ai_fast", false).apply();
+            payload = body(contents, false);
+            r = post(HOST + "models/" + model + ":generateContent", key, payload);
+        }
         if (r.code == 404) {
             // 모델 이름이 바뀌었으면, 쓸 수 있는 모델 목록에서 새로 골라요.
             model = pickModel(key);
@@ -100,6 +103,13 @@ final class Ai {
         int z = t.lastIndexOf('}');
         if (a < 0 || z <= a) throw new Exception("AI 답을 읽지 못했어요. 다시 눌러 주세요.");
         return new JSONObject(t.substring(a, z + 1));
+    }
+
+    private static byte[] body(JSONArray contents, boolean fast) throws Exception {
+        JSONObject gen = new JSONObject().put("responseMimeType", "application/json").put("temperature", 0.2);
+        if (fast) gen.put("thinkingConfig", new JSONObject().put("thinkingBudget", 0));
+        return new JSONObject().put("contents", contents).put("generationConfig", gen)
+                .toString().getBytes("UTF-8");
     }
 
     /** 요약 결과에서 글자 하나를 꺼내요. 배열이면 쉼표로 이어요. */

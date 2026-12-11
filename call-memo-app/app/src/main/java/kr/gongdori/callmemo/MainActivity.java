@@ -175,7 +175,7 @@ public class MainActivity extends Activity {
             @Override
             public void onClick(View v) {
                 String k = keyIn.getText().toString().trim();
-                pref.edit().putString("ai_key", k).remove("ai_model").apply();
+                pref.edit().putString("ai_key", k).remove("ai_model").remove("ai_fast").apply();
                 keyIn.clearFocus();
                 Toast.makeText(MainActivity.this, k.isEmpty() ? "키를 지웠어요. 이제 AI로 보내지 않아요." : "키를 저장했어요",
                         Toast.LENGTH_SHORT).show();
@@ -732,7 +732,15 @@ public class MainActivity extends Activity {
             @Override
             public void run() {
                 String err = null;
+                int n = 0;
                 for (Db.Memo m : todo) {
+                    final int now = ++n;
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            aiStatus.setText("✨ AI가 통화를 정리하고 있어요… (" + now + "/" + todo.size() + ")\n긴 통화는 1분쯤 걸려요. 다른 일을 하셔도 돼요.");
+                        }
+                    });
                     try {
                         org.json.JSONObject o = Ai.summarize(MainActivity.this, m.rec, m.kind, m.name);
                         applySummary(m, o);
