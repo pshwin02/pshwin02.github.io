@@ -370,6 +370,111 @@ final class CalendarPane {
         if (todo == 0) {
             root.addView(U.text(a, "이번 달에 잡힌 일정과 연락 약속이 없어요.", 14, U.SUB, false), U.fill(a, 8));
         }
+
+        // ---- 앞으로 주요 일정 (오늘부터 두 달, 달이 바뀌어도 쭉)
+        List<Item> up = upcoming();
+        root.addView(U.text(a, "📌 앞으로 주요 일정", 18, U.INK, true), U.fill(a, 26));
+        root.addView(U.text(a, "오늘부터 두 달 동안 잡힌 일정과 연락 약속이에요.", 13, U.SUB, false), U.fill(a, 2));
+        if (up.isEmpty()) {
+            root.addView(U.text(a, canRead() ? "앞으로 잡힌 일정이 없어요." : "위의 ‘구글 캘린더 일정 가져오기’를 누르면 여기에 나와요.",
+                    14, U.SUB, false), U.fill(a, 8));
+        }
+        String lastDay = "";
+        SimpleDateFormat dayFmt = new SimpleDateFormat("M월 d일 (E)", Locale.KOREAN);
+        long todayStart = startOfDay(System.currentTimeMillis());
+        for (Item it : up) {
+            String dl = dayFmt.format(new Date(it.time));
+            if (!dl.equals(lastDay)) {
+                long diff = (startOfDay(it.time) - todayStart) / (24L * 3600 * 1000);
+                String when = diff <= 0 ? "오늘" : diff == 1 ? "내일" : diff + "일 뒤";
+                LinearLayout h = U.row(a);
+                h.addView(U.text(a, dl, 15, U.INK, true));
+                TextView w = U.text(a, "  " + when, 13, diff <= 1 ? 0xFFEA580C : U.SUB, diff <= 1);
+                h.addView(w);
+                root.addView(h, U.fill(a, 14));
+                lastDay = dl;
+            }
+            root.addView(row(it, false), U.fill(a, 6));
+        }
+    }
+
+    private static long startOfDay(long t) {
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(t);
+        c.set(Calendar.HOUR_OF_DAY, 0);
+        c.set(Calendar.MINUTE, 0);
+        c.set(Calendar.SECOND, 0);
+        c.set(Calendar.MILLISECOND, 0);
+        return c.getTimeInMillis();
+    }
+
+    /** 오늘부터 60일 동안의 캘린더 일정과 연락 약속. time은 그날(이 폰 시간 기준)로 맞춰요. */
+    private List<Item> upcoming() {
+        List<Item> out = new ArrayList<>();
+        long from = startOfDay(System.currentTimeMillis());
+        long to = from + 60L * 24 * 3600 * 1000;
+        if (canRead()) {
+            Cursor c = null;
+            try {
+                Uri.Builder ub = CalendarContract.Instances.CONTENT_URI.buildUpon();
+                ContentUris.appendId(ub, from - 24L * 3600 * 1000);
+                ContentUris.appendId(ub, to);
+                c = a.getContentResolver().query(ub.build(),
+                        new String[]{CalendarContract.Instances.TITLE, CalendarContract.Instances.BEGIN,
+                                CalendarContract.Instances.ALL_DAY},
+                        null, null, CalendarContract.Instances.BEGIN + " ASC");
+                while (c != null && c.moveToNext() && out.size() < 80) {
+                    Item it = new Item();
+                    it.kind = EVENT;
+                    it.title = c.getString(0) == null || c.getString(0).isEmpty() ? "(제목 없음)" : c.getString(0);
+                    it.time = c.getLong(1);
+                    it.allDay = c.getInt(2) == 1;
+                    if (it.allDay) {
+                        // 종일 일정은 세계 표준시 자정이라, 같은 날짜의 이 폰 자정으로 바꿔요.
+                        Calendar u = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+                        u.setTimeInMillis(it.time);
+                        Calendar l = Calendar.getInstance();
+                        l.clear();
+                        l.set(u.get(Calendar.YEAR), u.get(Calendar.MONTH), u.get(Calendar.DAY_OF_MONTH));
+                        it.time = l.getTimeInMillis();
+                    }
+                    if (it.time < from || it.time >= to) continue;
+                    out.add(it);
+                }
+            } catch (Exception ignored) {
+            } finally {
+                if (c != null) c.close();
+            }
+        }
+        Db db = new Db(a);
+        List<Db.Memo> all = db.search("", 5000);
+        db.close();
+        SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        for (Db.Memo m : all) {
+            if (m.nextdate.length() < 10) continue;
+            try {
+                long t = f.parse(m.nextdate.substring(0, 10)).getTime();
+                if (t < from || t >= to) continue;
+                Item it = new Item();
+                it.kind = FOLLOW;
+                it.allDay = true;
+                it.time = t;
+                it.title = (m.name.isEmpty() ? m.number : m.name) + " · " + (m.nextcall.isEmpty() ? "다시 연락" : m.nextcall);
+                it.memo = m;
+                out.add(it);
+            } catch (Exception ignored) {
+            }
+        }
+        Collections.sort(out, new Comparator<Item>() {
+            @Override
+            public int compare(Item p, Item q) {
+                long dp = startOfDay(p.time), dq = startOfDay(q.time);
+                if (dp != dq) return Long.compare(dp, dq);
+                if (p.allDay != q.allDay) return p.allDay ? -1 : 1;
+                return Long.compare(p.time, q.time);
+            }
+        });
+        return out;
     }
 
     /** 어느 캘린더에서 일정을 가져오는지 한 줄로 알려줘요. */
