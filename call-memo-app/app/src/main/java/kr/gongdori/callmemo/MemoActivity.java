@@ -42,6 +42,7 @@ public class MemoActivity extends Activity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
         setFinishOnTouchOutside(false);
         readIntent(getIntent());
         build();
