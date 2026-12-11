@@ -81,7 +81,7 @@ final class Ai {
         JSONObject inline = new JSONObject().put("mime_type", mime)
                 .put("data", Base64.encodeToString(audio, Base64.NO_WRAP));
         JSONArray parts = new JSONArray()
-                .put(new JSONObject().put("text", PROMPT + hint))
+                .put(new JSONObject().put("text", PROMPT + Words.forPrompt(c) + hint))
                 .put(new JSONObject().put("inline_data", inline));
         JSONArray contents = new JSONArray().put(new JSONObject().put("parts", parts));
         SharedPreferences p = c.getSharedPreferences(CallReceiver.PREF, Context.MODE_PRIVATE);

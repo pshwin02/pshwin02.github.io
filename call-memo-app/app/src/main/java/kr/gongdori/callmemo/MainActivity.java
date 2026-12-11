@@ -186,6 +186,27 @@ public class MainActivity extends Activity {
                 U.fill(this, 10));
         settingsBox.addView(ai, U.fill(this, 14));
 
+        LinearLayout wc = U.card(this);
+        wc.addView(U.text(this, "부동산 단어 사전", 13, U.BLUE, true));
+        wc.addView(U.text(this, "매매·전세·보증금 같은 단어와 우리 동네 단지 이름이 이미 들어 있어요. 자주 다루는 단지나 지명을 쉼표로 더 넣으면 분류가 정확해져요.",
+                13, U.SUB, false), U.fill(this, 6));
+        final EditText wordsIn = U.input(this, "예: 수색13구역, 증산자이, 한숲", true);
+        wordsIn.setMinLines(2);
+        wordsIn.setText(pref.getString("words", ""));
+        wc.addView(wordsIn, U.fill(this, 10));
+        TextView wordsSave = U.button(this, "단어 저장", false);
+        wc.addView(wordsSave, U.fill(this, 8));
+        wordsSave.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                pref.edit().putString("words", wordsIn.getText().toString().trim()).apply();
+                wordsIn.clearFocus();
+                loadList();
+                Toast.makeText(MainActivity.this, "단어를 저장했어요", Toast.LENGTH_SHORT).show();
+            }
+        });
+        settingsBox.addView(wc, U.fill(this, 14));
+
         LinearLayout head = U.row(this);
         countView = U.text(this, "메모", 20, U.INK, true);
         head.addView(countView, U.weight(this, 0));
@@ -591,6 +612,12 @@ public class MainActivity extends Activity {
                     chips.addView(U.pill(this, m.cat, etc ? 0xFFE5E7EB : listing ? 0xFFDCFCE7 : 0xFFEDE9FE,
                             etc ? 0xFF4B5563 : listing ? 0xFF15803D : 0xFF6D28D9), cl);
                 }
+                if ("기타".equals(m.cat) && Words.score(this, m.talk + " " + m.note).realEstate()) {
+                    LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                    wl.rightMargin = U.dp(this, 6);
+                    chips.addView(U.pill(this, "🏠 부동산 단어 많음", 0xFFFEF3C7, 0xFFB45309), wl);
+                }
                 if (!m.rec.isEmpty()) {
                     LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(
                             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -642,6 +669,18 @@ public class MainActivity extends Activity {
             box.addView(U.text(this, hint, 14, U.SUB, false), U.fill(this, 8));
         }
 
+        final Words.Result wr = Words.score(this, m.talk + " " + m.note + " " + m.want);
+        if (wr.score > 0) {
+            String line = "부동산 단어 점수 " + wr.score + "점 · " + wr.hits.size() + "가지 (" + wr.top(8) + ")";
+            if (wr.realEstate() && "기타".equals(m.cat)) {
+                line += "\n⚠ 부동산 단어가 많이 나왔어요. 손님 통화가 아닌지 확인해 보세요."
+                        + (wr.side().isEmpty() ? "" : " 단어로 보면 ‘" + wr.side() + "’ 쪽이에요.");
+            }
+            TextView stat = U.text(this, line, 13, U.SUB, false);
+            stat.setBackground(U.box(this, U.SOFT, 0, 12));
+            stat.setPadding(U.dp(this, 12), U.dp(this, 9), U.dp(this, 12), U.dp(this, 9));
+            box.addView(stat, U.fill(this, 12));
+        }
         if (!m.talk.isEmpty()) {
             box.addView(U.text(this, "대화 내용", 13, U.BLUE, true), U.fill(this, 16));
             for (String line : m.talk.split("\n")) {
