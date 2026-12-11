@@ -112,6 +112,21 @@ final class U {
     }
 
     static void share(Context c, String text) {
+        // 설정이 켜져 있으면 카카오톡을 바로 열어요. 맨 위 "나와의 채팅"을 고르면 돼요.
+        boolean kakao = c.getSharedPreferences(CallReceiver.PREF, Context.MODE_PRIVATE).getBoolean("kakao", true);
+        if (kakao) {
+            try {
+                Intent k = new Intent(Intent.ACTION_SEND);
+                k.setType("text/plain");
+                k.putExtra(Intent.EXTRA_TEXT, text);
+                k.setPackage("com.kakao.talk");
+                k.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(k);
+                return;
+            } catch (Exception ignored) {
+                // 카카오톡이 없으면 아래에서 보낼 곳을 고르게 해요.
+            }
+        }
         Intent i = new Intent(Intent.ACTION_SEND);
         i.setType("text/plain");
         i.putExtra(Intent.EXTRA_TEXT, text);

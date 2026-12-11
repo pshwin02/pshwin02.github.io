@@ -166,7 +166,7 @@ public class MemoActivity extends Activity {
 
         LinearLayout row = U.row(this);
         TextView skip = U.button(this, "건너뛰기", false);
-        TextView send = U.button(this, "저장하고 보내기", false);
+        TextView send = U.button(this, "저장하고 카톡 보내기", false);
         row.addView(skip, U.weight(this, 0));
         row.addView(send, U.weight(this, 8));
         root.addView(row, U.fill(this, 8));

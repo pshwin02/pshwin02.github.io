@@ -63,6 +63,7 @@ public class MainActivity extends Activity {
         opt.addView(toggle("통화 뒤 메모 창 켜기", "enabled", true));
         opt.addView(toggle("전화 올 때 지난 메모 보여주기", "popup", true), U.fill(this, 6));
         opt.addView(toggle("못 받은 전화도 메모하기", "missed", false), U.fill(this, 6));
+        opt.addView(toggle("보낼 때 카카오톡 바로 열기", "kakao", true), U.fill(this, 6));
         TextView test = U.button(this, "시험해 보기 (메모 창 열기)", false);
         opt.addView(test, U.fill(this, 12));
         test.setOnClickListener(new View.OnClickListener() {
