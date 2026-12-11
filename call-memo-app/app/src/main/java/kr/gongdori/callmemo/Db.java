@@ -29,6 +29,13 @@ public class Db extends SQLiteOpenHelper {
         public String rec = "";
         /** 분류: 집 찾는 손님, 집 내놓는 분, 기타, 또는 빈 글자 */
         public String cat = "";
+        public String size = "";
+        public String movein = "";
+        public String nextcall = "";
+
+        public boolean isCustomer() {
+            return "집 찾는 손님".equals(cat) || "집 내놓는 분".equals(cat);
+        }
 
         public String when() {
             return new SimpleDateFormat("M월 d일 (E) HH:mm", Locale.KOREAN).format(new Date(ts));
@@ -50,29 +57,44 @@ public class Db extends SQLiteOpenHelper {
 
         /** 까실장이나 카톡으로 보낼 글 */
         public String shareText() {
+            if (isCustomer()) return formText();
             StringBuilder b = new StringBuilder();
             b.append(cat.isEmpty() ? "[통화 메모] " : "[" + cat + "] ").append(when()).append('\n');
-            b.append("손님: ").append(who()).append('\n');
+            b.append("누구: ").append(who()).append('\n');
             if (!kind.isEmpty()) b.append("통화: ").append(kind);
             if (dur > 0) b.append(" ").append(dur / 60).append("분 ").append(dur % 60).append("초");
             if (!kind.isEmpty() || dur > 0) b.append('\n');
-            if (!deal.isEmpty()) b.append("거래: ").append(deal).append('\n');
+            if (!note.isEmpty()) b.append("내용: ").append(note).append('\n');
+            return b.toString().trim();
+        }
+
+        /** 지평 컴퍼니의 문의손님·매물장 칸 순서에 맞춘 글. 그대로 "글로 올리기"에 붙여 넣어요. */
+        public String formText() {
             boolean listing = "집 내놓는 분".equals(cat);
-            if (!want.isEmpty()) b.append(listing ? "물건: " : "찾는 것: ").append(want).append('\n');
-            if (!budget.isEmpty()) b.append(listing ? "희망 가격: " : "예산: ").append(budget).append('\n');
+            StringBuilder b = new StringBuilder();
+            b.append(listing ? "[매물장 · 집 내놓는 분]" : "[문의손님 · 집 찾는 손님]").append(' ').append(when()).append('\n');
+            b.append("구분: 전화\n");
+            b.append("이름: ").append(name).append('\n');
+            b.append("전화번호: ").append(number).append('\n');
+            b.append("거래: ").append(deal).append('\n');
+            b.append(listing ? "내놓는 곳: " : "찾는 곳: ").append(want).append('\n');
+            b.append(listing ? "가격: " : "예산: ").append(budget).append('\n');
+            b.append("크기: ").append(size).append('\n');
+            b.append(listing ? "입주 가능: " : "입주: ").append(movein).append('\n');
+            b.append("다음 연락: ").append(nextcall).append('\n');
             if (!note.isEmpty()) b.append("내용: ").append(note).append('\n');
             return b.toString().trim();
         }
     }
 
     public Db(Context c) {
-        super(c.getApplicationContext(), "memo.db", null, 4);
+        super(c.getApplicationContext(), "memo.db", null, 5);
     }
 
     @Override
     public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE memo (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, number TEXT, digits TEXT,"
-                + " name TEXT, deal TEXT, want TEXT, budget TEXT, note TEXT, kind TEXT, dur INTEGER, rec TEXT, cat TEXT)");
+                + " name TEXT, deal TEXT, want TEXT, budget TEXT, note TEXT, kind TEXT, dur INTEGER, rec TEXT, cat TEXT, size TEXT, movein TEXT, nextcall TEXT)");
         db.execSQL("CREATE INDEX memo_digits ON memo(digits)");
     }
 
@@ -80,6 +102,11 @@ public class Db extends SQLiteOpenHelper {
     public void onUpgrade(SQLiteDatabase db, int oldV, int newV) {
         if (oldV < 2) db.execSQL("ALTER TABLE memo ADD COLUMN rec TEXT");
         if (oldV < 3) db.execSQL("ALTER TABLE memo ADD COLUMN cat TEXT");
+        if (oldV < 5) {
+            db.execSQL("ALTER TABLE memo ADD COLUMN size TEXT");
+            db.execSQL("ALTER TABLE memo ADD COLUMN movein TEXT");
+            db.execSQL("ALTER TABLE memo ADD COLUMN nextcall TEXT");
+        }
         if (oldV < 4) {
             db.execSQL("UPDATE memo SET cat='집 찾는 손님' WHERE cat='손님 문의'");
             db.execSQL("UPDATE memo SET cat='집 내놓는 분' WHERE cat='매물 접수'");
@@ -123,6 +150,9 @@ public class Db extends SQLiteOpenHelper {
         v.put("dur", m.dur);
         v.put("rec", m.rec);
         v.put("cat", m.cat);
+        v.put("size", m.size);
+        v.put("movein", m.movein);
+        v.put("nextcall", m.nextcall);
         return v;
     }
 
@@ -195,6 +225,9 @@ public class Db extends SQLiteOpenHelper {
                 m.kind = s(c, "kind");
                 m.rec = s(c, "rec");
                 m.cat = s(c, "cat");
+                m.size = s(c, "size");
+                m.movein = s(c, "movein");
+                m.nextcall = s(c, "nextcall");
                 m.dur = c.getLong(c.getColumnIndexOrThrow("dur"));
                 out.add(m);
             }
@@ -215,14 +248,15 @@ public class Db extends SQLiteOpenHelper {
     }
 
     public String csv(String cat) {
-        StringBuilder b = new StringBuilder("날짜,분류,번호,이름,통화,통화시간(초),거래,찾는 것·물건,예산·가격,메모\n");
+        StringBuilder b = new StringBuilder("날짜,분류,번호,이름,통화,통화시간(초),거래,찾는 곳·내놓는 곳,예산·가격,크기,입주,다음 연락,내용\n");
         SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.KOREAN);
         for (Memo m : search("", cat, 100000)) {
             b.append(q(f.format(new Date(m.ts)))).append(',').append(q(m.cat)).append(',')
                     .append(q(m.number)).append(',')
                     .append(q(m.name)).append(',').append(q(m.kind)).append(',').append(m.dur).append(',')
                     .append(q(m.deal)).append(',').append(q(m.want)).append(',')
-                    .append(q(m.budget)).append(',').append(q(m.note)).append('\n');
+                    .append(q(m.budget)).append(',').append(q(m.size)).append(',').append(q(m.movein)).append(',')
+                    .append(q(m.nextcall)).append(',').append(q(m.note)).append('\n');
         }
         return b.toString();
     }

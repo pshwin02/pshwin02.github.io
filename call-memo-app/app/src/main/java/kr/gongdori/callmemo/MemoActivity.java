@@ -38,7 +38,9 @@ public class MemoActivity extends Activity {
     private String rec = "";
     private String cat = "";
     private boolean aiBusy, aiDone;
-    private EditText nameIn, wantIn, budgetIn, noteIn;
+    private EditText nameIn, dealIn, wantIn, budgetIn, sizeIn, moveIn, nextIn, noteIn;
+    private LinearLayout formBox;
+    private TextView wantLabel, budgetLabel, moveLabel;
     private final List<TextView> dealChips = new ArrayList<>();
     private final List<String> picked = new ArrayList<>();
     private boolean nameTouched;
@@ -192,9 +194,22 @@ public class MemoActivity extends Activity {
         root.addView(chips, U.fill(this, 4));
         paintChips();
 
-        // 예전 버전의 칸이에요. 화면에는 안 보여요.
-        wantIn = U.input(this, "", false);
-        budgetIn = U.input(this, "", false);
+        // 문의손님·매물장 양식 칸. 분류가 손님일 때만 보여요.
+        formBox = U.col(this);
+        formBox.setBackground(U.box(this, U.SOFT, 0, 16));
+        formBox.setPadding(U.dp(this, 12), U.dp(this, 4), U.dp(this, 12), U.dp(this, 12));
+        formBox.setVisibility(View.GONE);
+        dealIn = formRow(label("거래"), "매매, 전세, 월세");
+        wantLabel = label("찾는 곳");
+        wantIn = formRow(wantLabel, "예: DMC파인시티자이, 수색동");
+        budgetLabel = label("예산");
+        budgetIn = formRow(budgetLabel, "예: 3억 5,000");
+        sizeIn = formRow(label("크기"), "예: 25~33평");
+        moveLabel = label("입주");
+        moveIn = formRow(moveLabel, "예: 2027년 3월");
+        nextIn = formRow(label("다음 연락"), "예: 12/14 매물 보내기");
+        root.addView(formBox, U.fill(this, 10));
+        paintChips();
 
         LinearLayout noteHead = U.row(this);
         noteHead.addView(label("통화 내용"), U.weight(this, 0));
@@ -242,7 +257,27 @@ public class MemoActivity extends Activity {
         return U.text(this, s, 13, U.SUB, true);
     }
 
+    private EditText formRow(TextView label, String hint) {
+        formBox.addView(label, U.fill(this, 8));
+        EditText e = U.input(this, hint, false);
+        e.setBackground(U.box(this, Color.WHITE, U.LINE, 12));
+        e.setPadding(U.dp(this, 12), U.dp(this, 9), U.dp(this, 12), U.dp(this, 9));
+        formBox.addView(e, U.fill(this, 3));
+        return e;
+    }
+
+    private boolean customer() {
+        return picked.contains("집 찾는 손님") || picked.contains("집 내놓는 분");
+    }
+
     private void paintChips() {
+        if (formBox != null) {
+            boolean listing = picked.contains("집 내놓는 분");
+            formBox.setVisibility(customer() ? View.VISIBLE : View.GONE);
+            wantLabel.setText(listing ? "내놓는 곳" : "찾는 곳");
+            budgetLabel.setText(listing ? "가격" : "예산");
+            moveLabel.setText(listing ? "입주 가능" : "입주");
+        }
         for (TextView chip : dealChips) {
             boolean on = picked.contains(chip.getText().toString());
             chip.setBackground(U.box(this, on ? U.BLUE : U.SOFT, on ? 0 : U.LINE, 99));
@@ -369,6 +404,12 @@ public class MemoActivity extends Activity {
         picked.add(cat);
         paintChips();
         if (nameIn.getText().length() == 0) nameIn.setText(Ai.str(o, "name"));
+        fill(dealIn, Ai.str(o, "deal"));
+        fill(wantIn, Ai.str(o, "place"));
+        fill(budgetIn, Ai.str(o, "budget"));
+        fill(sizeIn, Ai.str(o, "size"));
+        fill(moveIn, Ai.str(o, "movein"));
+        fill(nextIn, Ai.str(o, "next"));
         String sum = Ai.str(o, "summary");
         String old = noteIn.getText().toString().trim();
         // 직접 적은 내용은 지우지 않고, 그 아래에 AI가 정리한 내용을 붙여요.
@@ -376,6 +417,11 @@ public class MemoActivity extends Activity {
         int cut = old.indexOf(mark);
         if (cut >= 0) old = old.substring(0, cut).trim();
         noteIn.setText(old.isEmpty() ? sum : old + "\n\n" + mark + sum);
+    }
+
+    /** 사장님이 이미 적은 칸은 건드리지 않고, 빈 칸만 채워요. */
+    private static void fill(EditText e, String v) {
+        if (e.getText().length() == 0 && v != null && !v.isEmpty()) e.setText(v);
     }
 
     private void voice() {
@@ -406,9 +452,14 @@ public class MemoActivity extends Activity {
         m.ts = start > 0 ? start : System.currentTimeMillis();
         m.number = number;
         m.name = nameIn.getText().toString().trim();
-        m.deal = "";
-        m.want = wantIn.getText().toString().trim();
-        m.budget = budgetIn.getText().toString().trim();
+        if (customer()) {
+            m.deal = dealIn.getText().toString().trim();
+            m.want = wantIn.getText().toString().trim();
+            m.budget = budgetIn.getText().toString().trim();
+            m.size = sizeIn.getText().toString().trim();
+            m.movein = moveIn.getText().toString().trim();
+            m.nextcall = nextIn.getText().toString().trim();
+        }
         m.note = noteIn.getText().toString().trim();
         m.kind = kind;
         m.dur = dur;

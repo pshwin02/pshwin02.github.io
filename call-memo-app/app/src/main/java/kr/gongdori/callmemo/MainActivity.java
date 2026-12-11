@@ -586,7 +586,7 @@ public class MainActivity extends Activity {
                     rl.rightMargin = U.dp(this, 6);
                     chips.addView(U.pill(this, "🎙 녹음", 0xFFFFEDD5, 0xFFC2410C), rl);
                 }
-                for (String d : m.deal.isEmpty() ? new String[0] : m.deal.split(", ")) {
+                for (String d : m.deal.isEmpty() ? new String[0] : m.deal.trim().split("[,\\s]+")) {
                     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
                     lp.rightMargin = U.dp(this, 6);
@@ -597,6 +597,8 @@ public class MainActivity extends Activity {
             StringBuilder line = new StringBuilder();
             if (!m.want.isEmpty()) line.append(m.want);
             if (!m.budget.isEmpty()) line.append(line.length() > 0 ? "  ·  " : "").append(m.budget);
+            if (!m.size.isEmpty()) line.append(line.length() > 0 ? "  ·  " : "").append(m.size);
+            if (!m.movein.isEmpty()) line.append(line.length() > 0 ? "  ·  " : "").append(m.movein);
             if (line.length() > 0) c.addView(U.text(this, line.toString(), 15, U.INK, false), U.fill(this, 8));
             if (!m.note.isEmpty()) {
                 TextView note = U.text(this, m.note, 14, U.SUB, false);
@@ -631,9 +633,26 @@ public class MainActivity extends Activity {
 
         final AlertDialog dlg = new AlertDialog.Builder(this).setView(box).create();
 
+        if (m.isCustomer()) {
+            final boolean listing = "집 내놓는 분".equals(m.cat);
+            TextView copy = U.button(this, listing ? "📋 매물장 양식으로 복사" : "📋 문의손님 양식으로 복사", true);
+            box.addView(copy, U.fill(this, 16));
+            copy.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    android.content.ClipboardManager cm =
+                            (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    if (cm != null) {
+                        cm.setPrimaryClip(android.content.ClipData.newPlainText("통화메모", m.formText()));
+                        Toast.makeText(MainActivity.this,
+                                "복사했어요. 지평 컴퍼니 ‘글로 올리기’에 붙여 넣으세요.", Toast.LENGTH_LONG).show();
+                    }
+                }
+            });
+        }
         if (!m.rec.isEmpty()) {
-            TextView play = U.button(this, "🎙 녹음 듣기", true);
-            box.addView(play, U.fill(this, 16));
+            TextView play = U.button(this, "🎙 녹음 듣기", !m.isCustomer());
+            box.addView(play, U.fill(this, m.isCustomer() ? 8 : 16));
             play.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -702,6 +721,14 @@ public class MainActivity extends Activity {
         if (!cat.equals("집 찾는 손님") && !cat.equals("집 내놓는 분")) cat = "기타";
         m.cat = cat;
         if (m.name.isEmpty()) m.name = Ai.str(o, "name");
+        if (m.isCustomer()) {
+            if (m.deal.isEmpty()) m.deal = Ai.str(o, "deal");
+            if (m.want.isEmpty()) m.want = Ai.str(o, "place");
+            if (m.budget.isEmpty()) m.budget = Ai.str(o, "budget");
+            if (m.size.isEmpty()) m.size = Ai.str(o, "size");
+            if (m.movein.isEmpty()) m.movein = Ai.str(o, "movein");
+            if (m.nextcall.isEmpty()) m.nextcall = Ai.str(o, "next");
+        }
         String sum = Ai.str(o, "summary");
         String mark = "[AI 정리]\n";
         String old = m.note;
