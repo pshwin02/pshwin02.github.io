@@ -111,6 +111,31 @@ public class MainActivity extends Activity {
         });
         root.addView(opt, U.fill(this, 14));
 
+        LinearLayout ai = U.card(this);
+        ai.addView(U.text(this, "AI 요약", 13, U.BLUE, true));
+        ai.addView(U.text(this, "통화 녹음을 구글 AI(Gemini)에 보내 요약을 받아요. 키가 없으면 아무것도 보내지 않아요.",
+                13, U.SUB, false), U.fill(this, 6));
+        final EditText keyIn = U.input(this, "Gemini API 키 붙여넣기", false);
+        keyIn.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        keyIn.setText(Ai.key(this));
+        ai.addView(keyIn, U.fill(this, 10));
+        final TextView keySave = U.button(this, "키 저장", false);
+        ai.addView(keySave, U.fill(this, 8));
+        keySave.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String k = keyIn.getText().toString().trim();
+                pref.edit().putString("ai_key", k).remove("ai_model").apply();
+                keyIn.clearFocus();
+                Toast.makeText(MainActivity.this, k.isEmpty() ? "키를 지웠어요. 이제 AI로 보내지 않아요." : "키를 저장했어요",
+                        Toast.LENGTH_SHORT).show();
+            }
+        });
+        ai.addView(divider(), U.fill(this, 12));
+        ai.addView(toggle("통화 끝나면 자동 요약", "꺼두면 ‘AI 요약으로 채우기’를 누를 때만 보내요", "ai_auto", true),
+                U.fill(this, 10));
+        root.addView(ai, U.fill(this, 14));
+
         LinearLayout head = U.row(this);
         countView = U.text(this, "메모", 20, U.INK, true);
         head.addView(countView, U.weight(this, 0));
@@ -123,7 +148,7 @@ public class MainActivity extends Activity {
             public void onClick(View v) {
                 Db db = new Db(MainActivity.this);
                 int n = db.count();
-                String csv = db.csv();
+                String csv = db.csv(filter);
                 db.close();
                 if (n == 0) {
                     Toast.makeText(MainActivity.this, "아직 메모가 없어요", Toast.LENGTH_SHORT).show();
@@ -133,6 +158,29 @@ public class MainActivity extends Activity {
             }
         });
         root.addView(head, U.fill(this, 26));
+
+        LinearLayout filters = U.row(this);
+        final String[] cats = {"", "손님 문의", "매물 접수"};
+        final String[] catNames = {"전체", "손님 문의", "매물 접수"};
+        for (int i = 0; i < cats.length; i++) {
+            final int idx = i;
+            TextView f = U.pill(this, catNames[i], Color.WHITE, U.INK);
+            f.setTextSize(14);
+            f.setPadding(U.dp(this, 16), U.dp(this, 9), U.dp(this, 16), U.dp(this, 9));
+            LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            fl.rightMargin = U.dp(this, 8);
+            filters.addView(f, fl);
+            filterViews.add(f);
+            f.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    filter = cats[idx];
+                    loadList();
+                }
+            });
+        }
+        root.addView(filters, U.fill(this, 12));
 
         searchIn = U.input(this, "🔍  이름, 번호, 내용으로 찾기", false);
         searchIn.setBackground(U.box(this, Color.WHITE, U.LINE, 99));
@@ -193,6 +241,8 @@ public class MainActivity extends Activity {
     }
 
     private TextView updateHint;
+    private String filter = "";
+    private final List<TextView> filterViews = new ArrayList<>();
 
     private void checkUpdate(final boolean talk) {
         new Thread(new Runnable() {
@@ -395,8 +445,14 @@ public class MainActivity extends Activity {
         cal.set(java.util.Calendar.SECOND, 0);
         cal.set(java.util.Calendar.MILLISECOND, 0);
         int today = db.countSince(cal.getTimeInMillis());
-        List<Db.Memo> list = db.search(searchIn.getText().toString(), 300);
+        List<Db.Memo> list = db.search(searchIn.getText().toString(), filter, 300);
         db.close();
+        String[] fc = {"", "손님 문의", "매물 접수"};
+        for (int i = 0; i < filterViews.size(); i++) {
+            boolean on = fc[i].equals(filter);
+            filterViews.get(i).setBackground(U.box(this, on ? U.BLUE : Color.WHITE, on ? 0 : U.LINE, 99));
+            filterViews.get(i).setTextColor(on ? Color.WHITE : U.INK);
+        }
         todayView.setText(today + "건");
         totalView.setText(total + "건");
         countView.setText("메모");
@@ -443,8 +499,16 @@ public class MainActivity extends Activity {
                     d2.close();
                 }
             }
-            if (!m.deal.isEmpty() || !m.rec.isEmpty()) {
+            if (!m.deal.isEmpty() || !m.rec.isEmpty() || !m.cat.isEmpty()) {
                 LinearLayout chips = U.row(this);
+                if (!m.cat.isEmpty()) {
+                    LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                    cl.rightMargin = U.dp(this, 6);
+                    boolean listing = "매물 접수".equals(m.cat);
+                    chips.addView(U.pill(this, m.cat, listing ? 0xFFDCFCE7 : 0xFFEDE9FE,
+                            listing ? 0xFF15803D : 0xFF6D28D9), cl);
+                }
                 if (!m.rec.isEmpty()) {
                     LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(
                             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -500,6 +564,23 @@ public class MainActivity extends Activity {
                 }
             });
         }
+        if (!m.rec.isEmpty()) {
+            final TextView aiBtn = U.button(this, "✨ AI로 요약하기", false);
+            aiBtn.setTextColor(U.BLUE);
+            box.addView(aiBtn, U.fill(this, 8));
+            aiBtn.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (Ai.key(MainActivity.this).isEmpty()) {
+                        Toast.makeText(MainActivity.this, "‘AI 요약’ 칸에 키를 먼저 넣어 주세요.", Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    aiBtn.setText("✨ 요약하는 중…");
+                    aiBtn.setEnabled(false);
+                    summarizeSaved(m, dlg, aiBtn);
+                }
+            });
+        }
         LinearLayout row = U.row(this);
         if (!m.number.isEmpty()) {
             TextView call = U.button(this, "전화 걸기", false);
@@ -536,6 +617,60 @@ public class MainActivity extends Activity {
 
         dlg.show();
         if (dlg.getWindow() != null) dlg.getWindow().setBackgroundDrawable(U.box(this, Color.WHITE, 0, 24));
+    }
+
+    /** 이미 저장한 메모를 AI로 요약해서, 비어 있는 칸을 채우고 메모 아래에 요약을 붙여요. */
+    private void summarizeSaved(final Db.Memo m, final AlertDialog dlg, final TextView btn) {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                org.json.JSONObject out = null;
+                String err = null;
+                try {
+                    out = Ai.summarize(MainActivity.this, m.rec, m.kind, m.name);
+                } catch (Exception e) {
+                    err = e.getMessage() == null ? "요약하지 못했어요." : e.getMessage();
+                }
+                final org.json.JSONObject o = out;
+                final String error = err;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (isFinishing()) return;
+                        if (o == null) {
+                            btn.setText("✨ 다시 요약하기");
+                            btn.setEnabled(true);
+                            Toast.makeText(MainActivity.this, error, Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        String cat = Ai.str(o, "cat");
+                        if (!cat.equals("손님 문의") && !cat.equals("매물 접수")) cat = cat.isEmpty() ? "" : "기타";
+                        m.cat = cat;
+                        if (m.name.isEmpty()) m.name = Ai.str(o, "name");
+                        if (m.deal.isEmpty()) m.deal = Ai.str(o, "deal");
+                        if (m.want.isEmpty()) m.want = Ai.str(o, "want");
+                        if (m.budget.isEmpty()) m.budget = Ai.str(o, "budget");
+                        StringBuilder n = new StringBuilder(Ai.str(o, "summary"));
+                        String todo = Ai.str(o, "todo");
+                        if (!todo.isEmpty()) n.append(n.length() > 0 ? "\n" : "").append("할 일: ").append(todo);
+                        String mark = "[AI 요약]\n";
+                        String old = m.note;
+                        int cut = old.indexOf(mark);
+                        if (cut >= 0) old = old.substring(0, cut).trim();
+                        m.note = old.isEmpty() ? mark + n : old + "\n\n" + mark + n;
+                        Db db = new Db(MainActivity.this);
+                        db.update(m);
+                        db.close();
+                        try {
+                            dlg.dismiss();
+                        } catch (Exception ignored) {
+                        }
+                        loadList();
+                        detail(m);
+                    }
+                });
+            }
+        }).start();
     }
 
     private void confirmDelete(final Db.Memo m) {

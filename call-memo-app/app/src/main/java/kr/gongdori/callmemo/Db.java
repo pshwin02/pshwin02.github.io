@@ -27,6 +27,8 @@ public class Db extends SQLiteOpenHelper {
         public String kind = "";
         public long dur;
         public String rec = "";
+        /** 분류: 손님 문의, 매물 접수, 기타, 또는 빈 글자 */
+        public String cat = "";
 
         public String when() {
             return new SimpleDateFormat("M월 d일 (E) HH:mm", Locale.KOREAN).format(new Date(ts));
@@ -49,33 +51,35 @@ public class Db extends SQLiteOpenHelper {
         /** 까실장이나 카톡으로 보낼 글 */
         public String shareText() {
             StringBuilder b = new StringBuilder();
-            b.append("[통화 메모] ").append(when()).append('\n');
+            b.append(cat.isEmpty() ? "[통화 메모] " : "[" + cat + "] ").append(when()).append('\n');
             b.append("손님: ").append(who()).append('\n');
             if (!kind.isEmpty()) b.append("통화: ").append(kind);
             if (dur > 0) b.append(" ").append(dur / 60).append("분 ").append(dur % 60).append("초");
             if (!kind.isEmpty() || dur > 0) b.append('\n');
             if (!deal.isEmpty()) b.append("거래: ").append(deal).append('\n');
-            if (!want.isEmpty()) b.append("찾는 것: ").append(want).append('\n');
-            if (!budget.isEmpty()) b.append("예산: ").append(budget).append('\n');
+            boolean listing = "매물 접수".equals(cat);
+            if (!want.isEmpty()) b.append(listing ? "물건: " : "찾는 것: ").append(want).append('\n');
+            if (!budget.isEmpty()) b.append(listing ? "희망 가격: " : "예산: ").append(budget).append('\n');
             if (!note.isEmpty()) b.append("메모: ").append(note).append('\n');
             return b.toString().trim();
         }
     }
 
     public Db(Context c) {
-        super(c.getApplicationContext(), "memo.db", null, 2);
+        super(c.getApplicationContext(), "memo.db", null, 3);
     }
 
     @Override
     public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE memo (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, number TEXT, digits TEXT,"
-                + " name TEXT, deal TEXT, want TEXT, budget TEXT, note TEXT, kind TEXT, dur INTEGER, rec TEXT)");
+                + " name TEXT, deal TEXT, want TEXT, budget TEXT, note TEXT, kind TEXT, dur INTEGER, rec TEXT, cat TEXT)");
         db.execSQL("CREATE INDEX memo_digits ON memo(digits)");
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldV, int newV) {
         if (oldV < 2) db.execSQL("ALTER TABLE memo ADD COLUMN rec TEXT");
+        if (oldV < 3) db.execSQL("ALTER TABLE memo ADD COLUMN cat TEXT");
     }
 
     /** 찾은 녹음 파일 주소를 메모에 적어 둬요. */
@@ -94,6 +98,14 @@ public class Db extends SQLiteOpenHelper {
     }
 
     public long insert(Memo m) {
+        return getWritableDatabase().insert("memo", null, values(m));
+    }
+
+    public void update(Memo m) {
+        getWritableDatabase().update("memo", values(m), "id=?", new String[]{String.valueOf(m.id)});
+    }
+
+    private static ContentValues values(Memo m) {
         ContentValues v = new ContentValues();
         v.put("ts", m.ts);
         v.put("number", m.number);
@@ -106,7 +118,8 @@ public class Db extends SQLiteOpenHelper {
         v.put("kind", m.kind);
         v.put("dur", m.dur);
         v.put("rec", m.rec);
-        return getWritableDatabase().insert("memo", null, v);
+        v.put("cat", m.cat);
+        return v;
     }
 
     public void delete(long id) {
@@ -121,15 +134,25 @@ public class Db extends SQLiteOpenHelper {
     }
 
     public List<Memo> search(String q, int limit) {
+        return search(q, "", limit);
+    }
+
+    /** cat이 비어 있으면 전부, 아니면 그 분류만 찾아요. */
+    public List<Memo> search(String q, String cat, int limit) {
         SQLiteDatabase db = getReadableDatabase();
-        if (q == null || q.trim().isEmpty()) {
-            return read(db.query("memo", null, null, null, null, null, "ts DESC", String.valueOf(limit)));
+        StringBuilder where = new StringBuilder("1=1");
+        List<String> args = new ArrayList<>();
+        if (cat != null && !cat.isEmpty()) {
+            where.append(" AND cat=?");
+            args.add(cat);
         }
-        String like = "%" + q.trim() + "%";
-        String where = "number LIKE ? OR digits LIKE ? OR name LIKE ? OR deal LIKE ? OR want LIKE ?"
-                + " OR budget LIKE ? OR note LIKE ?";
-        return read(db.query("memo", null, where,
-                new String[]{like, like, like, like, like, like, like},
+        if (q != null && !q.trim().isEmpty()) {
+            String like = "%" + q.trim() + "%";
+            where.append(" AND (number LIKE ? OR digits LIKE ? OR name LIKE ? OR deal LIKE ? OR want LIKE ?"
+                    + " OR budget LIKE ? OR note LIKE ?)");
+            for (int i = 0; i < 7; i++) args.add(like);
+        }
+        return read(db.query("memo", null, where.toString(), args.toArray(new String[0]),
                 null, null, "ts DESC", String.valueOf(limit)));
     }
 
@@ -167,6 +190,7 @@ public class Db extends SQLiteOpenHelper {
                 m.note = s(c, "note");
                 m.kind = s(c, "kind");
                 m.rec = s(c, "rec");
+                m.cat = s(c, "cat");
                 m.dur = c.getLong(c.getColumnIndexOrThrow("dur"));
                 out.add(m);
             }
@@ -183,10 +207,15 @@ public class Db extends SQLiteOpenHelper {
 
     /** 엑셀에서 열 수 있는 글(CSV) */
     public String csv() {
-        StringBuilder b = new StringBuilder("날짜,번호,이름,통화,통화시간(초),거래,찾는 것,예산,메모\n");
+        return csv("");
+    }
+
+    public String csv(String cat) {
+        StringBuilder b = new StringBuilder("날짜,분류,번호,이름,통화,통화시간(초),거래,찾는 것·물건,예산·가격,메모\n");
         SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.KOREAN);
-        for (Memo m : search("", 100000)) {
-            b.append(q(f.format(new Date(m.ts)))).append(',').append(q(m.number)).append(',')
+        for (Memo m : search("", cat, 100000)) {
+            b.append(q(f.format(new Date(m.ts)))).append(',').append(q(m.cat)).append(',')
+                    .append(q(m.number)).append(',')
                     .append(q(m.name)).append(',').append(q(m.kind)).append(',').append(m.dur).append(',')
                     .append(q(m.deal)).append(',').append(q(m.want)).append(',')
                     .append(q(m.budget)).append(',').append(q(m.note)).append('\n');

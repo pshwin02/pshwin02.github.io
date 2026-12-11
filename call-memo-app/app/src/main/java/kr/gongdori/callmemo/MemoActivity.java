@@ -34,8 +34,10 @@ public class MemoActivity extends Activity {
 
     private TextView whoView;
     private LinearLayout pastBox;
-    private TextView recView;
+    private TextView recView, aiView;
     private String rec = "";
+    private String cat = "";
+    private boolean aiBusy, aiDone;
     private EditText nameIn, wantIn, budgetIn, noteIn;
     private final List<TextView> dealChips = new ArrayList<>();
     private final List<String> picked = new ArrayList<>();
@@ -88,6 +90,8 @@ public class MemoActivity extends Activity {
         start = i.getLongExtra(CallReceiver.X_START, System.currentTimeMillis());
         dur = 0;
         rec = "";
+        cat = "";
+        aiDone = false;
     }
 
     private boolean isEmptyForm() {
@@ -125,10 +129,23 @@ public class MemoActivity extends Activity {
         recView.setTextSize(14);
         recView.setPadding(U.dp(this, 14), U.dp(this, 9), U.dp(this, 14), U.dp(this, 9));
         recView.setVisibility(View.GONE);
-        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(
+        aiView = U.pill(this, "✨ AI 요약으로 채우기", U.BLUE, Color.WHITE);
+        aiView.setTextSize(14);
+        aiView.setPadding(U.dp(this, 14), U.dp(this, 9), U.dp(this, 14), U.dp(this, 9));
+        aiView.setVisibility(View.GONE);
+        aiView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                runAi(true);
+            }
+        });
+        LinearLayout recRow = U.row(this);
+        recRow.addView(recView);
+        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        rp.topMargin = U.dp(this, 12);
-        root.addView(recView, rp);
+        ap.leftMargin = U.dp(this, 8);
+        recRow.addView(aiView, ap);
+        root.addView(recRow, U.fill(this, 12));
         recView.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -300,6 +317,74 @@ public class MemoActivity extends Activity {
         if (getIntent().getBooleanExtra("test", false)) return;
         if (rec.isEmpty()) rec = Recordings.find(this, start, dur, number, nameIn.getText().toString().trim());
         recView.setVisibility(rec.isEmpty() ? View.GONE : View.VISIBLE);
+        aiView.setVisibility(rec.isEmpty() ? View.GONE : View.VISIBLE);
+        // 자동 요약이 켜져 있으면 녹음을 찾자마자 한 번 요약해요.
+        if (!rec.isEmpty() && !aiDone && !aiBusy && Ai.auto(this) && !Ai.key(this).isEmpty()) runAi(false);
+    }
+
+    /** 녹음을 AI에 보내 요약을 받아, 비어 있는 칸을 채워요. 저장은 사장님이 눌러야 돼요. */
+    private void runAi(boolean byHand) {
+        if (aiBusy || rec.isEmpty()) return;
+        if (Ai.key(this).isEmpty()) {
+            Toast.makeText(this, "앱 첫 화면의 ‘AI 요약’에 키를 먼저 넣어 주세요.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        aiBusy = true;
+        aiView.setText("✨ 요약하는 중…");
+        final String recNow = rec;
+        final String nameNow = nameIn.getText().toString().trim();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                org.json.JSONObject out = null;
+                String err = null;
+                try {
+                    out = Ai.summarize(MemoActivity.this, recNow, kind, nameNow);
+                } catch (Exception e) {
+                    err = e.getMessage() == null ? "요약하지 못했어요." : e.getMessage();
+                }
+                final org.json.JSONObject o = out;
+                final String error = err;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        aiBusy = false;
+                        if (isFinishing()) return;
+                        if (o == null) {
+                            aiView.setText("✨ 다시 요약하기");
+                            Toast.makeText(MemoActivity.this, error, Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        aiDone = true;
+                        aiView.setText("✨ 요약 완료 · 다시 하기");
+                        applyAi(o);
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void applyAi(org.json.JSONObject o) {
+        cat = Ai.str(o, "cat");
+        if (!cat.equals("손님 문의") && !cat.equals("매물 접수")) cat = cat.isEmpty() ? "" : "기타";
+        if (nameIn.getText().length() == 0) nameIn.setText(Ai.str(o, "name"));
+        if (picked.isEmpty()) {
+            String deal = Ai.str(o, "deal");
+            for (String d : DEALS) if (deal.contains(d)) picked.add(d);
+            paintChips();
+        }
+        if (wantIn.getText().length() == 0) wantIn.setText(Ai.str(o, "want"));
+        if (budgetIn.getText().length() == 0) budgetIn.setText(Ai.str(o, "budget"));
+        StringBuilder n = new StringBuilder(Ai.str(o, "summary"));
+        String todo = Ai.str(o, "todo");
+        if (!todo.isEmpty()) n.append(n.length() > 0 ? "\n" : "").append("할 일: ").append(todo);
+        String old = noteIn.getText().toString().trim();
+        // 직접 적은 메모는 지우지 않고, 그 아래에 요약을 붙여요.
+        String mark = "[AI 요약]\n";
+        int cut = old.indexOf(mark);
+        if (cut >= 0) old = old.substring(0, cut).trim();
+        noteIn.setText(old.isEmpty() ? mark + n : old + "\n\n" + mark + n);
+        if (!cat.isEmpty()) whoView.setText(whoView.getText() + " · " + cat);
     }
 
     private void voice() {
@@ -342,6 +427,7 @@ public class MemoActivity extends Activity {
         m.dur = dur;
         findRec();
         m.rec = rec;
+        m.cat = cat;
         if (m.name.isEmpty() && m.deal.isEmpty() && m.want.isEmpty() && m.budget.isEmpty() && m.note.isEmpty()) {
             Toast.makeText(this, "적은 내용이 없어요. 한 가지만 적어도 저장돼요.", Toast.LENGTH_SHORT).show();
             return;
