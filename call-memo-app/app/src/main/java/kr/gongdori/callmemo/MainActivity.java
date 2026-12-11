@@ -158,7 +158,49 @@ public class MainActivity extends Activity {
         listBox.setClipToPadding(false);
         root.addView(listBox, U.fill(this, 4));
 
+        LinearLayout up = U.card(this);
+        LinearLayout upRow = U.row(this);
+        LinearLayout upTexts = U.col(this);
+        upTexts.addView(U.text(this, "버전 " + Updater.currentName(this), 15, U.INK, true));
+        updateHint = U.text(this, "새 버전이 나오면 스스로 업데이트해요", 13, U.SUB, false);
+        upTexts.addView(updateHint);
+        upRow.addView(upTexts, U.weight(this, 0));
+        TextView upBtn = U.pill(this, "지금 확인", U.BLUE_SOFT, U.BLUE);
+        upBtn.setTextSize(13);
+        upBtn.setPadding(U.dp(this, 14), U.dp(this, 8), U.dp(this, 14), U.dp(this, 8));
+        upRow.addView(upBtn);
+        up.addView(upRow);
+        root.addView(up, U.fill(this, 24));
+        View.OnClickListener upClick = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (!getPackageManager().canRequestPackageInstalls()) {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:" + getPackageName())));
+                    } catch (Exception e) {
+                        openAppInfo();
+                    }
+                    return;
+                }
+                checkUpdate(true);
+            }
+        };
+        upBtn.setOnClickListener(upClick);
+        up.setOnClickListener(upClick);
+
         setContentView(sv);
+    }
+
+    private TextView updateHint;
+
+    private void checkUpdate(final boolean talk) {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                Updater.checkNow(MainActivity.this, talk);
+            }
+        }).start();
     }
 
     @Override
@@ -166,6 +208,15 @@ public class MainActivity extends Activity {
         super.onResume();
         buildSetup();
         loadList();
+        Updater.schedule(this);
+        boolean can = getPackageManager().canRequestPackageInstalls();
+        updateHint.setText(can ? "새 버전이 나오면 스스로 업데이트해요" : "눌러서 ‘이 앱의 설치 허용’을 켜 주세요 (한 번만)");
+        updateHint.setTextColor(can ? U.SUB : U.RED);
+        long last = pref.getLong("up_checked", 0);
+        if (can && System.currentTimeMillis() - last > 30L * 60 * 1000) {
+            pref.edit().putLong("up_checked", System.currentTimeMillis()).apply();
+            checkUpdate(false);
+        }
     }
 
     private View statBox(String label, TextView value) {

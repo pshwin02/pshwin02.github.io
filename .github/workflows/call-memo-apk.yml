@@ -37,6 +37,7 @@ jobs:
           cp call-memo.apk call-memo-app/call-memo.apk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f call-memo-app/call-memo.apk
+          grep -oE "versionCode [0-9]+" call-memo-app/app/build.gradle | grep -oE "[0-9]+" > call-memo-app/version.txt
+          git add -f call-memo-app/call-memo.apk call-memo-app/version.txt
           git diff --cached --quiet || git commit -m "통화메모 설치 파일 갱신"
           git push
