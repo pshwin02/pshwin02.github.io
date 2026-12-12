@@ -154,7 +154,7 @@ final class Remote {
             state(ST_BUSY, "집 와이파이에서 LG TV를 찾고 있어요…");
             lastFound = Discovery.find(app);
             if (lastFound.isEmpty()) {
-                throw new Exception("LG TV를 찾지 못했어요. TV를 켜고, 폰이 TV와 같은 와이파이에 연결돼 있는지 확인해 주세요.");
+                throw new Exception("LG TV를 찾지 못했어요. TV를 켜고 같은 와이파이인지 확인해 주세요. 자세한 건 위 ‘설정’ → ‘TV 다시 찾기’에서 볼 수 있어요.");
             }
             Discovery.Found f = lastFound.get(0);
             ip = f.ip;

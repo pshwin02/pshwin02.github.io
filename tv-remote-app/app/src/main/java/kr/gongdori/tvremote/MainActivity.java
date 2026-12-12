@@ -605,15 +605,26 @@ public class MainActivity extends Activity implements Remote.Ui {
     private void refreshTvInfo() {
         if (tvInfo == null) return;
         String ip = remote.ip();
-        tvInfo.setText(ip.isEmpty() ? "아직 연결한 TV가 없어요"
-                : (remote.name().isEmpty() ? "LG TV" : remote.name()) + " · " + ip + (remote.connected() ? " · 연결됨" : ""));
+        String me = Discovery.myIp();
+        tvInfo.setText((ip.isEmpty() ? "아직 연결한 TV가 없어요" : "")
+                + (ip.isEmpty() ? "" : (remote.name().isEmpty() ? "LG TV" : remote.name()) + " · " + ip
+                + (remote.connected() ? " · 연결됨" : ""))
+                + "\n내 폰 와이파이 주소: " + (me.isEmpty() ? "없음 (와이파이를 켜 주세요)" : me));
     }
 
     private void showFound() {
         foundBox.removeAllViews();
         List<Discovery.Found> list = remote.lastFound;
         if (list.isEmpty()) {
-            foundBox.addView(U.text(this, "찾지 못했어요. TV를 켜고 같은 와이파이인지 확인해 주세요.", 14, ORANGE, false), U.fill(this, 10));
+            String me = Discovery.myIp();
+            foundBox.addView(U.text(this, "찾지 못했어요. 이것들을 확인해 주세요:\n"
+                    + "① TV가 켜져 있나요? (꺼져 있으면 못 찾아요)\n"
+                    + "② LG TV 설정에서 ‘LG Connect Apps’ 또는 ‘모바일로 TV 켜기’를 켜 주세요\n"
+                    + "③ 폰과 TV가 같은 와이파이인가요? (게스트 와이파이는 안 돼요)\n"
+                    + (me.isEmpty() ? "⚠ 지금 폰이 와이파이에 연결돼 있지 않아요."
+                    : "내 폰 주소: " + me + "\nTV 설정 → 네트워크의 TV 주소가 " + me.substring(0, me.lastIndexOf('.') + 1)
+                    + "○ 처럼 앞부분이 같아야 해요. 같다면 그 주소를 아래 칸에 넣어 주세요."),
+                    14, ORANGE, false), U.fill(this, 10));
             return;
         }
         for (final Discovery.Found f : list) {

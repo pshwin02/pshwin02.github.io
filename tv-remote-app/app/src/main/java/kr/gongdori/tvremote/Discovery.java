@@ -121,6 +121,24 @@ final class Discovery {
         }
     }
 
+    /** 폰의 와이파이 주소 (없으면 빈 글자) */
+    static String myIp() {
+        String any = "";
+        try {
+            for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+                if (!ni.isUp() || ni.isLoopback()) continue;
+                for (InterfaceAddress ia : ni.getInterfaceAddresses()) {
+                    if (!(ia.getAddress() instanceof Inet4Address)) continue;
+                    String a = ia.getAddress().getHostAddress();
+                    if (ni.getName().startsWith("wlan")) return a;
+                    if (any.isEmpty() && a.startsWith("192.168.")) any = a;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return any;
+    }
+
     /** 내 폰 주소 (예: 192.168.0.23) 와 같은 동네 주소 254개를 3000번 문으로 두드려 봐요. */
     private static void scan(final Map<String, String> found) {
         String base = null;
