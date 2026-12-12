@@ -345,7 +345,15 @@ public class MainActivity extends Activity implements Remote.Ui {
 
         // 전원 · 입력 · 음소거
         LinearLayout r1 = U.row(this);
-        r1.addView(key("⏻", 24, RED, new Cmd.Act(Cmd.POWER_OFF, "", 0), true), sq(56));
+        TextView power = key("⏻", 24, RED, new Cmd.Act(Cmd.POWER_OFF, "", 0), true);
+        // 켜져 있으면 끄고, 꺼져 있으면 켜요.
+        power.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                tap(v, new Cmd.Act(remote.connected() ? Cmd.POWER_OFF : Cmd.POWER_ON, "", 0));
+            }
+        });
+        r1.addView(power, sq(56));
         r1.addView(new View(this), U.weight(this, 0));
         r1.addView(key("HDMI", 13, TEXT, new Cmd.Act(Cmd.INPUT, "", 1), true), sq(56));
         LinearLayout.LayoutParams ml = sq(56);
