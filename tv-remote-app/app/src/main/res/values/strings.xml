@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">말로 리모컨</string>
+    <string name="listen_short">말하기</string>
+    <string name="listen_long">TV에 말로 시키기</string>
+</resources>

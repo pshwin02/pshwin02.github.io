@@ -10,6 +10,7 @@
 | 건강 쇼츠 + 쿠팡파트너스 | plans/health-coupang.md | 결재 대기 (A-261210-0001-1) |
 | 임장 영상 자동 편집기 + 매물 사진 쇼츠 | imjang-pipeline/README.md | 둘 다 완성·테스트, PC 설치 남음 |
 | 통화메모 폰 앱 (통화 뒤 메모 + 전화 올 때 지난 메모) | call-memo-app/README.md | 설치 파일 완성, 실제 폰 시험 남음 |
+| 말로 리모컨 (LG TV를 말로 조종하는 폰 앱) | tv-remote-app/README.md | 설치 파일 만드는 중, 진짜 TV 시험 남음 |
 | 빅데이터 (실거래가 수집기, 지역·시장·콘텐츠 자료) | data-collector/README.md, research/data/ | 수집기 완성(오프라인 시험 통과), data.go.kr 키 신청 필요 |
 | 건강 자료 (근거·영양제·법 방어막·금지 표현 검사기) | research/health/, health-collector/ | 자료·검사기 완성, 숫자는 원문 확인 필요 |
 | 사무실 자동화 (Home Assistant) | office-automation/README.md | 설계·규칙 초안 완성, 기기 준비 남음 |
