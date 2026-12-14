@@ -550,7 +550,7 @@ public class MainActivity extends Activity implements Remote.Ui {
                     Toast.makeText(MainActivity.this, "주소를 192.168.0.15 처럼 넣어 주세요", Toast.LENGTH_SHORT).show();
                     return;
                 }
-                remote.choose(a, "LG TV");
+                remote.choose(a, "TV", null);
             }
         });
         TextView reset = U.text(this, "연결 지우고 처음부터", 14, RED, false);
@@ -569,7 +569,7 @@ public class MainActivity extends Activity implements Remote.Ui {
         toggle(opt, "앱 열면 바로 듣기", "아이콘을 누르면 바로 말할 수 있어요", "auto_listen", true);
         opt.addView(U.text(this, "더 빠르게: 알림창을 내려 연필(편집) 버튼 → ‘말로 TV’ 타일을 끌어다 놓으면, 알림창에서 바로 말할 수 있어요. "
                 + "앱 아이콘을 꾹 누르면 ‘말하기’도 있어요.", 13, SUB, false), U.fill(this, 14));
-        opt.addView(U.text(this, "TV가 꺼져 있을 때 말로 켜려면: LG TV 설정 → 일반(또는 연결) → ‘모바일로 TV 켜기’를 켜 주세요. "
+        opt.addView(U.text(this, "TV가 꺼져 있을 때 말로 켜려면 TV 설정에서 ‘모바일로 TV 켜기’를 켜 주세요. 삼성: 설정 → 일반 → 네트워크 → 전문가 설정 → ‘모바일로 TV 켜기’, ‘IP 원격’. LG: 설정 → 일반(또는 연결). "
                 + "TV가 켜진 상태에서 한 번 연결한 뒤부터 돼요.", 13, SUB, false), U.fill(this, 10));
         settings.addView(opt, U.fill(this, 14));
 
@@ -607,7 +607,7 @@ public class MainActivity extends Activity implements Remote.Ui {
         String ip = remote.ip();
         String me = Discovery.myIp();
         tvInfo.setText((ip.isEmpty() ? "아직 연결한 TV가 없어요" : "")
-                + (ip.isEmpty() ? "" : (remote.name().isEmpty() ? "LG TV" : remote.name()) + " · " + ip
+                + (ip.isEmpty() ? "" : (remote.name().isEmpty() ? "TV" : remote.name()) + " · " + ip
                 + (remote.connected() ? " · 연결됨" : ""))
                 + "\n내 폰 와이파이 주소: " + (me.isEmpty() ? "없음 (와이파이를 켜 주세요)" : me));
     }
@@ -619,7 +619,8 @@ public class MainActivity extends Activity implements Remote.Ui {
             String me = Discovery.myIp();
             foundBox.addView(U.text(this, "찾지 못했어요. 이것들을 확인해 주세요:\n"
                     + "① TV가 켜져 있나요? (꺼져 있으면 못 찾아요)\n"
-                    + "② LG TV 설정에서 ‘LG Connect Apps’ 또는 ‘모바일로 TV 켜기’를 켜 주세요\n"
+                    + "② 삼성 TV: 설정 → 일반 → 외부 기기 관리 → 기기 연결 관리자에서 ‘접근 알림’이 켜져 있나요?\n"
+                    + "   LG TV: ‘LG Connect Apps’ 또는 ‘모바일로 TV 켜기’를 켜 주세요\n"
                     + "③ 폰과 TV가 같은 와이파이인가요? (게스트 와이파이는 안 돼요)\n"
                     + (me.isEmpty() ? "⚠ 지금 폰이 와이파이에 연결돼 있지 않아요."
                     : "내 폰 주소: " + me + "\nTV 설정 → 네트워크의 TV 주소가 " + me.substring(0, me.lastIndexOf('.') + 1)
@@ -634,7 +635,7 @@ public class MainActivity extends Activity implements Remote.Ui {
             b.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    remote.choose(f.ip, f.name);
+                    remote.choose(f.ip, f.name, f.brand);
                     foundBox.removeAllViews();
                 }
             });

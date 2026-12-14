@@ -10,7 +10,7 @@ import java.io.IOException;
  * 새 TV는 wss://주소:3001, 옛 TV는 ws://주소:3000 으로 받아요. 둘 다 해봐요.
  * 처음 한 번은 TV 화면에 "허용할까요?" 가 뜨고, 허용하면 받은 열쇠(client-key)로 다음부터는 묻지 않아요.
  */
-final class LgTv {
+final class LgTv implements Tv {
     interface Listener {
         /** TV 화면에 허용 창이 떴어요. */
         void prompt();
@@ -127,8 +127,14 @@ final class LgTv {
         throw new Exception("TV 화면에서 ‘허용’을 누르지 않아서 시간이 지났어요.");
     }
 
-    boolean isOpen() {
+    @Override
+    public boolean isOpen() {
         return ws != null && ws.isOpen();
+    }
+
+    @Override
+    public String key() {
+        return key;
     }
 
     JSONObject request(String uri) throws Exception {
@@ -196,7 +202,8 @@ final class LgTv {
     }
 
     /** 유선, 무선 MAC 주소 (TV 켜기에 써요) */
-    String[] macs() {
+    @Override
+    public String[] macs() {
         try {
             JSONObject p = request("ssap://com.webos.service.connectionmanager/getinfo");
             String a = p.optJSONObject("wiredInfo") == null ? "" : p.getJSONObject("wiredInfo").optString("macAddress");
@@ -207,14 +214,16 @@ final class LgTv {
         }
     }
 
-    void toast(String message) {
+    @Override
+    public void toast(String message) {
         try {
             request("ssap://system.notifications/createToast", new JSONObject().put("message", message));
         } catch (Exception ignored) {
         }
     }
 
-    void close() {
+    @Override
+    public void close() {
         if (pointer != null) pointer.close();
         if (ws != null) ws.close();
         pointer = null;

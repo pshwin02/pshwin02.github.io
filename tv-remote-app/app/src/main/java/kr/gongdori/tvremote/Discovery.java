@@ -27,15 +27,19 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** 집 와이파이에서 LG TV를 찾아요. 먼저 "TV 있어요?" 하고 묻고, 대답이 없으면 주소를 하나씩 두드려 봐요. */
+/** 집 와이파이에서 삼성·LG TV를 찾아요. 먼저 "TV 있어요?" 하고 묻고, 대답이 없으면 주소를 하나씩 두드려 봐요. */
 final class Discovery {
+    static final String LG = "lg", SAMSUNG = "samsung";
+
     static final class Found {
         final String ip;
         final String name;
+        final String brand;
 
-        Found(String ip, String name) {
+        Found(String ip, String name, String brand) {
             this.ip = ip;
             this.name = name;
+            this.brand = brand;
         }
     }
 
@@ -44,15 +48,21 @@ final class Discovery {
 
     /** 다른 스레드에서 불러야 해요. 몇 초 걸려요. */
     static List<Found> find(Context c) {
-        Map<String, String> found = new LinkedHashMap<>();
+        Map<String, Found> found = new LinkedHashMap<>();
         ssdp(c, found);
         if (found.isEmpty()) scan(found);
-        List<Found> out = new ArrayList<>();
-        for (Map.Entry<String, String> e : found.entrySet()) out.add(new Found(e.getKey(), e.getValue()));
-        return out;
+        return new ArrayList<>(found.values());
     }
 
-    private static void ssdp(Context c, Map<String, String> found) {
+    /** 주소 하나가 어느 회사 TV인지 알아봐요. 모르면 null */
+    static Found probe(String ip) {
+        org.json.JSONObject si = SamsungTv.info(ip, 1500);
+        if (si != null) return new Found(ip, SamsungTv.nameOf(si), SAMSUNG);
+        if (open(ip, 3001, 1200) || open(ip, 3000, 1200)) return new Found(ip, "LG TV", LG);
+        return null;
+    }
+
+    private static void ssdp(Context c, Map<String, Found> found) {
         WifiManager wm = (WifiManager) c.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
         WifiManager.MulticastLock lock = null;
         DatagramSocket sock = null;
@@ -65,7 +75,8 @@ final class Discovery {
             sock = new DatagramSocket();
             sock.setSoTimeout(600);
             InetAddress group = InetAddress.getByName("239.255.255.250");
-            String[] targets = {"urn:lge-com:service:webos-second-screen:1", "urn:dial-multiscreen-org:service:dial:1"};
+            String[] targets = {"urn:samsung.com:device:RemoteControlReceiver:1",
+                    "urn:lge-com:service:webos-second-screen:1", "urn:dial-multiscreen-org:service:dial:1"};
             for (int round = 0; round < 2; round++) {
                 for (String st : targets) {
                     String q = "M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\nST: "
@@ -85,16 +96,21 @@ final class Discovery {
                 }
                 String t = new String(p.getData(), 0, p.getLength(), StandardCharsets.UTF_8);
                 String low = t.toLowerCase();
-                if (!(low.contains("webos") || low.contains("lge") || low.contains("lg electronics"))) continue;
                 String ip = p.getAddress().getHostAddress();
                 if (found.containsKey(ip)) continue;
+                if (low.contains("samsung") || low.contains("tizen")) {
+                    org.json.JSONObject si = SamsungTv.info(ip, 1500);
+                    if (si != null) found.put(ip, new Found(ip, SamsungTv.nameOf(si), SAMSUNG));
+                    continue;
+                }
+                if (!(low.contains("webos") || low.contains("lge") || low.contains("lg electronics"))) continue;
                 String name = "LG TV";
                 Matcher m = Pattern.compile("(?im)^location:\\s*(\\S+)").matcher(t);
                 if (m.find()) {
                     String n = friendlyName(m.group(1));
                     if (!n.isEmpty()) name = n;
                 }
-                found.put(ip, name);
+                found.put(ip, new Found(ip, name, LG));
             }
         } catch (Exception ignored) {
         } finally {
@@ -140,7 +156,7 @@ final class Discovery {
     }
 
     /** 내 폰 주소 (예: 192.168.0.23) 와 같은 동네 주소 254개를 3000번 문으로 두드려 봐요. */
-    private static void scan(final Map<String, String> found) {
+    private static void scan(final Map<String, Found> found) {
         String base = null;
         try {
             for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
@@ -159,28 +175,33 @@ final class Discovery {
         }
         if (base == null) return;
         final String b = base;
-        final List<String> hits = Collections.synchronizedList(new ArrayList<String>());
+        final List<Found> hits = Collections.synchronizedList(new ArrayList<Found>());
         ExecutorService ex = Executors.newFixedThreadPool(48);
         for (int i = 1; i < 255; i++) {
             final String ip = b + i;
             ex.execute(new Runnable() {
                 @Override
                 public void run() {
-                    if (open(ip, 3000) || open(ip, 3001)) hits.add(ip);
+                    if (open(ip, 8001, 500)) {
+                        org.json.JSONObject si = SamsungTv.info(ip, 2000);
+                        if (si != null) hits.add(new Found(ip, SamsungTv.nameOf(si), SAMSUNG));
+                    } else if (open(ip, 3000, 500) || open(ip, 3001, 500)) {
+                        hits.add(new Found(ip, "LG TV (" + ip + ")", LG));
+                    }
                 }
             });
         }
         ex.shutdown();
         try {
-            ex.awaitTermination(8, TimeUnit.SECONDS);
+            ex.awaitTermination(12, TimeUnit.SECONDS);
         } catch (InterruptedException ignored) {
         }
-        for (String ip : hits) found.put(ip, "LG TV (" + ip + ")");
+        for (Found f : hits) found.put(f.ip, f);
     }
 
-    private static boolean open(String ip, int port) {
+    private static boolean open(String ip, int port, int timeoutMs) {
         try (Socket s = new Socket()) {
-            s.connect(new InetSocketAddress(ip, port), 500);
+            s.connect(new InetSocketAddress(ip, port), timeoutMs);
             return true;
         } catch (Exception e) {
             return false;

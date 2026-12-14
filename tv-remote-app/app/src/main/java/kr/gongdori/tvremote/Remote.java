@@ -36,7 +36,7 @@ final class Remote {
     private final SharedPreferences pref;
     private final ExecutorService ex = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
-    private volatile LgTv tv;
+    private volatile Tv tv;
     private volatile Ui ui;
     volatile List<Discovery.Found> lastFound = new ArrayList<>();
 
@@ -98,12 +98,13 @@ final class Remote {
     }
 
     /** 다른 TV를 골랐어요. */
-    void choose(final String ip, final String name) {
+    void choose(final String ip, final String name, final String brand) {
         ex.execute(new Runnable() {
             @Override
             public void run() {
                 dropTv();
-                pref.edit().putString("ip", ip).putString("name", name).remove("mac1").remove("mac2").apply();
+                pref.edit().putString("ip", ip).putString("name", name).putString("brand", brand == null ? "" : brand)
+                        .remove("mac1").remove("mac2").apply();
                 try {
                     ensure();
                 } catch (Exception e) {
@@ -118,9 +119,9 @@ final class Remote {
         ex.execute(new Runnable() {
             @Override
             public void run() {
-                state(ST_BUSY, "집 와이파이에서 LG TV를 찾고 있어요…");
+                state(ST_BUSY, "집 와이파이에서 TV를 찾고 있어요…");
                 lastFound = Discovery.find(app);
-                if (lastFound.isEmpty()) state(ST_FAIL, "LG TV를 찾지 못했어요. TV를 켜고 폰과 같은 와이파이인지 확인해 주세요.");
+                if (lastFound.isEmpty()) state(ST_FAIL, "TV를 찾지 못했어요. TV를 켜고 폰과 같은 와이파이인지 확인해 주세요.");
                 else state(connected() ? ST_ON : ST_IDLE, "TV " + lastFound.size() + "대를 찾았어요. 아래에서 골라 주세요.");
                 if (after != null) main.post(after);
             }
@@ -140,25 +141,26 @@ final class Remote {
     }
 
     private void dropTv() {
-        LgTv t = tv;
+        Tv t = tv;
         tv = null;
         if (t != null) t.close();
     }
 
-    private LgTv ensure() throws Exception {
-        LgTv t = tv;
+    private Tv ensure() throws Exception {
+        Tv t = tv;
+        if (t instanceof SamsungTv) ((SamsungTv) t).drain();
         if (t != null && t.isOpen()) return t;
         dropTv();
         String ip = ip();
         if (ip.isEmpty()) {
-            state(ST_BUSY, "집 와이파이에서 LG TV를 찾고 있어요…");
+            state(ST_BUSY, "집 와이파이에서 TV를 찾고 있어요…");
             lastFound = Discovery.find(app);
             if (lastFound.isEmpty()) {
-                throw new Exception("LG TV를 찾지 못했어요. TV를 켜고 같은 와이파이인지 확인해 주세요. 자세한 건 위 ‘설정’ → ‘TV 다시 찾기’에서 볼 수 있어요.");
+                throw new Exception("TV를 찾지 못했어요. TV를 켜고 같은 와이파이인지 확인해 주세요. 자세한 건 위 ‘설정’ → ‘TV 다시 찾기’에서 볼 수 있어요.");
             }
             Discovery.Found f = lastFound.get(0);
             ip = f.ip;
-            pref.edit().putString("ip", f.ip).putString("name", f.name).apply();
+            pref.edit().putString("ip", f.ip).putString("name", f.name).putString("brand", f.brand).apply();
         }
         try {
             t = open(ip);
@@ -171,7 +173,7 @@ final class Remote {
             for (Discovery.Found f : again) {
                 if (!f.ip.equals(ip)) {
                     newIp = f.ip;
-                    pref.edit().putString("ip", f.ip).putString("name", f.name).apply();
+                    pref.edit().putString("ip", f.ip).putString("name", f.name).putString("brand", f.brand).apply();
                     break;
                 }
             }
@@ -183,23 +185,35 @@ final class Remote {
         return t;
     }
 
-    private LgTv open(String ip) throws Exception {
+    private Tv open(String ip) throws Exception {
         state(ST_BUSY, "TV에 연결하는 중…");
+        String brand = pref.getString("brand", "");
+        if (brand.isEmpty() || !ip.equals(ip())) {
+            Discovery.Found f = Discovery.probe(ip);
+            if (f == null) throw new Exception("이 주소(" + ip + ")에서 TV가 대답하지 않아요. TV가 켜져 있는지 확인해 주세요.");
+            brand = f.brand;
+            if (ip.equals(ip())) {
+                SharedPreferences.Editor b = pref.edit().putString("brand", brand);
+                if (name().isEmpty() || name().startsWith("LG TV") || name().equals("TV")) b.putString("name", f.name);
+                b.apply();
+            }
+        }
         String key = pref.getString("key_" + ip, "");
-        LgTv t = LgTv.open(ip, key, new LgTv.Listener() {
+        LgTv.Listener ask = new LgTv.Listener() {
             @Override
             public void prompt() {
-                state(ST_PROMPT, "TV 화면에 뜬 ‘허용(예)’을 TV 리모컨으로 눌러 주세요. 처음 한 번만 하면 돼요.");
+                state(ST_PROMPT, "TV 화면에 뜬 ‘허용’을 TV 리모컨으로 눌러 주세요. 처음 한 번만 하면 돼요.");
             }
-        });
-        SharedPreferences.Editor e = pref.edit().putString("key_" + ip, t.key);
+        };
+        Tv t = Discovery.SAMSUNG.equals(brand) ? SamsungTv.open(ip, key, ask) : LgTv.open(ip, key, ask);
+        SharedPreferences.Editor e = pref.edit().putString("key_" + ip, t.key());
         if (pref.getString("mac1", "").isEmpty() && pref.getString("mac2", "").isEmpty()) {
             String[] m = t.macs();
             e.putString("mac1", m[0]).putString("mac2", m[1]);
         }
         e.apply();
         if (key.isEmpty()) t.toast("말로 리모컨이 연결됐어요");
-        state(ST_ON, (name().isEmpty() ? "LG TV" : name()) + " 연결됨");
+        state(ST_ON, (name().isEmpty() ? "TV" : name()) + " 연결됨");
         return t;
     }
 
@@ -208,7 +222,7 @@ final class Remote {
     }
 
     /** 꺼진 TV를 깨우고 연결될 때까지 기다려요. */
-    private LgTv wakeAndWait() throws Exception {
+    private Tv wakeAndWait() throws Exception {
         if (!canWake()) {
             throw new Exception("TV가 꺼져 있는 것 같아요. 처음 한 번은 TV를 켠 상태에서 연결해야 말로 켤 수 있어요.");
         }
@@ -218,7 +232,7 @@ final class Remote {
         while (System.currentTimeMillis() < end) {
             Discovery.wake(ip(), pref.getString("mac1", ""), pref.getString("mac2", ""));
             try {
-                LgTv t = open(ip());
+                Tv t = open(ip());
                 tv = t;
                 return t;
             } catch (Exception e) {
@@ -227,7 +241,9 @@ final class Remote {
             }
             Thread.sleep(1500);
         }
-        throw new Exception("TV가 켜지지 않았어요. LG TV 설정에서 ‘모바일로 TV 켜기’가 켜져 있는지 확인해 주세요.", last);
+        throw new Exception(isSamsung()
+                ? "TV가 켜지지 않았어요. 삼성 TV 설정 → 일반 → 네트워크 → 전문가 설정에서 ‘모바일로 TV 켜기’와 ‘IP 원격’을 켜 주세요."
+                : "TV가 켜지지 않았어요. LG TV 설정에서 ‘모바일로 TV 켜기’가 켜져 있는지 확인해 주세요.", last);
     }
 
     void run(final List<Cmd.Act> acts) {
@@ -254,8 +270,9 @@ final class Remote {
     /** 꺼짐 예약 시간이 됐을 때 (뒤에서 불러요) */
     void powerOffNow() {
         try {
-            LgTv t = ensure();
-            t.request("ssap://system/turnOff");
+            Tv t = ensure();
+            if (t instanceof SamsungTv) ((SamsungTv) t).key("KEY_POWER");
+            else ((LgTv) t).request("ssap://system/turnOff");
         } catch (Exception ignored) {
         }
         dropTv();
@@ -269,16 +286,24 @@ final class Remote {
             case Cmd.SLEEP: {
                 Sleep.set(app, a.n);
                 String when = Sleep.text(app);
-                LgTv t = tv;
+                Tv t = tv;
                 if (t != null && t.isOpen()) t.toast(when + "에 TV가 꺼져요");
                 return when + "에 TV를 끌게요 (" + a.n + "분 뒤)";
             }
             case Cmd.POWER_ON: {
-                LgTv t = null;
+                Tv t0 = null;
                 try {
-                    t = ensure();
+                    t0 = ensure();
                 } catch (Exception ignored) {
                 }
+                if (t0 instanceof SamsungTv) {
+                    SamsungTv st = (SamsungTv) t0;
+                    String ps = st.powerState();
+                    if (ps.isEmpty() || ps.equalsIgnoreCase("on")) return "TV는 이미 켜져 있어요";
+                    st.key("KEY_POWER");
+                    return "TV를 켰어요";
+                }
+                LgTv t = (LgTv) t0;
                 if (t != null) {
                     String st = "";
                     try {
@@ -300,7 +325,7 @@ final class Remote {
                 break;
         }
 
-        LgTv t;
+        Tv t;
         try {
             t = ensure();
         } catch (Exception e) {
@@ -319,7 +344,13 @@ final class Remote {
         }
     }
 
-    private String send(LgTv t, Cmd.Act a) throws Exception {
+    private boolean isSamsung() {
+        return Discovery.SAMSUNG.equals(pref.getString("brand", ""));
+    }
+
+    private String send(Tv tv0, Cmd.Act a) throws Exception {
+        if (tv0 instanceof SamsungTv) return sendSamsung((SamsungTv) tv0, a);
+        LgTv t = (LgTv) tv0;
         switch (a.type) {
             case Cmd.VOL_UP:
             case Cmd.VOL_DOWN: {
@@ -399,6 +430,76 @@ final class Remote {
         }
     }
 
+    private String sendSamsung(SamsungTv t, Cmd.Act a) throws Exception {
+        switch (a.type) {
+            case Cmd.VOL_UP:
+            case Cmd.VOL_DOWN: {
+                int n = Math.max(1, Math.min(a.n, 30));
+                t.keys(Cmd.VOL_UP.equals(a.type) ? "KEY_VOLUP" : "KEY_VOLDOWN", n);
+                return "소리를 " + n + "칸 " + (Cmd.VOL_UP.equals(a.type) ? "올렸어요" : "줄였어요");
+            }
+            case Cmd.VOL_SET:
+                // 삼성 TV는 숫자로 바로 맞추는 길이 없어서, 끝까지 내린 뒤 그만큼 올려요.
+                t.keys("KEY_VOLDOWN", 45);
+                t.keys("KEY_VOLUP", Math.min(a.n, 60));
+                return "소리를 " + a.n + "(으)로 맞췄어요";
+            case Cmd.MUTE:
+                t.key("KEY_MUTE");
+                return "음소거 버튼을 눌렀어요 (한 번 더 하면 풀려요)";
+            case Cmd.POWER_OFF:
+                t.key("KEY_POWER");
+                dropTv();
+                return "TV를 껐어요";
+            case Cmd.SCREEN_OFF:
+            case Cmd.SCREEN_ON:
+                return "삼성 TV는 화면만 끄고 켜기가 안 돼요";
+            case Cmd.APP:
+            case Cmd.APP_NAME: {
+                String[] app = findApp(t, a);
+                t.launch(app[0], app.length > 2 ? Integer.parseInt(app[2]) : 2);
+                return app[1] + "을(를) 켰어요";
+            }
+            case Cmd.LIVE:
+                t.key("KEY_TV");
+                return "TV 방송으로 바꿨어요";
+            case Cmd.CH_UP:
+            case Cmd.CH_DOWN: {
+                int n = Math.max(1, Math.min(a.n, 20));
+                t.keys(Cmd.CH_UP.equals(a.type) ? "KEY_CHUP" : "KEY_CHDOWN", n);
+                return "채널을 " + (n > 1 ? n + "번 " : "") + (Cmd.CH_UP.equals(a.type) ? "올렸어요" : "내렸어요");
+            }
+            case Cmd.CH_NUM:
+                for (char ch : a.arg.toCharArray()) t.keys("KEY_" + ch, 1);
+                t.key("KEY_ENTER");
+                return a.arg + "번 채널로 바꿨어요";
+            case Cmd.INPUT:
+                t.key("KEY_HDMI" + Math.max(1, Math.min(a.n, 4)));
+                return "HDMI " + a.n + "번으로 바꿨어요";
+            case Cmd.BTN: {
+                String k;
+                switch (a.arg) {
+                    case "BACK":
+                        k = "KEY_RETURN";
+                        break;
+                    default:
+                        k = "KEY_" + a.arg;
+                }
+                int n = Math.max(1, Math.min(a.n, 20));
+                t.keys(k, n);
+                return btnName(a.arg) + (n > 1 ? " " + n + "번" : "");
+            }
+            case Cmd.MEDIA: {
+                String k = "play".equals(a.arg) ? "KEY_PLAY" : "pause".equals(a.arg) ? "KEY_PAUSE"
+                        : "rewind".equals(a.arg) ? "KEY_REWIND" : "fastForward".equals(a.arg) ? "KEY_FF" : "KEY_STOP";
+                t.key(k);
+                return "play".equals(a.arg) ? "재생" : "pause".equals(a.arg) ? "일시정지"
+                        : "rewind".equals(a.arg) ? "되감기" : "fastForward".equals(a.arg) ? "빨리 감기" : "정지";
+            }
+            default:
+                return "";
+        }
+    }
+
     private static String volNow(LgTv t) {
         try {
             JSONObject p = t.request("ssap://audio/getVolume");
@@ -440,7 +541,7 @@ final class Remote {
     }
 
     /** {앱 id, 보여줄 이름} */
-    private static String[] findApp(LgTv t, Cmd.Act a) throws Exception {
+    private static String[] findApp(Tv t, Cmd.Act a) throws Exception {
         List<String> words = new ArrayList<>();
         String label = a.arg;
         if (Cmd.APP.equals(a.type)) {
@@ -457,28 +558,37 @@ final class Remote {
         } else {
             words.add(norm(a.arg));
         }
+        boolean sam = t instanceof SamsungTv;
         JSONArray apps = null;
         try {
-            apps = t.apps();
+            apps = sam ? ((SamsungTv) t).apps() : ((LgTv) t).apps();
         } catch (Exception ignored) {
         }
+        String idKey = sam ? "appId" : "id", titleKey = sam ? "name" : "title";
         if (apps != null) {
             for (int i = 0; i < apps.length(); i++) {
                 JSONObject o = apps.optJSONObject(i);
                 if (o == null) continue;
-                String title = norm(o.optString("title"));
-                String id = norm(o.optString("id"));
+                String title = norm(o.optString(titleKey));
+                String id = norm(o.optString(idKey));
                 for (String w : words) {
                     if (w.isEmpty()) continue;
                     if (title.contains(w) || id.contains(w) || (title.length() > 1 && w.contains(title))) {
-                        return new String[]{o.optString("id"), o.optString("title", label)};
+                        return new String[]{o.optString(idKey), o.optString(titleKey, label), String.valueOf(o.optInt("app_type", 2))};
                     }
                 }
             }
         }
-        if ("youtube".equals(a.arg)) return new String[]{"youtube.leanback.v4", "유튜브"};
-        if ("netflix".equals(a.arg)) return new String[]{"netflix", "넷플릭스"};
-        if ("browser".equals(a.arg)) return new String[]{"com.webos.app.browser", "인터넷"};
+        if (sam) {
+            if ("youtube".equals(a.arg)) return new String[]{"111299001912", "유튜브", "2"};
+            if ("netflix".equals(a.arg)) return new String[]{"3201907018807", "넷플릭스", "2"};
+            if ("disney".equals(a.arg)) return new String[]{"3201901017640", "디즈니+", "2"};
+            if ("browser".equals(a.arg)) return new String[]{"org.tizen.browser", "인터넷", "4"};
+        } else {
+            if ("youtube".equals(a.arg)) return new String[]{"youtube.leanback.v4", "유튜브"};
+            if ("netflix".equals(a.arg)) return new String[]{"netflix", "넷플릭스"};
+            if ("browser".equals(a.arg)) return new String[]{"com.webos.app.browser", "인터넷"};
+        }
         throw new Exception("TV에서 ‘" + label + "’ 앱을 찾지 못했어요. TV에 깔려 있는지 확인해 주세요.");
     }
 
