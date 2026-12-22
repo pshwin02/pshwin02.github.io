@@ -386,6 +386,13 @@ public class ListenService extends Service implements RecognitionListener, WakeE
 
     /** 한 일을 알려 줄 말을 돌려줘요. null이면 이어서 다른 일을 하는 중이에요. */
     private String run(Cmd c, String heard) {
+        // 원클릭 버튼 이름을 말하면 그걸 먼저 해요. 예: "메가리카노 주문해 줘"
+        int m = MacroService.match(this, heard);
+        if (m >= 0) {
+            if (MacroService.me == null) return "접근성에서 ‘원클릭 주문’을 켜야 해요";
+            MacroService.me.play(m);
+            return "원클릭 실행";
+        }
         switch (c.type) {
             case Cmd.FAV: {
                 String pkg = Store.fav(this, c.n - 1);

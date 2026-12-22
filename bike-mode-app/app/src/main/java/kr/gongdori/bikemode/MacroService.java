@@ -147,6 +147,7 @@ public class MacroService extends AccessibilityService {
 
     private void finishRecord() {
         recording = false;
+        int saved = -1;
         if (steps.length() == 0) {
             say("누른 것이 하나도 기록되지 않았어요. 이 앱은 버튼 정보를 알려 주지 않는 것 같아요.", 6000);
         } else {
@@ -158,17 +159,36 @@ public class MacroService extends AccessibilityService {
                 m.put("steps", steps);
                 Store.setMacro(this, slot, m.toString());
                 say("“" + name + "” 저장 · " + steps.length() + "단계", 4000);
+                saved = slot;
             } catch (Exception e) {
                 say("저장하지 못했어요", 4000);
             }
         }
         try {
-            startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            startActivity(new Intent(this, MainActivity.class).putExtra("pin", saved)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (Exception ignored) {
         }
     }
 
     // ---------- 실행 ----------
+
+    /** 말한 문장에 원클릭 버튼 이름이 들어 있으면 그 번호, 없으면 -1 */
+    static int match(android.content.Context c, String said) {
+        String t = Cmd.norm(said);
+        int best = -1, len = 0;
+        for (int i = 0; i < 6; i++) {
+            try {
+                String n = Cmd.norm(new JSONObject(Store.macro(c, i)).optString("name"));
+                if (n.length() >= 2 && n.length() > len && t.contains(n)) {
+                    best = i;
+                    len = n.length();
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return best;
+    }
 
     void play(int slot) {
         stopAll();

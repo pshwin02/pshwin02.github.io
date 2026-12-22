@@ -45,6 +45,14 @@
             </intent-filter>
         </activity>
 
+        <!-- 홈 화면의 원클릭 버튼. 다른 앱이 멋대로 주문을 시키지 못하게 밖에서는 못 열어요. -->
+        <activity
+            android:name=".RunActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <service
             android:name=".ListenService"
             android:exported="false"

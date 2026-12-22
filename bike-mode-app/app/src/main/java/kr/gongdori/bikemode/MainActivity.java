@@ -84,6 +84,19 @@ public class MainActivity extends Activity implements ListenService.Ui {
     /** "지도 모드"라고 말하면 서비스가 이 화면을 앞으로 불러서 화면을 나누게 해요. */
     private void handle(Intent i) {
         final int c = i == null ? -1 : i.getIntExtra("combo", -1);
+        final int pin = i == null ? -1 : i.getIntExtra("pin", -1);
+        if (pin >= 0) {
+            i.removeExtra("pin");
+            new AlertDialog.Builder(this).setTitle("홈 화면에도 둘까요?")
+                    .setMessage("홈 화면에 버튼을 꺼내 두면 자전거 모드를 열지 않고 한 번에 실행할 수 있어요. "
+                            + "말로는 호출어 뒤에 버튼 이름을 말하면 돼요.")
+                    .setPositiveButton("홈 화면에 두기", new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface d, int w) {
+                            pinHome(pin);
+                        }
+                    }).setNegativeButton("괜찮아요", null).show();
+        }
         if (c < 0 || c > 1) return;
         i.removeExtra("combo");
         h.postDelayed(new Runnable() {
@@ -386,10 +399,11 @@ public class MainActivity extends Activity implements ListenService.Ui {
             public boolean onLongClick(View v) {
                 if (!has) return false;
                 new AlertDialog.Builder(MainActivity.this).setTitle("이 주문 버튼")
-                        .setItems(new String[]{"다시 만들기", "지우기"}, new DialogInterface.OnClickListener() {
+                        .setItems(new String[]{"홈 화면에 꺼내기", "다시 만들기", "지우기"}, new DialogInterface.OnClickListener() {
                             @Override
                             public void onClick(DialogInterface d, int w) {
-                                if (w == 0) {
+                                if (w == 0) pinHome(i);
+                                else if (w == 1) {
                                     if (macroReady()) newMacro(i);
                                 } else {
                                     Store.setMacro(MainActivity.this, i, "");
@@ -401,6 +415,33 @@ public class MainActivity extends Activity implements ListenService.Ui {
             }
         });
         return b;
+    }
+
+    /** 홈 화면에 이 버튼을 꺼내요. 그림은 주문 앱의 그림을 써서 알아보기 쉽게 해요. */
+    private void pinHome(int i) {
+        try {
+            org.json.JSONObject m = new org.json.JSONObject(Store.macro(this, i));
+            android.content.pm.ShortcutManager sm = getSystemService(android.content.pm.ShortcutManager.class);
+            if (sm == null || !sm.isRequestPinShortcutSupported()) {
+                toast("이 폰의 홈 화면은 버튼 꺼내기를 지원하지 않아요");
+                return;
+            }
+            android.content.pm.ShortcutInfo.Builder b = new android.content.pm.ShortcutInfo.Builder(this, "macro" + i)
+                    .setShortLabel(m.optString("name"))
+                    .setIntent(new Intent(this, RunActivity.class).setAction("kr.gongdori.bikemode.RUN")
+                            .putExtra("slot", i).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            Drawable ic = Apps.icon(this, m.optString("pkg"));
+            if (ic != null) {
+                int s = U.dp(this, 48);
+                android.graphics.Bitmap bmp = android.graphics.Bitmap.createBitmap(s, s, android.graphics.Bitmap.Config.ARGB_8888);
+                ic.setBounds(0, 0, s, s);
+                ic.draw(new android.graphics.Canvas(bmp));
+                b.setIcon(android.graphics.drawable.Icon.createWithBitmap(bmp));
+            }
+            sm.requestPinShortcut(b.build(), null);
+        } catch (Exception e) {
+            toast("홈 화면에 꺼내지 못했어요");
+        }
     }
 
     /** 버튼을 대신 눌러 주는 기능이 켜져 있는지 보고, 꺼져 있으면 켜는 곳으로 안내해요. */
