@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>농가 입점 신청 | 삼랑진장터</title>
+  <meta name="description" content="삼랑진 농가라면 누구나 무료로 상품을 올릴 수 있습니다. 홍보와 주문 접수는 삼랑진장터가 대신합니다." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍓</text></svg>" />
+  <link rel="stylesheet" href="farm.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="index.html">🍓 <span data-brand>삼랑진장터</span></a>
+      <nav aria-label="주요 메뉴">
+        <a class="link" href="index.html#shop">상품 보기</a>
+        <a class="btn sm line" data-tel href="#">📞 전화 신청</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-head">
+    <div class="wrap">
+      <h1>농가 입점 신청</h1>
+      <p>아래 내용을 적어 보내주시면 상품 페이지와 홍보 글을 만들어 드립니다. 등록비는 없고, 팔린 금액의 <b data-rate>15%</b>만 수수료로 받습니다.</p>
+    </div>
+  </div>
+
+  <main class="wrap two">
+    <form class="big-form" id="form" autocomplete="on">
+      <div class="callout green" style="margin-bottom:18px">
+        ✍️ 글쓰기가 번거로우시면 <a data-tel href="#"><b>전화(<span data-tel-text></span>)</b></a>로 불러주셔도 됩니다. 대신 적어 드립니다.
+      </div>
+
+      <div class="panel">
+        <h2 class="step-h"><i>1</i>농장 정보</h2>
+        <p class="hint">연락처는 손님에게 공개되지 않고 주문 전달에만 씁니다.</p>
+        <div class="row2">
+          <div class="field"><label for="farm">농장 이름 <span class="req">*</span></label><input id="farm" name="farm" required placeholder="예) 송지딸기농원"></div>
+          <div class="field"><label for="farmer">농부님 성함 <span class="req">*</span></label><input id="farmer" name="farmer" autocomplete="name" required placeholder="예) 김철수"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="village">마을 <span class="req">*</span></label><select id="village" name="village" required></select></div>
+          <div class="field"><label for="phone">연락처 <span class="req">*</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" required placeholder="010-1234-5678"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="step-h"><i>2</i>상품 정보</h2>
+        <p class="hint">손님이 받는 가격과 구성을 그대로 적어주세요.</p>
+        <div class="field"><label for="name">상품 이름 <span class="req">*</span></label><input id="name" name="name" required placeholder="예) 설향 딸기 1kg"></div>
+        <div class="row2">
+          <div class="field"><label for="category">종류 <span class="req">*</span></label><select id="category" name="category" required></select></div>
+          <div class="field"><label for="price">판매 가격 (원) <span class="req">*</span></label><input id="price" name="price" type="number" inputmode="numeric" min="0" step="100" required placeholder="22000"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="unit">구성·무게</label><input id="unit" name="unit" placeholder="예) 500g x 2팩"></div>
+          <div class="field"><label for="delivery">받는 방법</label>
+            <select id="delivery" name="delivery">
+              <option>택배</option><option>택배 · 삼랑진 직거래</option><option>삼랑진 직거래만</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lab">나오는 달 (여러 개 선택)</span>
+          <div class="months" id="monthBox"></div>
+          <span class="help">연중 판매하면 <button type="button" class="btn sm line" id="allMonths" style="min-height:32px">전체 선택</button></span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="step-h"><i>3</i>자랑해 주세요</h2>
+        <p class="hint">말하듯 편하게 적으시면 됩니다. 다듬는 건 저희가 합니다.</p>
+        <div class="field"><label for="story">농장·상품 이야기 <span class="req">*</span></label><textarea id="story" name="story" required placeholder="예) 삼랑진에서 30년째 딸기 농사를 짓습니다. 새벽에 딴 것만 그날 보냅니다."></textarea></div>
+        <div class="field"><label for="points">좋은 점 (한 줄에 하나씩)</label><textarea id="points" name="points" placeholder="새벽 수확 당일 발송&#10;무농약 인증&#10;무르면 다시 보내드림"></textarea></div>
+        <div class="field"><label for="emoji">대표 그림</label>
+          <select id="emoji" name="emoji">
+            <option>🍓</option><option>🌾</option><option>🍎</option><option>🍐</option><option>🍊</option><option>🍇</option><option>🍑</option><option>🍈</option><option>🍉</option><option>🥔</option><option>🍠</option><option>🥬</option><option>🌿</option><option>🌶️</option><option>🧄</option><option>🧅</option><option>🥕</option><option>🌽</option><option>🍅</option><option>🍚</option><option>🫘</option><option>🍯</option><option>🫙</option><option>🥚</option><option>🍄</option>
+          </select>
+        </div>
+        <div class="callout">📷 사진은 신청을 보낸 뒤 같은 번호로 문자·카톡으로 3~5장 보내주세요. 어려우시면 찾아가서 찍어 드립니다.</div>
+      </div>
+
+      <div class="panel">
+        <h2 class="step-h"><i>4</i>확인하고 보내기</h2>
+        <p class="hint">보내기를 누르면 문자 앱이 열립니다. 그대로 전송만 눌러주세요.</p>
+        <label class="agree"><input type="checkbox" name="agree" required><span>판매 수수료(<b data-rate></b>)와 정산 방식에 동의하고, 적은 연락처를 주문 전달 목적으로 쓰는 데 동의합니다. <span class="req">*</span></span></label>
+        <div class="btn-col">
+          <button class="btn berry block" type="submit">📩 문자로 신청 보내기</button>
+          <button class="btn block" type="button" id="sendMail" hidden>✉️ 이메일로 보내기</button>
+          <button class="btn line block" type="button" id="copyApp">신청서 복사 (카톡으로 보낼 때)</button>
+        </div>
+      </div>
+    </form>
+
+    <aside class="sticky" aria-label="미리보기">
+      <div class="panel">
+        <h2>장터에 이렇게 올라가요</h2>
+        <p class="hint">적는 대로 바로 바뀝니다.</p>
+        <div id="preview"></div>
+      </div>
+      <div class="panel">
+        <h2>자동으로 만든 홍보 글</h2>
+        <p class="hint">복사해서 농부님 카톡에 먼저 써 보셔도 됩니다.</p>
+        <div class="chips" style="margin-bottom:12px" id="chTabs">
+          <button class="chip on" type="button" data-ch="kakao">카톡·문자</button>
+          <button class="chip" type="button" data-ch="insta">인스타</button>
+          <button class="chip" type="button" data-ch="danggeun">당근</button>
+        </div>
+        <div class="promo" id="promo"></div>
+        <div class="actions"><button class="btn line sm" type="button" id="copyPromo">홍보 글 복사</button></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="site-foot"></footer>
+
+  <script src="data.js"></script>
+  <script src="common.js"></script>
+  <script>
+    const { cfg, esc, won, seasonText, promo, smsHref, copyText, toast, cardHTML } = Farm;
+    const $ = (id) => document.getElementById(id);
+    const form = $("form");
+    const SUFFIX = Date.now().toString(36).slice(-4);
+    let ch = "kakao";
+
+    $("village").innerHTML = window.FARM_VILLAGES.map((v) => `<option>${esc(v)}</option>`).join("") + "<option>기타(삼랑진 인근)</option>";
+    $("category").innerHTML = window.FARM_CATEGORIES.map((c) => `<option>${esc(c)}</option>`).join("");
+    $("monthBox").innerHTML = Array.from({ length: 12 }, (_, i) => `<label><input type="checkbox" name="months" value="${i + 1}">${i + 1}월</label>`).join("");
+    if (cfg.email) $("sendMail").hidden = false;
+
+    const slug = (s) => (s || "item").trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 30) + "-" + SUFFIX;
+
+    function read() {
+      const fd = new FormData(form);
+      const d = Object.fromEntries(fd);
+      const village = (d.village || "").startsWith("기타") ? "" : d.village;
+      return {
+        product: {
+          id: slug((d.farm || "") + " " + (d.name || "")),
+          name: d.name || "상품 이름",
+          farm: d.farm || "농장 이름",
+          farmer: d.farmer ? d.farmer.trim() + " 농부" : "",
+          village,
+          category: d.category,
+          price: Number(d.price) || 0,
+          unit: d.unit || "",
+          emoji: d.emoji || "🌾",
+          image: "",
+          story: d.story || "농장과 상품 이야기를 적어주세요.",
+          points: (d.points || "").split("\n").map((s) => s.trim()).filter(Boolean),
+          months: fd.getAll("months").map(Number),
+          delivery: d.delivery || "택배",
+          status: "판매중",
+        },
+        phone: d.phone || "",
+      };
+    }
+
+    function render() {
+      const { product: p } = read();
+      $("preview").innerHTML = cardHTML(p, { static: true });
+      $("promo").textContent = promo[ch](p);
+    }
+
+    // 운영자에게 가는 신청서: 사람이 읽는 요약 + 운영자 도구가 읽는 데이터
+    function application() {
+      const { product: p, phone } = read();
+      return [
+        `[${cfg.brand} 입점 신청]`,
+        `농장: ${p.farm} / ${p.farmer}`,
+        `마을: 삼랑진 ${p.village || "인근"}`,
+        `연락처: ${phone}`,
+        `상품: ${p.name} (${p.category})`,
+        `가격: ${won(p.price)} ${p.unit}`,
+        `시기: ${seasonText(p.months) || "미정"} / ${p.delivery}`,
+        `이야기: ${p.story}`,
+        p.points.length ? `좋은 점: ${p.points.join(" / ")}` : null,
+        "",
+        "--- 상품 데이터 ---",
+        JSON.stringify(p),
+      ].filter((l) => l !== null).join("\n");
+    }
+
+    form.addEventListener("input", render);
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      location.href = smsHref(application());
+      toast("문자 앱이 열리면 '보내기'를 눌러주세요.");
+    });
+    $("sendMail").addEventListener("click", () => {
+      if (!form.reportValidity()) return;
+      location.href = `mailto:${cfg.email}?subject=${encodeURIComponent(`[${cfg.brand}] 입점 신청 - ${read().product.farm}`)}&body=${encodeURIComponent(application())}`;
+    });
+    $("copyApp").addEventListener("click", () => form.reportValidity() && copyText(application(), "신청서를 복사했어요. 카톡이나 문자에 붙여넣어 보내주세요."));
+    $("copyPromo").addEventListener("click", () => copyText($("promo").textContent));
+    $("allMonths").addEventListener("click", () => {
+      const boxes = [...form.querySelectorAll('[name="months"]')];
+      const all = boxes.every((b) => b.checked);
+      boxes.forEach((b) => (b.checked = !all));
+      render();
+    });
+    $("chTabs").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-ch]");
+      if (!b) return;
+      ch = b.dataset.ch;
+      $("chTabs").querySelectorAll(".chip").forEach((x) => x.classList.toggle("on", x === b));
+      render();
+    });
+    render();
+  </script>
+</body>
+</html>

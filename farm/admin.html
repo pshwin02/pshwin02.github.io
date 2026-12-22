@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>운영자 도구 | 삼랑진장터</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍓</text></svg>" />
+  <link rel="stylesheet" href="farm.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="index.html">🍓 <span data-brand>삼랑진장터</span><small>운영자 도구</small></a>
+      <nav><a class="link" href="index.html">장터</a><a class="link" href="register.html">입점 신청서</a></nav>
+    </div>
+  </header>
+
+  <div class="page-head">
+    <div class="wrap">
+      <h1>운영자 도구</h1>
+      <p>홍보 글 만들기, 신청서 등록, 정산 계산을 여기서 합니다. 이 페이지는 아무것도 저장하거나 전송하지 않습니다.</p>
+    </div>
+  </div>
+
+  <main class="wrap" style="padding:28px 20px 72px">
+    <div class="tabs" role="tablist">
+      <button class="on" data-tab="promo" role="tab">① 홍보 글 만들기</button>
+      <button data-tab="import" role="tab">② 신청서 → 상품 등록</button>
+      <button data-tab="settle" role="tab">③ 정산 계산기</button>
+      <button data-tab="check" role="tab">④ 오픈 전 점검</button>
+    </div>
+
+    <!-- ① 홍보 -->
+    <section data-pane="promo" style="padding:0">
+      <div class="two" style="padding:0">
+        <div class="panel">
+          <h2>상품과 채널 고르기</h2>
+          <p class="hint">등록된 상품을 고르면 채널에 맞는 글이 만들어집니다.</p>
+          <div class="field"><label for="pSel">상품</label><select id="pSel"></select></div>
+          <div class="field"><span class="lab">채널</span>
+            <div class="chips" id="chSel">
+              <button class="chip on" type="button" data-ch="kakao">카톡·문자</button>
+              <button class="chip" type="button" data-ch="insta">인스타그램</button>
+              <button class="chip" type="button" data-ch="blog">블로그</button>
+              <button class="chip" type="button" data-ch="danggeun">당근</button>
+            </div>
+          </div>
+          <div id="pPrev"></div>
+        </div>
+        <div class="panel">
+          <h2>홍보 글</h2>
+          <p class="hint">복사한 뒤 사진과 함께 올리세요. 올리기 전에 한 번 읽고 말투를 다듬으면 더 좋습니다.</p>
+          <div class="promo" id="pOut"></div>
+          <div class="actions">
+            <button class="btn sm" type="button" id="pCopy">글 복사</button>
+            <button class="btn sm line" type="button" id="pLink">상품 링크만 복사</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ② 신청서 변환 -->
+    <section data-pane="import" hidden style="padding:0">
+      <div class="two" style="padding:0">
+        <div class="panel">
+          <h2>받은 신청 문자를 붙여넣으세요</h2>
+          <p class="hint">"--- 상품 데이터 ---" 아래 내용이 포함되도록 문자 전체를 붙여넣으면 됩니다.</p>
+          <div class="field"><textarea id="iIn" style="min-height:220px" placeholder="[삼랑진장터 입점 신청] ..."></textarea></div>
+          <div class="row2">
+            <div class="field"><label for="iImg">사진 경로 (선택)</label><input id="iImg" placeholder="예) img/songji-strawberry.jpg"><span class="help">사진을 farm/img 폴더에 올린 뒤 파일 이름을 적으세요.</span></div>
+            <div class="field"><label for="iStatus">판매 상태</label><select id="iStatus"><option>판매중</option><option>예약</option><option>품절</option></select></div>
+          </div>
+          <div id="iMsg" class="callout" hidden></div>
+        </div>
+        <div class="panel">
+          <h2>data.js 에 붙여넣을 내용</h2>
+          <p class="hint">아래를 복사해 <code>farm/data.js</code> 의 <code>PRODUCTS = [</code> 바로 아래 줄에 붙여넣고 저장하면 장터에 올라갑니다.</p>
+          <pre class="code" id="iOut">// 신청서를 붙여넣으면 여기에 나타납니다</pre>
+          <div class="actions"><button class="btn sm" type="button" id="iCopy" disabled>복사</button></div>
+          <div id="iPrev" style="margin-top:16px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ③ 정산 -->
+    <section data-pane="settle" hidden style="padding:0">
+      <div class="two" style="padding:0">
+        <div class="panel">
+          <h2>판매 내역 입력</h2>
+          <p class="hint">농가별로 한 번에 계산해 정산 안내 문자를 만듭니다.</p>
+          <div class="field"><label for="sSel">상품</label><select id="sSel"></select></div>
+          <div class="row2">
+            <div class="field"><label for="sPrice">판매 가격 (원)</label><input id="sPrice" type="number" inputmode="numeric" min="0"></div>
+            <div class="field"><label for="sQty">판매 수량</label><input id="sQty" type="number" inputmode="numeric" min="0" value="1"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="sRate">수수료율 (%)</label><input id="sRate" type="number" min="0" max="100" step="0.5"></div>
+            <div class="field"><label for="sPeriod">정산 기간</label><input id="sPeriod" placeholder="예) 12월 3주차"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>정산 결과</h2>
+          <div class="calc" style="padding:0">
+            <div class="calc-row"><span>총 판매 금액</span><b id="sSum"></b></div>
+            <div class="calc-row"><span>내 수수료</span><span id="sFee"></span></div>
+            <div class="calc-row total"><span>농가 정산 금액</span><span id="sNet"></span></div>
+          </div>
+          <h2 style="margin-top:18px; font-size:16px">농가에 보낼 정산 안내</h2>
+          <div class="promo" id="sOut" style="margin-top:8px"></div>
+          <div class="actions"><button class="btn sm" type="button" id="sCopy">안내 문자 복사</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ④ 점검 -->
+    <section data-pane="check" hidden style="padding:0">
+      <div class="panel">
+        <h2>오픈 전 점검</h2>
+        <p class="hint">data.js 설정을 읽어 자동으로 확인한 결과입니다.</p>
+        <ul id="checks" style="list-style:none; padding:0; margin:0; display:grid; gap:10px"></ul>
+      </div>
+      <div class="panel">
+        <h2>사업 시작 전 직접 챙길 일</h2>
+        <p class="hint">사이트가 대신해 줄 수 없는 부분입니다. 정확한 요건은 세무서·밀양시청에 확인하세요.</p>
+        <ul style="margin:0; padding-left:20px; display:grid; gap:8px">
+          <li><b>사업자등록</b> — 수수료 수입이 생기면 필요합니다 (홈택스 또는 세무서).</li>
+          <li><b>통신판매업 신고</b> — 온라인으로 주문을 받아 판매·중개하려면 관할 시청에 신고합니다. 신고 후 번호를 data.js 의 biz 에 적으면 화면 아래에 표시됩니다.</li>
+          <li><b>농가와 약정서</b> — 수수료율, 정산 주기, 택배비 부담, 불량·환불 책임을 한 장으로 적어 서로 서명해 두세요.</li>
+          <li><b>가공식품 확인</b> — 잼·청·즙 같은 가공품은 농가가 제조·판매 신고를 했는지 확인하고 올리세요.</li>
+          <li><b>표시 사항</b> — 원산지, 중량, 생산자를 상품 설명에 정확히 적습니다. '무농약·유기농'은 인증이 있을 때만 씁니다.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot"></footer>
+
+  <script src="data.js"></script>
+  <script src="common.js"></script>
+  <script>
+    const { cfg, esc, won, who, place, promo, productUrl, copyText, cardHTML } = Farm;
+    const items = window.PRODUCTS || [];
+    const $ = (id) => document.getElementById(id);
+
+    // 탭
+    document.querySelector(".tabs").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-tab]");
+      if (!b) return;
+      document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
+      document.querySelectorAll("[data-pane]").forEach((p) => (p.hidden = p.dataset.pane !== b.dataset.tab));
+    });
+
+    const opts = items.map((p) => `<option value="${esc(p.id)}">${esc(p.name)} — ${esc(p.farm)}${p.sample ? " (예시)" : ""}</option>`).join("");
+    const byId = (id) => items.find((p) => p.id === id);
+
+    // ① 홍보
+    let ch = "kakao";
+    $("pSel").innerHTML = opts;
+    function renderPromo() {
+      const p = byId($("pSel").value);
+      if (!p) { $("pOut").textContent = "등록된 상품이 없습니다."; return; }
+      $("pOut").textContent = promo[ch](p);
+      $("pPrev").innerHTML = cardHTML(p, { static: true });
+    }
+    $("pSel").addEventListener("change", renderPromo);
+    $("chSel").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-ch]");
+      if (!b) return;
+      ch = b.dataset.ch;
+      $("chSel").querySelectorAll(".chip").forEach((x) => x.classList.toggle("on", x === b));
+      renderPromo();
+    });
+    $("pCopy").addEventListener("click", () => copyText($("pOut").textContent));
+    $("pLink").addEventListener("click", () => { const p = byId($("pSel").value); if (p) copyText(productUrl(p), "상품 링크를 복사했어요."); });
+    renderPromo();
+
+    // ② 신청서 변환
+    let parsed = null;
+    function showMsg(text, ok) {
+      const m = $("iMsg");
+      m.hidden = !text; m.textContent = text || "";
+      m.className = "callout" + (ok ? " green" : "");
+    }
+    function renderImport() {
+      const raw = $("iIn").value;
+      parsed = null;
+      $("iCopy").disabled = true;
+      $("iPrev").innerHTML = "";
+      if (!raw.trim()) { $("iOut").textContent = "// 신청서를 붙여넣으면 여기에 나타납니다"; showMsg(""); return; }
+      const a = raw.indexOf("{"), b = raw.lastIndexOf("}");
+      try {
+        if (a < 0 || b <= a) throw new Error("no data");
+        const p = JSON.parse(raw.slice(a, b + 1));
+        if (!p.name || !p.farm) throw new Error("missing");
+        p.price = Number(p.price) || 0;
+        p.points = Array.isArray(p.points) ? p.points.map(String) : [];
+        p.months = Array.isArray(p.months) ? p.months.map(Number).filter((x) => x >= 1 && x <= 12) : [];
+        p.image = $("iImg").value.trim();
+        p.status = $("iStatus").value;
+        delete p.sample;
+        parsed = p;
+        const dup = items.some((x) => x.id === p.id);
+        $("iOut").textContent = "  " + JSON.stringify(p, null, 2).replace(/\n/g, "\n  ") + ",";
+        $("iPrev").innerHTML = cardHTML(p, { static: true });
+        $("iCopy").disabled = false;
+        const warn = [];
+        if (dup) warn.push("같은 id의 상품이 이미 등록돼 있습니다. 기존 것을 지우고 바꿔 넣으세요.");
+        if (!p.price) warn.push("가격이 0원입니다.");
+        if (!p.months.length) warn.push("판매 달이 비어 있어 '제철 달' 필터에는 나오지 않습니다.");
+        showMsg(warn.length ? "확인 필요: " + warn.join(" ") : "읽기 완료. 내용을 확인하고 복사하세요.", !warn.length);
+      } catch (e) {
+        $("iOut").textContent = "// 읽을 수 없습니다";
+        showMsg("상품 데이터를 찾지 못했어요. 문자 전체(특히 '--- 상품 데이터 ---' 아래 부분)가 잘리지 않았는지 확인하세요.");
+      }
+    }
+    ["iIn", "iImg", "iStatus"].forEach((id) => $(id).addEventListener("input", renderImport));
+    $("iCopy").addEventListener("click", () => parsed && copyText($("iOut").textContent, "복사했어요. data.js 의 PRODUCTS 안에 붙여넣으세요."));
+
+    // ③ 정산
+    $("sSel").innerHTML = opts;
+    $("sRate").value = cfg.commissionRate;
+    function fillPrice() { const p = byId($("sSel").value); if (p) $("sPrice").value = p.price; }
+    function renderSettle() {
+      const p = byId($("sSel").value);
+      const price = Number($("sPrice").value) || 0, qty = Number($("sQty").value) || 0, rate = Number($("sRate").value) || 0;
+      const sum = price * qty, fee = Math.round((sum * rate) / 100), net = sum - fee;
+      $("sSum").textContent = won(sum);
+      $("sFee").textContent = won(fee);
+      $("sNet").textContent = won(net);
+      $("sOut").textContent = [
+        `[${cfg.brand} 정산 안내]`,
+        p ? `${who(p)}님, ${$("sPeriod").value.trim() || "이번"} 판매 내역입니다.` : "",
+        "",
+        p ? `상품: ${p.name}` : "",
+        `판매: ${won(price)} x ${qty}개 = ${won(sum)}`,
+        `수수료(${rate}%): -${won(fee)}`,
+        `정산 금액: ${won(net)}`,
+        "",
+        "확인 후 등록하신 계좌로 입금해 드리겠습니다. 감사합니다.",
+      ].join("\n").replace(/\n{3,}/g, "\n\n").trim();
+    }
+    $("sSel").addEventListener("change", () => { fillPrice(); renderSettle(); });
+    ["sPrice", "sQty", "sRate", "sPeriod"].forEach((id) => $(id).addEventListener("input", renderSettle));
+    $("sCopy").addEventListener("click", () => copyText($("sOut").textContent));
+    fillPrice(); renderSettle();
+
+    // ④ 점검
+    const b = cfg.biz || {};
+    const samples = items.filter((p) => p.sample).length;
+    const checks = [
+      [!/^010-?0000-?0000$/.test(cfg.phone) && cfg.phone, "운영자 연락처", "data.js 의 phone 이 아직 010-0000-0000 입니다. 주문·신청 문자가 이 번호로 갑니다."],
+      [samples === 0, "예시 상품 삭제", `예시 상품 ${samples}개가 남아 있습니다. 실제 상품을 올린 뒤 지우세요.`],
+      [items.length - samples > 0, "실제 상품 등록", "아직 실제 농가 상품이 없습니다."],
+      [!!(b.name && b.regNo), "사업자 정보", "상호·사업자등록번호가 비어 있습니다."],
+      [!!b.salesNo, "통신판매업 신고번호", "신고 후 biz.salesNo 에 적어주세요."],
+      [!!cfg.kakao, "카카오톡 주문 채널", "선택 사항입니다. 오픈채팅 링크를 넣으면 '카카오톡으로 주문' 버튼이 생깁니다.", true],
+    ];
+    $("checks").innerHTML = checks
+      .map(([ok, title, why, optional]) => `<li class="callout ${ok ? "green" : ""}"><b>${ok ? "✅" : optional ? "ℹ️" : "⚠️"} ${esc(title)}</b>${ok ? "" : " — " + esc(why)}</li>`)
+      .join("");
+  </script>
+</body>
+</html>
