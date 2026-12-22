@@ -30,6 +30,7 @@ final class Apps {
             {"네이버지도", Store.NMAP}, {"네이버맵", Store.NMAP}, {"지도", Store.NMAP},
             {"카카오톡", Store.TALK}, {"카톡", Store.TALK}, {"카카오맵", Store.KMAP}, {"카카오지도", Store.KMAP},
             {"네이버티비", "com.nhn.android.naverplayer"}, {"네이버tv", "com.nhn.android.naverplayer"},
+            {"킵", Store.KEEP}, {"구글킵", Store.KEEP}, {"keep", Store.KEEP}, {"메모장", Store.KEEP},
             {"티맵", "com.skt.tmap.ku"}, {"멜론", "com.iloen.melon"}};
 
     interface Told {
@@ -117,6 +118,23 @@ final class Apps {
                 c.startActivity(new Intent(Intent.ACTION_VIEW,
                         Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(q)))
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                return true;
+            } catch (Exception e2) {
+                return false;
+            }
+        }
+    }
+
+    /** 구글 킵에 새 메모를 적어요. 킵 앱이 없으면 false. */
+    static boolean note(Context c, String text) {
+        try {
+            c.startActivity(new Intent("com.google.android.gms.actions.CREATE_NOTE").setPackage(Store.KEEP)
+                    .setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return true;
+        } catch (Exception e) {
+            try {
+                c.startActivity(new Intent(Intent.ACTION_SEND).setPackage(Store.KEEP).setType("text/plain")
+                        .putExtra(Intent.EXTRA_TEXT, text).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 return true;
             } catch (Exception e2) {
                 return false;

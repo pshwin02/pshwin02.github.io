@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 /** 들은 말을 할 일로 바꿔요. 안드로이드 기능을 쓰지 않아서 컴퓨터에서도 시험할 수 있어요. */
 final class Cmd {
     static final int NONE = 0, FAV = 1, OPEN = 2, YT = 3, NAV = 4, COMBO = 5, NEXT = 6, PREV = 7, PAUSE = 8,
-            PLAY = 9, VOLUP = 10, VOLDOWN = 11, MUTE = 12, HOME = 13, STOP = 14, TIME = 15;
+            PLAY = 9, VOLUP = 10, VOLDOWN = 11, MUTE = 12, HOME = 13, STOP = 14, TIME = 15, NOTE = 16;
 
     int type = NONE;
     /** 앱 이름, 검색어, 목적지 */
@@ -24,6 +24,13 @@ final class Cmd {
     private static final Pattern YTP = Pattern.compile("^유튜브\\s*(?:에서|에|으로|로)?\\s*(.*)$");
     private static final Pattern VERB = Pattern.compile(
             "^(.*?)\\s*(?:좀\\s*)?(검색|찾아|틀어|보여|재생|열어|켜|실행)\\s*(?:해|하)?\\s*(?:줘요|줘|주세요|줄래|봐줘|봐 줘|봐|라)?$");
+    /** "메모 ○○", "킵에 ○○ 적어 줘" */
+    private static final Pattern NOTE_PRE = Pattern.compile(
+            "^(?:구글\\s*)?(?:킵|keep|메모장|메모)(?:에다가|에다|에|로)?\\s*"
+                    + "(?:(?:메모|적어|기록)?\\s*(?:해|하)?\\s*(?:줘요|줘|주세요))?\\s*(.*)$", Pattern.CASE_INSENSITIVE);
+    /** "○○ 메모해 줘", "○○라고 적어 줘" */
+    private static final Pattern NOTE_POST = Pattern.compile(
+            "^(.+?)\\s*(?:이라고|라고)?\\s*(?:메모|적어|기록)\\s*(?:해|하)?\\s*(?:놔|둬)?\\s*(?:줘요|줘|주세요)?$");
     private static final Pattern FAVP = Pattern.compile("^(\\d+|일|이|삼|사|오|육|한|두|세|네|다섯|여섯|첫)번");
     private static final String NUMS = "일이삼사오육";
     private static final String[] NUMK = {"한", "두", "세", "네", "다섯", "여섯"};
@@ -52,6 +59,28 @@ final class Cmd {
         if (has(t, "호출어꺼", "호출어끄", "그만들어", "듣기꺼")) return of(STOP);
         if (t.contains("지도모드")) { c.type = COMBO; c.n = 0; return c; }
         if (t.contains("영상모드")) { c.type = COMBO; c.n = 1; return c; }
+
+        // 메모
+        Matcher np = NOTE_PRE.matcher(s);
+        if (np.matches()) {
+            String rest = np.group(1).trim();
+            Matcher open = VERB.matcher(rest);
+            // "메모장 열어 줘"는 메모가 아니라 앱 열기예요.
+            if (!(open.matches() && open.group(1).trim().isEmpty() && !rest.isEmpty())) {
+                Matcher post = NOTE_POST.matcher(rest);
+                if (post.matches()) rest = post.group(1).trim();
+                c.type = NOTE;
+                c.arg = rest;
+                return c;
+            }
+        } else if (!t.startsWith("유튜브")) {
+            Matcher post = NOTE_POST.matcher(s);
+            if (post.matches()) {
+                c.type = NOTE;
+                c.arg = post.group(1).trim();
+                return c;
+            }
+        }
 
         // "유튜브에서 ○○"
         if (t.startsWith("유튜브") && !t.startsWith("유튜브뮤직")) {
@@ -138,6 +167,13 @@ final class Cmd {
         d = d.replaceAll("\\s*(까지|으로)\\s*$", "");
         if (d.equals("길") || d.equals("자전거")) d = "";
         return d.trim();
+    }
+
+    /** "뭐라고 적을까요?"에 대한 대답에서 적을 말만 꺼내요. */
+    static String noteText(String raw) {
+        Cmd c = parse(raw);
+        if (c.type == NOTE && !c.arg.isEmpty()) return c.arg;
+        return raw == null ? "" : raw.trim();
     }
 
     /** "어디로 갈까요?"에 대한 대답에서 목적지만 꺼내요. */

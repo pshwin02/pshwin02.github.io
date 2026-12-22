@@ -14,6 +14,7 @@ final class Store {
     static final String NMAP = "com.nhn.android.nmap";
     static final String KMAP = "net.daum.android.map";
     static final String TALK = "com.kakao.talk";
+    static final String KEEP = "com.google.android.keep";
     private static final String[] FAV = {YT, NMAP, TALK, KMAP, "com.nhn.android.naverplayer", ""};
     private static final String[][] COMBO = {{NMAP, YT}, {YT, TALK}};
     static final String[] COMBO_NAME = {"지도 모드", "영상 모드"};

@@ -354,6 +354,35 @@ public class MacroService extends AccessibilityService {
         return s.length() > 40 ? s.substring(0, 40) : s;
     }
 
+    // ---------- 메모 마무리 ----------
+
+    /**
+     * 킵에 메모가 열리면 "저장"이 있으면 누르고, 없으면 뒤로 가서 저장되게 해요.
+     * 그래서 메모한 뒤에 보던 화면으로 저절로 돌아와요.
+     */
+    void closeNote(final int tries) {
+        h.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                AccessibilityNodeInfo root = getRootInActiveWindow();
+                boolean keep = root != null && Store.KEEP.contentEquals(root.getPackageName() == null ? "" : root.getPackageName());
+                if (!keep) {
+                    if (tries > 0) closeNote(tries - 1);
+                    return;
+                }
+                for (String w : new String[]{"저장", "Save"}) {
+                    for (AccessibilityNodeInfo n : root.findAccessibilityNodeInfosByText(w)) {
+                        if (n.isVisibleToUser() && label(n, 0).equals(w)) {
+                            click(n);
+                            return;
+                        }
+                    }
+                }
+                performGlobalAction(GLOBAL_ACTION_BACK);
+            }
+        }, 1300);
+    }
+
     // ---------- 화면 위 안내 띠 ----------
 
     private void say(String msg, long ms) {

@@ -64,6 +64,7 @@ public class ListenService extends Service implements RecognitionListener, WakeE
     private SpeechRecognizer sr;
     private WakeEngine eng;
     private String pendingNav;
+    private boolean pendingNote;
     private ToneGenerator tone;
     private TextToSpeech tts;
     private boolean ttsOk;
@@ -324,6 +325,11 @@ public class ListenService extends Service implements RecognitionListener, WakeE
         sHeard = t;
         String nav = pendingNav;
         pendingNav = null;
+        if (pendingNote) {
+            pendingNote = false;
+            done(note(Cmd.noteText(t)));
+            return;
+        }
         if (nav != null) {
             String d = Cmd.dest(t);
             if (d.isEmpty()) fail("목적지를 못 들었어요");
@@ -343,6 +349,7 @@ public class ListenService extends Service implements RecognitionListener, WakeE
 
     private void fail(String msg) {
         pendingNav = null;
+        pendingNote = false;
         stopListening();
         beep(ToneGenerator.TONE_PROP_NACK);
         done(msg);
@@ -409,6 +416,13 @@ public class ListenService extends Service implements RecognitionListener, WakeE
             }
             case Cmd.YT:
                 return yt(c.arg);
+            case Cmd.NOTE:
+                if (c.arg.isEmpty()) {
+                    pendingNote = true;
+                    listen("뭐라고 적을까요?");
+                    return null;
+                }
+                return note(c.arg);
             case Cmd.NAV: {
                 String map = c.map != null ? c.map : Store.map(this);
                 if (c.arg.isEmpty()) {
@@ -470,6 +484,15 @@ public class ListenService extends Service implements RecognitionListener, WakeE
         if (!Apps.installed(this, pkg)) return "그 앱이 폰에 없어요";
         if (!Apps.open(this, pkg)) return needOverlay();
         return l + " 열어요";
+    }
+
+    private String note(String text) {
+        if (!Apps.note(this, text)) return "구글 킵 앱을 열지 못했어요";
+        if (MacroService.me != null) {
+            MacroService.me.closeNote(4);
+            return "메모: " + text;
+        }
+        return "메모: " + text + " · 뒤로 가면 저장돼요";
     }
 
     private String yt(String q) {
