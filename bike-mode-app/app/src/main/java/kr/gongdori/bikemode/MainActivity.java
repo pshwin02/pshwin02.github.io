@@ -455,7 +455,9 @@ public class MainActivity extends Activity implements ListenService.Ui {
         if (listening) sub = ListenService.sHeard.isEmpty() ? "말이 끝나면 바로 실행해요" : ListenService.sHeard;
         else if (!ListenService.sMsg.isEmpty()) sub = ListenService.sMsg;
         else if (ModelStore.busy) sub = "음성 파일 받는 중… " + (ModelStore.pct >= 0 ? ModelStore.pct + "%" : "");
-        else if (on && ListenService.me != null) sub = "부르면 바로 들어요 · 호출어는 인터넷 없이";
+        else if (on && ListenService.me != null) sub = Store.variants(this).isEmpty()
+                ? "부르면 들어요. 잘 안 되면 설정의 ‘호출어 익히기’를 꼭 해 주세요."
+                : "부르면 바로 들어요 · 호출어는 인터넷 없이";
         else if (!ModelStore.ready(this)) sub = "호출어를 쓰려면 ‘호출어 켜기’를 눌러 음성 파일을 받아요";
         else sub = "호출어가 꺼져 있어요. ‘말하기’는 언제든 돼요.";
         wakeSub.setText(sub);
