@@ -50,6 +50,20 @@
             android:exported="false"
             android:foregroundServiceType="microphone" />
 
+        <!-- 원클릭 주문: 내가 보여 준 순서대로 주문 앱의 버튼을 대신 눌러요. -->
+        <service
+            android:name=".MacroService"
+            android:exported="true"
+            android:label="자전거 모드 원클릭 주문"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/macro_service" />
+        </service>
+
         <service
             android:name=".UpdateJob"
             android:exported="false"

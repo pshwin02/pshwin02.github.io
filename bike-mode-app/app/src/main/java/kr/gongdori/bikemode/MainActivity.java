@@ -200,6 +200,13 @@ public class MainActivity extends Activity implements ListenService.Ui {
         nr.addView(navBtn("네이버 지도", "naver"), U.weight(this, 1, 0));
         nr.addView(navBtn("카카오맵", "kakao"), U.weight(this, 1, 10));
         mid.addView(nr);
+        mid.addView(label("원클릭 · 어떤 앱이든 내 순서대로 · 길게 누르면 바꿔요"));
+        for (int row = 0; row < 3; row++) {
+            LinearLayout mr = U.row(this);
+            mr.addView(macro(row * 2), U.weight(this, 1, 0));
+            mr.addView(macro(row * 2 + 1), U.weight(this, 1, 10));
+            mid.addView(mr, U.fill(this, row == 0 ? 0 : 10));
+        }
         sc.addView(mid);
         page.addView(sc, new LinearLayout.LayoutParams(-1, 0, 1f));
 
@@ -346,6 +353,97 @@ public class MainActivity extends Activity implements ListenService.Ui {
             }
         });
         return b;
+    }
+
+    // ---------- 원클릭 주문 ----------
+
+    private View macro(final int i) {
+        String name = "", sub = "";
+        try {
+            org.json.JSONObject m = new org.json.JSONObject(Store.macro(this, i));
+            name = m.optString("name");
+            sub = nameOf(m.optString("pkg")) + " · " + m.getJSONArray("steps").length() + "단계"
+                    + (m.optBoolean("pin") ? " · 비밀번호는 직접" : "");
+        } catch (Exception ignored) {
+        }
+        final boolean has = !name.isEmpty();
+        LinearLayout b = U.col(this);
+        b.setBackground(U.box(this, has ? U.LISTEN : U.CARD, 22));
+        b.setPadding(U.dp(this, 16), U.dp(this, 14), U.dp(this, 16), U.dp(this, 14));
+        b.setMinimumHeight(U.dp(this, 76));
+        b.addView(U.text(this, has ? name : "＋ 원클릭 만들기", 17, has ? U.ACC : U.DIM, true));
+        b.addView(U.text(this, has ? sub : "한 번 보여 주면 기억해요", 13, U.SUB, false), U.fill(this, 4));
+        b.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (!macroReady()) return;
+                if (has) MacroService.me.play(i);
+                else newMacro(i);
+            }
+        });
+        b.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                if (!has) return false;
+                new AlertDialog.Builder(MainActivity.this).setTitle("이 주문 버튼")
+                        .setItems(new String[]{"다시 만들기", "지우기"}, new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface d, int w) {
+                                if (w == 0) {
+                                    if (macroReady()) newMacro(i);
+                                } else {
+                                    Store.setMacro(MainActivity.this, i, "");
+                                    home();
+                                }
+                            }
+                        }).show();
+                return true;
+            }
+        });
+        return b;
+    }
+
+    /** 버튼을 대신 눌러 주는 기능이 켜져 있는지 보고, 꺼져 있으면 켜는 곳으로 안내해요. */
+    private boolean macroReady() {
+        if (MacroService.me != null) return true;
+        new AlertDialog.Builder(this).setTitle("한 번만 켜 주세요")
+                .setMessage("주문 앱의 버튼을 대신 누르려면 ‘접근성’에서 ‘자전거 모드 원클릭 주문’을 켜야 해요.\n\n"
+                        + "‘제한된 설정’이라며 안 켜지면: 설정 > 애플리케이션 > 자전거 모드 > 오른쪽 위 점 세 개 > "
+                        + "‘제한된 설정 허용’을 누른 뒤 다시 켜 주세요.")
+                .setPositiveButton("접근성 열기", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        try {
+                            startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+                        } catch (Exception e) {
+                            toast("설정 > 접근성 > 설치된 앱에서 켜 주세요");
+                        }
+                    }
+                }).setNegativeButton("나중에", null).show();
+        return false;
+    }
+
+    private void newMacro(final int i) {
+        pick("어느 앱에서 할까요", new Pick() {
+            @Override
+            public void got(final String pkg) {
+                if (pkg.isEmpty()) return;
+                final EditText name = new EditText(MainActivity.this);
+                name.setHint("예: 수색점 메가리카노");
+                name.setSingleLine(true);
+                new AlertDialog.Builder(MainActivity.this).setTitle("버튼 이름").setView(name)
+                        .setMessage("‘시작’을 누르면 그 앱이 열려요. 평소 하던 대로 끝까지 누르세요. "
+                                + "주문이라면 이때 실제로 주문돼요. 다 끝나면 화면 위의 연두색 띠를 누르세요.\n\n"
+                                + "결제 비밀번호 숫자는 기억하지 않아요.")
+                        .setPositiveButton("시작", new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface d, int w) {
+                                String n = name.getText().toString().trim();
+                                if (MacroService.me != null) MacroService.me.record(i, n.isEmpty() ? "주문 " + (i + 1) : n, pkg);
+                            }
+                        }).setNegativeButton("취소", null).show();
+            }
+        });
     }
 
     private void pick(String title, final Pick cb) {

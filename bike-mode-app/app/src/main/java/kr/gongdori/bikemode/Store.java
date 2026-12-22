@@ -91,6 +91,15 @@ final class Store {
         p(c).edit().putBoolean("wakeOn", on).apply();
     }
 
+    /** 원클릭 주문 버튼 하나의 내용(JSON). 없으면 빈 글자. */
+    static String macro(Context c, int i) {
+        return p(c).getString("macro" + i, "");
+    }
+
+    static void setMacro(Context c, int i, String json) {
+        p(c).edit().putString("macro" + i, json).apply();
+    }
+
     static int pillY(Context c) {
         return p(c).getInt("pillY", -1);
     }

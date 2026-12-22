@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">자전거 모드</string>
+    <string name="macro_desc">원클릭 주문 버튼에 써요. 내가 한 번 보여 준 순서대로 주문 앱의 버튼을 대신 눌러 줘요. 기록하는 동안 누른 버튼의 이름만 폰 안에 적어 두고, 어디로도 보내지 않아요. 비밀번호 숫자는 적지 않아요.</string>
 </resources>
