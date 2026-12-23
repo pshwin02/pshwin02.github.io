@@ -1,0 +1,32 @@
+name: 용량 정리 만들기
+on:
+  push:
+    branches: [claude/beautiful-turing-t33qzt]
+    paths: ['disk-cleaner/**', '!disk-cleaner/disk-cleaner.exe', '!disk-cleaner/win-check.txt', '.github/workflows/disk-cleaner.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: disk-cleaner
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+      - name: 윈도우에서 시험
+        run: go test -v ./... 2>&1 | tee win-check.txt
+      - name: 실행 파일 만들기
+        run: go build -ldflags "-H windowsgui -s -w" -o disk-cleaner.exe .
+      - name: 올리기
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f disk-cleaner.exe win-check.txt
+          git diff --cached --quiet && exit 0
+          git commit -m "용량 정리 실행 파일 갱신"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

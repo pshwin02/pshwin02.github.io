@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>용량 정리</title>
+<style>
+:root{
+  --bg:#f4f5f7;--card:#fff;--line:#e3e6eb;--ink:#14171c;--sub:#5d6673;--dim:#8a93a0;
+  --acc:#1f6feb;--acc-ink:#fff;--soft:#eaf1fe;--ok:#12805c;--warn:#b25e00;--bad:#c62828;--bad-soft:#fdecec;
+  --track:#e6e9ee;--shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1115;--card:#181b21;--line:#2a2f38;--ink:#eef1f5;--sub:#a7b0bd;--dim:#7c8592;
+  --acc:#5b9bff;--acc-ink:#0b1220;--soft:#18263f;--ok:#4cc79a;--warn:#f0a94a;--bad:#ff7b72;--bad-soft:#3a1d1d;
+  --track:#262b33;--shadow:none;
+}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 "Pretendard","Malgun Gothic","맑은 고딕","Segoe UI",system-ui,sans-serif;padding-bottom:110px}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px}
+h1{font-size:26px;margin:0;letter-spacing:-.02em}
+h2{font-size:17px;margin:0;letter-spacing:-.01em}
+p{margin:0}
+.lead{color:var(--sub);margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:16px;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1;min-width:0}
+.sub{color:var(--sub);font-size:13.5px}
+.dim{color:var(--dim);font-size:12.5px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+button{font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700}
+button.bad{background:var(--bad);color:#fff;border-color:var(--bad);font-weight:700}
+button.link{border:0;background:none;color:var(--acc);padding:4px 6px;min-height:0}
+button:disabled{opacity:.45;cursor:default}
+.drive{margin-top:14px}
+.bar{height:12px;border-radius:99px;background:var(--track);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.bar i.hot{background:var(--bad)}
+.bar i.mid{background:var(--warn)}
+.rules{display:grid;gap:10px;margin-top:14px}
+.rule{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.rule b{min-width:150px}
+.rule input{width:86px;font:inherit;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:right}
+.tag{display:inline-block;font-size:12px;border-radius:99px;padding:2px 9px;background:var(--soft);color:var(--acc);font-weight:600}
+.tag.del{background:var(--bad-soft);color:var(--bad)}
+.cat-head{cursor:pointer}
+.cat-head input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.size{font-size:19px;font-weight:700}
+.items{margin-top:12px;border-top:1px solid var(--line)}
+.item{display:flex;align-items:center;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.item input{width:18px;height:18px;accent-color:var(--acc);flex:none}
+.item .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .path{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}
+.group{padding:8px 2px 2px;font-size:12.5px;color:var(--dim);font-weight:600}
+.empty{color:var(--dim);padding:10px 0 0}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:14px 20px;display:none}
+#bar .in{max-width:980px;margin:0 auto}
+#prog{height:6px;border-radius:99px;background:var(--track);overflow:hidden;margin-top:12px}
+#prog i{display:block;height:100%;width:35%;background:var(--acc);border-radius:99px;animation:slide 1.2s infinite ease-in-out}
+@keyframes slide{0%{margin-left:-35%}100%{margin-left:100%}}
+@media (prefers-reduced-motion:reduce){#prog i{animation:none;width:100%}}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:22px;max-width:460px;width:calc(100% - 40px)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog ul{margin:10px 0 0;padding-left:20px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;display:none;max-width:90%}
+.done{border-color:var(--ok)}
+.done .size{color:var(--ok)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>용량 정리</h1>
+  <p class="lead">지워도 되는 파일을 기준에 맞춰 찾아 드려요. 고른 것만 지우고, 내 파일은 휴지통으로 보내서 되살릴 수 있어요.</p>
+
+  <section class="card" id="drives"><h2>디스크</h2><div id="driveList" class="sub">읽는 중…</div></section>
+
+  <section class="card">
+    <div class="row"><h2 class="grow">삭제 기준</h2><button class="link" id="reset">기본값으로</button></div>
+    <p class="sub">이 기준에 맞는 파일만 찾아요. 숫자를 바꾸고 다시 검사하면 돼요.</p>
+    <div class="rules" id="rules"></div>
+    <p class="dim" style="margin-top:12px">찾아보는 곳: 다운로드·바탕 화면·문서·사진·동영상·음악, 임시 폴더, 브라우저 캐시. 윈도우와 프로그램 폴더는 건드리지 않아요.</p>
+    <div class="row" style="margin-top:16px">
+      <button class="pri" id="scan">검사 시작</button>
+      <button id="cancel" hidden>그만하기</button>
+      <span class="sub" id="phase"></span>
+    </div>
+    <div id="prog" hidden><i></i></div>
+  </section>
+
+  <section class="card done" id="doneCard" hidden><div class="row"><div class="grow"><h2>정리했어요</h2><p class="sub" id="doneText"></p></div><div class="size num" id="doneSize"></div></div></section>
+
+  <div id="cats"></div>
+
+  <section class="card" id="binCard" hidden>
+    <div class="row"><div class="grow"><h2>휴지통</h2><p class="sub" id="binText"></p></div><button id="emptyBin">휴지통 비우기</button></div>
+  </section>
+
+  <section class="card" id="folderCard" hidden>
+    <h2>자리를 많이 쓰는 폴더</h2>
+    <p class="sub">참고용이에요. 여기서 지우지는 않아요. 눌러서 폴더를 열어 볼 수 있어요.</p>
+    <div id="folders" class="items"></div>
+  </section>
+</div>
+
+<div id="bar"><div class="in row">
+  <div class="grow"><b id="selText"></b><div class="sub" id="selSub"></div></div>
+  <button class="pri" id="del">고른 것 지우기</button>
+</div></div>
+<div id="toast" role="status"></div>
+<dialog id="dlg"><h2 id="dlgTitle"></h2><div id="dlgBody" class="sub" style="margin-top:8px"></div>
+  <div class="row" style="margin-top:18px;justify-content:flex-end"><button id="dlgNo">취소</button><button id="dlgYes"></button></div></dialog>
+
+<script>
+const TOKEN = "__TOKEN__";
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+async function api(path, body) {
+  const r = await fetch("/api/" + path, { method: body === undefined ? "GET" : "POST",
+    headers: { "X-Token": TOKEN, "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+  if (!r.ok) throw new Error("프로그램이 응답하지 않아요 (" + r.status + ")");
+  return r.json();
+}
+function size(n) {
+  if (n >= 1 << 30) return (n / (1 << 30)).toFixed(n >= 10 * (1 << 30) ? 0 : 1) + " GB";
+  if (n >= 1 << 20) return Math.round(n / (1 << 20)) + " MB";
+  if (n >= 1024) return Math.round(n / 1024) + " KB";
+  return n + " B";
+}
+function ago(sec) {
+  const d = Math.floor((Date.now() / 1000 - sec) / 86400);
+  if (d < 1) return "오늘";
+  if (d < 31) return d + "일 전";
+  if (d < 365) return Math.floor(d / 30) + "달 전";
+  return Math.floor(d / 365) + "년 전";
+}
+const base = p => p.split(/[\\/]/).pop();
+const dir = p => p.slice(0, Math.max(0, p.length - base(p).length - 1));
+let toastT;
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = "none", 4000); }
+function ask(title, lines, yes, danger) {
+  return new Promise(res => {
+    $("dlgTitle").textContent = title;
+    const b = $("dlgBody"); b.textContent = "";
+    const ul = el("ul"); lines.forEach(l => ul.appendChild(el("li", "", l))); b.appendChild(ul);
+    const y = $("dlgYes"); y.textContent = yes; y.className = danger ? "bad" : "pri";
+    const d = $("dlg");
+    const close = v => { d.close(); y.onclick = $("dlgNo").onclick = d.oncancel = null; res(v); };
+    y.onclick = () => close(true); $("dlgNo").onclick = () => close(false); d.oncancel = () => close(false);
+    d.showModal(); $("dlgNo").focus();
+  });
+}
+
+// ---------- 기준 ----------
+const RULES = [
+  ["tempDays", "임시 파일", "만든 지", "일이 지난 것", "바로 삭제"],
+  ["installerDays", "설치·압축 파일", "다운로드에 받은 지", "일이 지난 것", "휴지통"],
+  ["downloadDays", "다운로드의 다른 파일", "", "일 동안 그대로인 것", "휴지통"],
+  ["bigMB", "큰 파일", "", "MB 이상인 것 (보여만 줘요)", "휴지통"],
+  ["dupMinMB", "같은 파일", "", "MB 이상이고 내용이 똑같은 것", "휴지통"],
+];
+let defaults = {};
+function drawRules(v) {
+  const box = $("rules"); box.textContent = "";
+  for (const [key, name, pre, post, mode] of RULES) {
+    const r = el("label", "rule");
+    r.appendChild(el("b", "", name));
+    if (pre) r.appendChild(el("span", "sub", pre));
+    const i = el("input"); i.type = "number"; i.min = 1; i.id = "r_" + key; i.value = v[key];
+    r.appendChild(i); r.appendChild(el("span", "sub grow", post));
+    r.appendChild(el("span", "tag" + (mode === "바로 삭제" ? " del" : ""), mode));
+    box.appendChild(r);
+  }
+}
+function readRules() { const o = {}; for (const [key] of RULES) o[key] = parseInt($("r_" + key).value, 10) || 0; return o; }
+
+// ---------- 디스크 ----------
+async function overview() {
+  const o = await api("overview");
+  if (!defaults.tempDays) { defaults = o.rules; drawRules(o.rules); }
+  const box = $("driveList"); box.textContent = ""; box.className = "";
+  for (const d of o.drives || []) {
+    const used = d.total - d.free, pct = used / d.total * 100;
+    const w = el("div", "drive"), r = el("div", "row");
+    r.appendChild(el("b", "", d.name + " 드라이브"));
+    r.appendChild(el("span", "sub grow num", size(used) + " 사용 / 전체 " + size(d.total)));
+    r.appendChild(el("b", "num", "남은 공간 " + size(d.free)));
+    const bar = el("div", "bar"), fill = el("i", pct > 90 ? "hot" : pct > 75 ? "mid" : "");
+    fill.style.width = pct.toFixed(1) + "%"; bar.appendChild(fill);
+    w.appendChild(r); w.appendChild(bar);
+    if (pct > 90) w.appendChild(el("p", "dim", "거의 꽉 찼어요. 정리가 필요해요."));
+    box.appendChild(w);
+  }
+  if (!box.children.length) box.textContent = "드라이브 정보를 읽지 못했어요.";
+  $("binCard").hidden = false;
+  $("binText").textContent = o.binCount > 0 ? o.binCount + "개 · " + size(o.binSize) + " · 비우면 되살릴 수 없어요" : "비어 있어요";
+  $("emptyBin").disabled = !(o.binCount > 0);
+}
+
+// ---------- 검사 ----------
+let result = null, picked = new Set(), open = {};
+async function poll() {
+  const s = await api("status");
+  if (s.scanning) {
+    $("phase").textContent = s.phase + (s.files ? " · " + s.files.toLocaleString() + "개" : "");
+    setTimeout(() => poll().catch(fail), 500);
+    return;
+  }
+  $("scan").disabled = false; $("scan").textContent = "다시 검사"; $("cancel").hidden = true; $("prog").hidden = true;
+  if (s.result) {
+    result = s.result; picked = new Set();
+    // 지워도 문제없는 종류만 미리 골라 둬요. 나머지는 직접 고르게 해요.
+    for (const c of result.categories) if (c.safe) c.items.forEach(i => picked.add(i.path));
+    $("phase").textContent = result.files.toLocaleString() + "개 파일을 " + Math.max(1, Math.round(result.seconds)) + "초 동안 살펴봤어요";
+    draw();
+  }
+}
+function fail(e) { $("scan").disabled = false; $("cancel").hidden = true; $("prog").hidden = true; toast(e.message); }
+$("scan").onclick = async () => {
+  try {
+    $("scan").disabled = true; $("cancel").hidden = false; $("prog").hidden = false; $("doneCard").hidden = true;
+    $("phase").textContent = "시작하고 있어요";
+    await api("scan", readRules()); poll().catch(fail);
+  } catch (e) { fail(e); }
+};
+$("cancel").onclick = () => api("cancel", {}).catch(fail);
+$("reset").onclick = () => drawRules(defaults);
+
+// ---------- 결과 ----------
+function draw() {
+  const box = $("cats"); box.textContent = "";
+  for (const c of result.categories) box.appendChild(catCard(c));
+  const fc = $("folders"); fc.textContent = "";
+  for (const f of result.folders || []) {
+    const r = el("div", "item"); r.style.cursor = "pointer";
+    const g = el("div", "grow"); g.appendChild(el("div", "name", f.path)); r.appendChild(g);
+    r.appendChild(el("b", "num", size(f.size)));
+    r.onclick = () => api("reveal", { path: f.path });
+    fc.appendChild(r);
+  }
+  $("folderCard").hidden = !(result.folders || []).length;
+  bar();
+}
+function groupSizes(c) { const m = {}; c.items.forEach(i => m[i.group] = (m[i.group] || 0) + 1); return m; }
+function catCard(c) {
+  const card = el("section", "card"), head = el("div", "row cat-head");
+  const all = el("input"); all.type = "checkbox"; all.setAttribute("aria-label", c.title + " 모두 고르기");
+  const sel = c.items.filter(i => picked.has(i.path)).length;
+  all.checked = c.items.length > 0 && sel === c.items.length; all.indeterminate = sel > 0 && sel < c.items.length;
+  all.disabled = !c.items.length || c.id === "dup";
+  all.onclick = e => { e.stopPropagation(); c.items.forEach(i => all.checked ? picked.add(i.path) : picked.delete(i.path)); draw(); };
+  head.appendChild(all);
+  const t = el("div", "grow"), tr = el("div", "row");
+  tr.appendChild(el("h2", "", c.title));
+  tr.appendChild(el("span", "tag" + (c.mode === "recycle" ? "" : " del"), c.mode === "recycle" ? "휴지통으로" : "바로 삭제"));
+  t.appendChild(tr); t.appendChild(el("p", "sub", c.why)); head.appendChild(t);
+  const s = el("div"); s.style.textAlign = "right";
+  s.appendChild(el("div", "size num", size(Math.max(0, c.total))));
+  s.appendChild(el("div", "dim", c.count + "개" + (c.items.length ? (open[c.id] ? " · 접기" : " · 펼치기") : "")));
+  head.appendChild(s);
+  head.onclick = () => { if (c.items.length) { open[c.id] = !open[c.id]; draw(); } };
+  card.appendChild(head);
+  if (!c.items.length) { card.appendChild(el("p", "empty", "기준에 맞는 것이 없어요.")); return card; }
+  if (!open[c.id]) return card;
+
+  if (c.id === "dup") {
+    const b = el("button", "", "묶음마다 가장 오래된 것 하나만 남기고 고르기"); b.style.marginTop = "12px";
+    b.onclick = () => { let g = 0; c.items.forEach(i => { if (i.group !== g) { g = i.group; picked.delete(i.path); } else picked.add(i.path); }); draw(); };
+    card.appendChild(b);
+  }
+  const list = el("div", "items"), counts = groupSizes(c);
+  let last = 0, n = 0;
+  for (const it of c.items) {
+    if (c.id === "dup" && it.group !== last) { last = it.group; n++; list.appendChild(el("div", "group", "묶음 " + n + " · 같은 파일 " + counts[it.group] + "개 · 각 " + size(it.size))); }
+    const r = el("label", "item"), cb = el("input"); cb.type = "checkbox"; cb.checked = picked.has(it.path);
+    cb.onchange = () => {
+      if (cb.checked && c.id === "dup") {
+        const left = c.items.filter(x => x.group === it.group && x.path !== it.path && !picked.has(x.path)).length;
+        if (!left) { cb.checked = false; toast("같은 파일 묶음에서는 하나를 꼭 남겨야 해요"); return; }
+      }
+      cb.checked ? picked.add(it.path) : picked.delete(it.path); draw();
+    };
+    r.appendChild(cb);
+    const g = el("div", "grow");
+    g.appendChild(el("div", "name", it.note ? it.note : base(it.path)));
+    const p = el("div", "path dim"); p.appendChild(el("bdi", "", it.note ? it.path : dir(it.path))); g.appendChild(p);
+    r.appendChild(g);
+    r.appendChild(el("span", "dim num", ago(it.mod)));
+    r.appendChild(el("b", "num", size(it.size)));
+    const o = el("button", "link", "위치"); o.onclick = e => { e.preventDefault(); api("reveal", { path: it.path }); };
+    r.appendChild(o);
+    list.appendChild(r);
+  }
+  card.appendChild(list);
+  if (c.more) card.appendChild(el("p", "dim", "이 밖에 " + c.more + "개가 더 있어요. 지우고 다시 검사하면 이어서 나와요."));
+  return card;
+}
+function chosen() {
+  let total = 0, bin = 0, now = 0; const seen = new Set();
+  for (const c of result ? result.categories : []) for (const i of c.items) {
+    if (!picked.has(i.path) || seen.has(i.path)) continue;
+    seen.add(i.path); total += i.size; c.mode === "recycle" ? bin++ : now++;
+  }
+  return { total, bin, now, paths: [...seen] };
+}
+function bar() {
+  const c = chosen();
+  $("bar").style.display = c.paths.length ? "block" : "none";
+  $("selText").textContent = "고른 것 " + c.paths.length + "개 · " + size(c.total);
+  $("selSub").textContent = [c.bin ? "휴지통으로 " + c.bin + "개" : "", c.now ? "바로 삭제 " + c.now + "개" : ""].filter(Boolean).join(" · ");
+}
+$("del").onclick = async () => {
+  const c = chosen(); if (!c.paths.length) return;
+  const lines = [];
+  if (c.bin) lines.push("내 파일 " + c.bin + "개는 휴지통으로 가요. 휴지통을 비우기 전까지 되살릴 수 있어요.");
+  if (c.now) lines.push("임시 파일·캐시 " + c.now + "개는 바로 지워져요. 되살릴 수 없지만 지워도 문제없는 것들이에요.");
+  if (c.bin) lines.push("자리는 휴지통을 비워야 실제로 생겨요.");
+  if (!await ask(size(c.total) + "를 정리할까요?", lines, "지우기", true)) return;
+  try {
+    $("del").disabled = true;
+    const r = await api("delete", { paths: c.paths });
+    $("del").disabled = false;
+    if (r.error) { toast(r.error); return; }
+    $("doneCard").hidden = false; $("doneSize").textContent = size(r.freed);
+    $("doneText").textContent = r.deleted + "개를 정리했어요." + (r.skipped.length ? " 사용 중이거나 막혀 있는 " + r.skipped.length + "개는 건너뛰었어요." : "");
+    const s = await api("status"); if (s.result) { result = s.result; picked = new Set([...picked].filter(p => result.categories.some(k => k.items.some(i => i.path === p)))); r.skipped.forEach(p => picked.delete(p)); draw(); }
+    await overview(); window.scrollTo({ top: 0, behavior: "smooth" });
+  } catch (e) { $("del").disabled = false; toast(e.message); }
+};
+$("emptyBin").onclick = async () => {
+  if (!await ask("휴지통을 비울까요?", ["휴지통에 있는 것이 모두 완전히 지워져요.", "되살릴 수 없어요."], "비우기", true)) return;
+  try { const r = await api("emptybin", {}); toast(size(Math.max(0, r.freed)) + "가 생겼어요"); await overview(); } catch (e) { toast(e.message); }
+};
+
+setInterval(() => api("ping").catch(() => {}), 30000);
+addEventListener("pagehide", () => { fetch("/api/quit", { method: "POST", headers: { "X-Token": TOKEN }, keepalive: true }); });
+overview().then(() => api("status")).then(s => { if (s.scanning) { $("scan").disabled = true; $("cancel").hidden = false; $("prog").hidden = false; poll(); } }).catch(e => toast(e.message));
+</script>
+</body>
+</html>
