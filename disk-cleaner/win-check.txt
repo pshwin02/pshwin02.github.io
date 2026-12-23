@@ -1,0 +1,16 @@
+go: downloading golang.org/x/sys v0.28.0
+=== RUN   TestScanFollowsRules
+--- PASS: TestScanFollowsRules (1.04s)
+=== RUN   TestRulesRejectDangerousValues
+--- PASS: TestRulesRejectDangerousValues (0.00s)
+=== RUN   TestDeleteOnlyWhatScanFound
+--- PASS: TestDeleteOnlyWhatScanFound (1.12s)
+=== RUN   TestApiNeedsToken
+--- PASS: TestApiNeedsToken (0.81s)
+=== RUN   TestWindowsRecycleAndDrives
+    win_test.go:27: 휴지통: 2101253바이트, 3개
+    win_test.go:36: 드라이브: [{Name:C: Total:160939618304 Free:29667065856} {Name:D: Total:161059172352 Free:157239472128}]
+    win_test.go:41: 살펴볼 곳: {Home:C:\Users\runneradmin Downloads:C:\Users\runneradmin\Downloads User:[C:\Users\runneradmin\Downloads C:\Users\runneradmin\Desktop C:\Users\runneradmin\Documents C:\Users\runneradmin\Pictures C:\Users\runneradmin\Videos C:\Users\runneradmin\Music] Temp:[C:\Users\RUNNER~1\AppData\Local\Temp] Caches:[{Name:Edge 캐시 Path:C:\Users\runneradmin\AppData\Local\Microsoft\Edge\User Data\Default\Cache} {Name:Edge 캐시 Path:C:\Users\runneradmin\AppData\Local\Microsoft\Edge\User Data\Default\Code Cache}]}
+--- PASS: TestWindowsRecycleAndDrives (0.08s)
+PASS
+ok  	diskcleaner	3.080s
