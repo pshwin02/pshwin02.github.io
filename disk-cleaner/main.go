@@ -174,6 +174,20 @@ func (a *app) remove(paths []string) deleteReply {
 			}
 		}
 	}
+	// 묶음에 하나만 남았으면, 그 마지막 하나는 "같은 파일"이라는 이유로는 더 지울 수 없게 해요.
+	elsewhere := map[string]bool{}
+	for _, c := range a.result.Categories {
+		if c.ID != "dup" {
+			for _, it := range c.Items {
+				elsewhere[it.Path] = true
+			}
+		}
+	}
+	for p, g := range a.groups {
+		if a.groupN[g] < 2 && !elsewhere[p] {
+			delete(a.allowed, p)
+		}
+	}
 	// 화면에 보여 줄 결과에서도 지운 것을 빼요.
 	for ci := range a.result.Categories {
 		c := &a.result.Categories[ci]
