@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>현장 기성 장부</title>
+<meta name="claude:search" content="건설 현장에서 쓰는 작업일보와 기성 장부. 각 팀이 톡이나 사진으로 보낸 작업 내용과 물량을 읽어 작업일보에 적고, 계약내역의 누계 물량을 쌓아서, 기간을 정하면 기성내역서를 엑셀로 내려받는다. 남색 글씨에 주황색 버튼이 있는 표 중심 화면. 공사 일보, 기성 청구, 물량 관리 도구.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f9,#11151b);--card:light-dark(#fff,#1a2029);--ink:light-dark(#15233b,#e8edf5);--sub:light-dark(#566278,#a4afc2);--line:light-dark(#d8dee8,#2d3644);--soft:light-dark(#eef1f6,#222a36);--acc:light-dark(#d9480f,#ff8a4c);--on:light-dark(#fff,#16110d);--ok:light-dark(#18794e,#5fd3a0);--bad:light-dark(#c92a2a,#ff8787);--badbg:light-dark(#fff0f0,#3b1c1c);--warnbg:light-dark(#fff4e0,#3a2c12)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h1{font-size:22px}h2{font-size:19px}h3{font-size:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top{max-width:1200px;margin:0 auto;padding:10px 16px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.top .s{flex:1 1 160px}
+nav{max-width:1200px;margin:0 auto;padding:0 8px;display:flex;overflow-x:auto}
+nav button{border:0;background:none;min-height:48px;padding:0 16px;font-weight:600;color:var(--sub);border-bottom:3px solid transparent;white-space:nowrap}
+nav button[aria-current=page]{color:var(--ink);border-color:var(--acc)}
+main{max-width:1200px;margin:0 auto;padding:18px 16px 80px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px}
+.s{color:var(--sub);font-size:14px}
+.b{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-weight:600}
+.b.k{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.b.x{color:var(--bad)}
+.b:disabled{opacity:.5;cursor:default}
+.act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grow{flex:1 1 0}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px;font-size:16px}
+textarea{min-height:120px;resize:vertical}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}.f .w{grid-column:1/-1}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+th{background:var(--soft);font-weight:600;white-space:nowrap;position:sticky;top:0}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tr.sum td{font-weight:700;background:var(--soft)}
+tr.over td{background:var(--badbg)}
+td input,td select{min-height:40px;padding:6px 8px;font-size:15px}
+td .mini{border:0;background:none;color:var(--acc);font-weight:600;min-height:40px;padding:0 6px}
+.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px;background:var(--soft)}
+.tag.bad{background:var(--badbg);color:var(--bad)}
+.note{background:var(--warnbg);border-radius:8px;padding:10px 12px;font-size:14px}
+.note.bad{background:var(--badbg);color:var(--bad)}
+.empty{background:var(--soft);border-radius:10px;padding:18px;color:var(--sub)}
+.empty b{color:var(--ink);display:block}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.kpi div{background:var(--soft);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.draft{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:10px;background:var(--bg)}
+dialog{border:0;border-radius:14px;padding:20px;width:min(560px,calc(100vw - 24px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(8,14,24,.6)}
+dialog form{display:grid;gap:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;max-width:92%;z-index:9}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>현장 기성 장부</h1><span class="s" id="state">불러오는 중…</span></div>
+  <nav id="nav" aria-label="화면">
+    <button data-tab="in">받기</button><button data-tab="day">작업일보</button><button data-tab="stat">현황</button><button data-tab="items">계약내역</button><button data-tab="pay">기성</button>
+  </nav>
+</header>
+<main id="view"></main>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+"use strict";
+// ---------- 작은 도구 ----------
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>ymd(new Date());
+const addDays=(s,n)=>{const d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return ymd(d)};
+const isDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"")&&!isNaN(new Date(s+"T00:00:00"));
+const num=v=>{if(typeof v==="number")return isFinite(v)?v:0;const t=String(v??"").replace(/[,\s원]/g,"");const m=t.match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):0};
+const q=n=>(Math.round(n*1000)/1000).toLocaleString("ko-KR",{maximumFractionDigits:3});
+const won=n=>Math.round(n).toLocaleString("ko-KR");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,4000)}
+
+// ---------- 자료 ----------
+let db=null,sample=null,downloads=null,canImg=false,loaded=false,dbErr="";
+let I={},G={},R={},site={name:"",client:"",company:""};
+const S={tab:"in",text:"",inDate:"",drafts:[],day:"",from:"",to:"",team:"",paste:""};
+let photos=[],busy=false,dirty=false;
+
+const items=()=>Object.values(I).sort((a,b)=>(a.ord||0)-(b.ord||0));
+const logs=()=>Object.values(G).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.at||0)-(b.at||0));
+const rounds=()=>Object.values(R).sort((a,b)=>a.no-b.no);
+const teams=()=>[...new Set([...items().map(i=>i.team),...logs().map(l=>l.team)].filter(Boolean))];
+
+/** 기간 안에 그 품목을 얼마나 했는지. from, to 는 비워 두면 끝없이. */
+function done(id,from,to){let s=0;for(const l of Object.values(G)){if(from&&l.date<from)continue;if(to&&l.date>to)continue;for(const x of l.lines||[])if(x.item===id)s+=num(x.qty)}return Math.round(s*1000)/1000}
+/** 기성 계산: 전회(시작일 전), 금회(기간 안), 누계 */
+function statement(from,to,team){
+  const rows=items().filter(i=>!team||i.team===team).map(i=>{
+    const prev=from?done(i.id,"",addDays(from,-1)):0,cur=done(i.id,from,to),cum=Math.round((prev+cur)*1000)/1000,p=num(i.price);
+    return{i,prev,cur,cum,left:Math.round((num(i.qty)-cum)*1000)/1000,cA:Math.round(num(i.qty)*p),prevA:Math.round(prev*p),curA:Math.round(cur*p),cumA:Math.round(cum*p),over:cum>num(i.qty)+1e-9};
+  });
+  const t={cA:0,prevA:0,curA:0,cumA:0};rows.forEach(r=>{t.cA+=r.cA;t.prevA+=r.prevA;t.curA+=r.curA;t.cumA+=r.cumA});
+  return{rows,t};
+}
+/** 기간 안에서 계약내역과 못 이은 물량 */
+function loose(from,to){const o=[];for(const l of logs()){if(from&&l.date<from)continue;if(to&&l.date>to)continue;for(const x of l.lines||[])if(!x.item||!I[x.item])o.push({l,x})}return o}
+
+async function put(col,o,map){if(!db){toast("저장할 수 없는 화면이에요");return false}
+  try{const x=JSON.parse(JSON.stringify(o));delete x.id;await db.doc(col+"/"+o.id).set(x);map[o.id]={...x,id:o.id};return true}catch(e){toast("저장하지 못했어요. 잠시 뒤 다시 해 주세요.");return false}}
+async function del(col,id,map){if(!db)return false;try{await db.doc(col+"/"+id).delete();delete map[id];return true}catch(e){toast("지우지 못했어요");return false}}
+
+// ---------- 화면 틀 ----------
+function render(){
+  const a=document.activeElement;
+  if(a&&$("#view").contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){dirty=true;return}
+  dirty=false;draw();
+}
+function draw(){
+  document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));
+  $("#state").textContent=dbErr||(!loaded?"불러오는 중…":(site.name||"공사명을 계약내역에서 적어 주세요")+" · 품목 "+items().length+"개 · 일보 "+logs().length+"건");
+  $("#view").innerHTML=({in:vIn,day:vDay,stat:vStat,items:vItems,pay:vPay}[S.tab])();
+}
+$("#nav").onclick=e=>{const b=e.target.closest("button");if(b){S.tab=b.dataset.tab;draw();scrollTo(0,0)}};
+$("#view").addEventListener("focusout",()=>setTimeout(()=>{if(dirty)render()},0));
+const teamOpts=(v)=>`<option value="">팀 고르기</option>`+teams().map(t=>`<option${t===v?" selected":""}>${esc(t)}</option>`).join("")+(v&&!teams().includes(v)?`<option selected>${esc(v)}</option>`:"");
+
+// ---------- 받기 ----------
+function itemOpts(team,v){
+  const mine=items().filter(i=>!team||i.team===team),rest=items().filter(i=>team&&i.team!==team);
+  const o=i=>`<option value="${esc(i.id)}"${i.id===v?" selected":""}>${esc(i.name+(i.spec?" "+i.spec:"")+" ("+i.unit+")")}</option>`;
+  return `<option value="">내역에 없음</option>`+mine.map(o).join("")+(rest.length?`<optgroup label="다른 팀 내역">${rest.map(o).join("")}</optgroup>`:"");
+}
+function vIn(){
+  const recent=logs().slice(-8).reverse();
+  return `<section class="card">
+  <h2>팀에서 온 내용 넣기</h2>
+  <p class="s">톡 내용을 붙여 넣거나 작업일지 사진을 고르세요. 읽은 결과는 아래에서 고친 뒤에 저장돼요.</p>
+  <div class="f">
+    <label class="w">톡 내용<textarea id="inText" placeholder="예) 철근팀 오늘 8명. 3층 슬래브 배근 완료. HD13 2.4톤, HD16 1.1톤">${esc(S.text)}</textarea></label>
+    <label>날짜 (내용에 날짜가 없을 때)<input type="date" id="inDate" value="${esc(S.inDate||today())}"></label>
+    <label>사진 ${canImg?"":"(이 화면에서는 사진을 읽을 수 없어요)"}<input type="file" id="inPhoto" accept="image/*" multiple ${canImg?"":"disabled"}></label>
+  </div>
+  <div class="act"><button class="b k" data-a="read" ${busy||!sample?"disabled":""}>${busy?"읽는 중…":"읽기"}</button><button class="b" data-a="blank">직접 적기</button>
+  <span class="s">${sample?(photos.length?"사진 "+photos.length+"장 골랐어요":""):"AI 읽기를 쓸 수 없는 화면이에요. 직접 적기는 돼요."}</span></div>
+  </section>
+  ${S.drafts.length?`<section class="card"><h2>확인하고 저장</h2>${S.drafts.map(draftHtml).join("")}</section>`:""}
+  <section class="card"><h2>최근에 저장한 것</h2>${recent.length?`<div class="tw"><table><thead><tr><th>날짜</th><th>팀</th><th class="n">인원</th><th>작업 내용</th><th>물량</th><th></th></tr></thead><tbody>${recent.map(l=>`<tr><td>${esc(l.date)}</td><td>${esc(l.team)}</td><td class="n">${q(num(l.people))}</td><td>${esc(l.work)}</td><td>${(l.lines||[]).map(x=>esc((I[x.item]?.name||x.name||"?")+" "+q(num(x.qty))+(I[x.item]?.unit||x.unit||""))+(I[x.item]?"":` <span class="tag bad">내역 없음</span>`)).join("<br>")}</td><td><button class="mini" data-a="editlog" data-id="${esc(l.id)}">고치기</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty"><b>아직 저장한 일보가 없어요.</b>위에 톡 내용을 넣고 읽기를 눌러 보세요.</div>`}</section>`;
+}
+function draftHtml(d,k){
+  return `<div class="draft" data-k="${k}">
+  <div class="f">
+    <label>날짜<input type="date" data-f="date" value="${esc(d.date)}"></label>
+    <label>팀<input data-f="team" list="teamList" value="${esc(d.team)}" placeholder="팀 이름"></label>
+    <label>인원<input data-f="people" inputmode="decimal" value="${esc(d.people)}"></label>
+    <label class="w">작업 내용<input data-f="work" value="${esc(d.work)}"></label>
+  </div>
+  <div class="tw"><table><thead><tr><th style="min-width:220px">계약내역 품목</th><th class="n" style="width:110px">수량</th><th>보낸 내용 그대로</th><th></th></tr></thead><tbody>
+  ${d.lines.map((x,j)=>`<tr data-j="${j}"><td><select data-f="item" aria-label="품목">${itemOpts(d.team,x.item)}</select></td><td><input data-f="qty" inputmode="decimal" value="${esc(x.qty)}" aria-label="수량"></td><td class="s">${esc(x.raw||x.name||"")}</td><td><button class="mini" data-a="rmline">빼기</button></td></tr>`).join("")||`<tr><td colspan="4" class="s">물량이 없어요. 인원과 작업 내용만 저장돼요.</td></tr>`}
+  </tbody></table></div>
+  ${d.lines.some(x=>!x.item)?`<p class="note">‘내역에 없음’인 물량은 일보에는 남지만 기성에는 안 들어가요. 품목을 골라 주세요.</p>`:""}
+  <div class="act"><button class="b" data-a="addline">물량 줄 추가</button><span class="grow"></span><button class="b x" data-a="drop">버리기</button><button class="b k" data-a="save">저장</button></div>
+  <datalist id="teamList">${teams().map(t=>`<option value="${esc(t)}">`).join("")}</datalist>
+  </div>`;
+}
+const PROMPT=()=>`건설 현장 관리자가 각 팀에게서 받은 작업 보고(톡 글이나 작업일지 사진)를 읽고, 아래 형식의 JSON 하나로만 답해.
+오늘은 ${today()}. 보고에 날짜가 없으면 "${S.inDate||today()}"를 써. 날짜는 YYYY-MM-DD.
+팀이 여럿이면 팀마다 entries에 하나씩 넣어. 같은 팀이 여러 날을 보고했으면 날마다 하나씩.
+{"entries":[{"date":"","team":"","people":0,"work":"작업 내용을 한 줄로","lines":[{"item":"계약내역 id 또는 빈 글자","name":"보고에 적힌 품목 이름","qty":0,"unit":"","raw":"보고에 적힌 그 부분 그대로"}]}]}
+규칙:
+- 보고에 없는 수량은 절대 지어내지 마. 수량이 안 적힌 작업은 lines에 넣지 말고 work에만 적어.
+- item은 아래 계약내역에서 팀, 이름, 규격, 단위가 맞는 것의 id만 써. 확실하지 않으면 빈 글자로 둬.
+- 단위가 계약내역과 다르면(예: kg과 톤) 계약내역 단위로 바꿔서 qty에 넣고, raw에는 원래 글을 남겨.
+- 팀 이름은 아래 팀 목록에 비슷한 것이 있으면 그 이름으로 써.
+팀 목록: ${teams().join(", ")||"(아직 없음)"}
+계약내역 (id | 팀 | 이름 | 규격 | 단위):
+${items().slice(0,600).map(i=>[i.id,i.team,i.name,i.spec,i.unit].join(" | ")).join("\n")||"(아직 없음)"}
+
+보고 내용:
+${S.text||"(글 없음. 사진을 읽어 줘.)"}`;
+function cleanEntry(e){
+  const lines=(Array.isArray(e?.lines)?e.lines:[]).map(x=>({item:I[x?.item]?x.item:"",name:String(x?.name||""),qty:num(x?.qty),unit:String(x?.unit||""),raw:String(x?.raw||"")})).filter(x=>x.qty>0);
+  return{id:"",date:isDate(e?.date)?e.date:(S.inDate||today()),team:String(e?.team||"").trim(),people:num(e?.people)||"",work:String(e?.work||"").trim(),lines,src:photos.length?"사진":"톡"};
+}
+async function readIn(){
+  if(!sample||busy)return;
+  if(!S.text.trim()&&!photos.length){toast("톡 내용을 넣거나 사진을 골라 주세요");return}
+  busy=true;draw();
+  try{
+    const o=await sample.json(PROMPT(),photos.length?{images:photos,cache:false}:{cache:false});
+    const list=(Array.isArray(o?.entries)?o.entries:[]).map(cleanEntry).filter(e=>e.team||e.work||e.lines.length);
+    if(!list.length)toast("읽을 내용을 찾지 못했어요. 직접 적어 주세요.");
+    else{S.drafts.push(...list);S.text="";photos=[];toast(list.length+"건을 읽었어요. 확인하고 저장하세요.")}
+  }catch(e){toast(e?.code==="rate_limited"?"잠시 뒤에 다시 해 주세요":e?.code==="not_granted"?"AI 읽기를 허용하지 않았어요":"읽지 못했어요. 직접 적기를 써 주세요.")}
+  busy=false;draw();
+}
+async function saveDraft(k){
+  const d=S.drafts[k];
+  if(!isDate(d.date)){toast("날짜를 넣어 주세요");return}
+  if(!d.team.trim()){toast("팀 이름을 넣어 주세요");return}
+  const lines=d.lines.filter(x=>num(x.qty)>0).map(x=>({item:x.item||"",name:I[x.item]?.name||x.name||"",unit:I[x.item]?.unit||x.unit||"",qty:num(x.qty),raw:x.raw||""}));
+  if(!lines.length&&!d.work.trim()&&!num(d.people)){toast("적은 내용이 없어요");return}
+  const o={id:d.id||uid(),date:d.date,team:d.team.trim(),people:num(d.people),work:d.work.trim(),lines,src:d.src||"직접",at:G[d.id]?.at||Date.now()};
+  if(await put("logs",o,G)){S.drafts.splice(k,1);S.day=o.date;snap();toast("작업일보에 적었어요");draw()}
+}
+
+// ---------- 작업일보 ----------
+function vDay(){
+  const all=logs(),day=S.day||(all.length?all[all.length-1].date:today()),list=all.filter(l=>l.date===day);
+  const ppl=list.reduce((s,l)=>s+num(l.people),0);
+  return `<section class="card">
+  <div class="act"><h2 class="grow">작업일보</h2><button class="b" data-a="dayprev" aria-label="전날">‹</button><input type="date" id="dayPick" value="${esc(day)}" style="width:auto"><button class="b" data-a="daynext" aria-label="다음 날">›</button>
+  <button class="b k" data-a="dayxlsx" ${list.length&&downloads?"":"disabled"}>엑셀로 받기</button></div>
+  ${list.length?`<div class="kpi"><div><span class="s">출력 인원</span><b>${q(ppl)}명</b></div><div><span class="s">보고한 팀</span><b>${new Set(list.map(l=>l.team)).size}팀</b></div></div>
+  <div class="tw"><table><thead><tr><th>팀</th><th class="n">인원</th><th>작업 내용</th><th>품목</th><th>단위</th><th class="n">금일</th><th class="n">누계</th><th class="n">계약</th><th></th></tr></thead><tbody>
+  ${list.map(l=>{const ls=l.lines?.length?l.lines:[null];return ls.map((x,j)=>{const it=x&&I[x.item];return `<tr${it&&done(it.id,"",day)>num(it.qty)+1e-9?' class="over"':""}>${j?"":`<td rowspan="${ls.length}"><b>${esc(l.team)}</b></td><td class="n" rowspan="${ls.length}">${q(num(l.people))}</td><td rowspan="${ls.length}">${esc(l.work)}</td>`}
+  <td>${x?esc(it?it.name+(it.spec?" "+it.spec:""):x.name||"?")+(it?"":` <span class="tag bad">내역 없음</span>`):""}</td><td>${x?esc(it?.unit||x.unit):""}</td><td class="n">${x?q(num(x.qty)):""}</td><td class="n">${it?q(done(it.id,"",day)):""}</td><td class="n">${it?q(num(it.qty)):""}</td>${j?"":`<td rowspan="${ls.length}"><button class="mini" data-a="editlog" data-id="${esc(l.id)}">고치기</button></td>`}</tr>`}).join("")}).join("")}
+  </tbody></table></div>
+  <p class="s">빨간 줄은 누계가 계약 수량을 넘은 품목이에요.</p>`:`<div class="empty"><b>${esc(day)}에 적힌 일보가 없어요.</b>‘받기’에서 팀이 보낸 내용을 넣어 주세요.</div>`}
+  </section>`;
+}
+function dayRows(day){
+  const rows=[["팀","인원","작업 내용","품목","규격","단위","금일","누계","계약수량"]];
+  for(const l of logs().filter(l=>l.date===day)){const ls=l.lines?.length?l.lines:[null];ls.forEach((x,j)=>{const it=x&&I[x.item];rows.push([j?"":l.team,j?"":num(l.people),j?"":l.work,x?(it?.name||x.name||""):"",it?.spec||"",x?(it?.unit||x.unit||""):"",x?num(x.qty):"",it?done(it.id,"",day):"",it?num(it.qty):""])})}
+  return rows;
+}
+
+// ---------- 현황: 공정률, 집행률, 추가공사 후보 ----------
+/** 추가공사 후보: 계약내역에 없는 작업(이름·단위별로 모음)과 계약 수량을 넘긴 품목 */
+function extras(){
+  const m=new Map();
+  for(const{l,x}of loose("","")){const k=l.team+"|"+(x.name||x.raw||"?")+"|"+(x.unit||"");const o=m.get(k)||{team:l.team,name:x.name||x.raw||"?",unit:x.unit||"",qty:0,first:l.date,last:l.date,n:0};
+    o.qty+=num(x.qty);o.n++;if(l.date<o.first)o.first=l.date;if(l.date>o.last)o.last=l.date;m.set(k,o)}
+  const over=statement("","","").rows.filter(r=>r.over).map(r=>({i:r.i,ex:-r.left,exA:Math.round(-r.left*num(r.i.price))}));
+  return{none:[...m.values()],over};
+}
+function vStat(){
+  const all=statement("","","").t,ts=[...new Set(items().map(i=>i.team))],ex=extras();
+  const pct=(a,b)=>b?(a/b*100).toFixed(1):"0.0",bar=p=>`<div style="height:8px;background:var(--soft);border-radius:99px;overflow:hidden;min-width:80px"><div style="height:100%;width:${Math.min(100,p)}%;background:${p>100?"var(--bad)":"var(--acc)"}"></div></div>`;
+  if(!items().length)return `<section class="card"><div class="empty"><b>계약내역이 없어요.</b>‘계약내역’에서 품목을 넣으면 공정률이 나와요.</div></section>`;
+  return `<section class="card"><h2>전체 집행 진척</h2>
+  <div class="kpi"><div><span class="s">계약 금액</span><b>${won(all.cA)}</b></div><div><span class="s">집행(누계) 금액</span><b>${won(all.cumA)}</b></div><div><span class="s">남은 금액</span><b>${won(all.cA-all.cumA)}</b></div><div><span class="s">집행 진척률</span><b>${pct(all.cumA,all.cA)}%</b></div></div>
+  <p class="s">집행 진척률 = 누계 물량 × 단가의 합 ÷ 계약 금액. 물량은 작업일보에 적힌 것만 셉니다.</p></section>
+  <section class="card"><h2>팀별 공정률</h2><div class="tw"><table><thead><tr><th>팀</th><th class="n">계약 금액</th><th class="n">누계 금액</th><th class="n">공정률</th><th style="width:30%"></th></tr></thead><tbody>
+  ${ts.map(t=>{const s=statement("","",t).t,p=+pct(s.cumA,s.cA);return `<tr><td><b>${esc(t)}</b></td><td class="n">${won(s.cA)}</td><td class="n">${won(s.cumA)}</td><td class="n">${p.toFixed(1)}%</td><td>${bar(p)}</td></tr>`}).join("")}
+  <tr class="sum"><td>전체</td><td class="n">${won(all.cA)}</td><td class="n">${won(all.cumA)}</td><td class="n">${pct(all.cumA,all.cA)}%</td><td>${bar(+pct(all.cumA,all.cA))}</td></tr></tbody></table></div></section>
+  <section class="card"><h2>품목별 공정률</h2><div class="tw"><table><thead><tr><th>팀</th><th>품목</th><th>단위</th><th class="n">계약</th><th class="n">누계</th><th class="n">공정률</th><th style="width:22%"></th></tr></thead><tbody>
+  ${statement("","","").rows.map(r=>{const p=num(r.i.qty)?r.cum/num(r.i.qty)*100:0;return `<tr${r.over?' class="over"':""}><td>${esc(r.i.team)}</td><td>${esc(r.i.name+(r.i.spec?" "+r.i.spec:""))}</td><td>${esc(r.i.unit)}</td><td class="n">${q(num(r.i.qty))}</td><td class="n">${q(r.cum)}</td><td class="n">${p.toFixed(1)}%</td><td>${bar(p)}</td></tr>`}).join("")}</tbody></table></div></section>
+  <section class="card"><div class="act"><h2 class="grow">추가공사 후보</h2><button class="b" data-a="exxlsx" ${downloads&&(ex.none.length||ex.over.length)?"":"disabled"}>엑셀로 받기</button></div>
+  <p class="s">계약내역에 없는 작업과, 계약 수량을 넘긴 품목이에요. 추가공사인지 단순 입력 실수인지는 직접 판단해야 해요.</p>
+  ${ex.over.length?`<h3>계약 수량 초과</h3><div class="tw"><table><thead><tr><th>팀</th><th>품목</th><th>단위</th><th class="n">계약</th><th class="n">초과 수량</th><th class="n">초과 금액</th></tr></thead><tbody>${ex.over.map(o=>`<tr class="over"><td>${esc(o.i.team)}</td><td>${esc(o.i.name+(o.i.spec?" "+o.i.spec:""))}</td><td>${esc(o.i.unit)}</td><td class="n">${q(num(o.i.qty))}</td><td class="n">${q(o.ex)}</td><td class="n">${won(o.exA)}</td></tr>`).join("")}</tbody></table></div>`:""}
+  ${ex.none.length?`<h3>계약내역에 없는 작업</h3><div class="tw"><table><thead><tr><th>팀</th><th>작업</th><th>단위</th><th class="n">수량 합</th><th>기간</th><th class="n">보고 횟수</th></tr></thead><tbody>${ex.none.map(o=>`<tr><td>${esc(o.team)}</td><td>${esc(o.name)}</td><td>${esc(o.unit)}</td><td class="n">${q(o.qty)}</td><td>${esc(o.first===o.last?o.first:o.first+" ~ "+o.last)}</td><td class="n">${o.n}</td></tr>`).join("")}</tbody></table></div>`:""}
+  ${ex.over.length||ex.none.length?"":`<div class="empty"><b>지금은 후보가 없어요.</b></div>`}</section>`;
+}
+
+// ---------- 계약내역 ----------
+function vItems(){
+  const st=statement("","",S.team),ts=teams();
+  return `<section class="card"><h2>공사 정보</h2><div class="f">
+    <label>공사명<input id="siteName" value="${esc(site.name)}"></label><label>발주처·원청<input id="siteClient" value="${esc(site.client)}"></label><label>우리 회사<input id="siteCompany" value="${esc(site.company)}"></label></div>
+    <div class="act"><button class="b" data-a="savesite">공사 정보 저장</button></div></section>
+  <section class="card">
+  <div class="act"><h2 class="grow">계약내역</h2><select id="teamPick" style="width:auto" aria-label="팀">${`<option value="">모든 팀</option>`+ts.map(t=>`<option${t===S.team?" selected":""}>${esc(t)}</option>`).join("")}</select><button class="b k" data-a="newitem">품목 추가</button></div>
+  ${st.rows.length?`<div class="kpi"><div><span class="s">계약 금액</span><b>${won(st.t.cA)}원</b></div><div><span class="s">누계 금액</span><b>${won(st.t.cumA)}원</b></div><div><span class="s">진행률</span><b>${st.t.cA?(st.t.cumA/st.t.cA*100).toFixed(1):"0"}%</b></div></div>
+  <div class="tw"><table><thead><tr><th>팀</th><th>품목</th><th>규격</th><th>단위</th><th class="n">계약수량</th><th class="n">단가</th><th class="n">금액</th><th class="n">누계</th><th class="n">잔량</th><th></th></tr></thead><tbody>
+  ${st.rows.map(r=>`<tr${r.over?' class="over"':""}><td>${esc(r.i.team)}</td><td>${esc(r.i.name)}</td><td>${esc(r.i.spec)}</td><td>${esc(r.i.unit)}</td><td class="n">${q(num(r.i.qty))}</td><td class="n">${won(num(r.i.price))}</td><td class="n">${won(r.cA)}</td><td class="n">${q(r.cum)}</td><td class="n">${q(r.left)}</td><td><button class="mini" data-a="edititem" data-id="${esc(r.i.id)}">고치기</button></td></tr>`).join("")}
+  <tr class="sum"><td colspan="6">합계</td><td class="n">${won(st.t.cA)}</td><td colspan="3"></td></tr></tbody></table></div>`
+  :`<div class="empty"><b>계약내역이 비어 있어요.</b>아래에 엑셀 내역서를 넣거나 ‘품목 추가’로 하나씩 적어 주세요.</div>`}
+  </section>
+  <section class="card"><h2>엑셀 내역서에서 가져오기</h2>
+  <p class="s">엑셀 파일을 고르거나, 엑셀에서 칸을 복사해 아래에 붙여 넣으세요. 제목 줄에 품명, 규격, 단위, 수량, 단가가 있으면 알아서 찾아요. 팀(업체) 칸이 없으면 아래 ‘팀 이름’을 써요.</p>
+  <div class="f"><label>팀 이름 (칸이 없을 때)<input id="impTeam" list="teamList2" placeholder="예: 철근팀"></label><label>엑셀 파일<input type="file" id="impFile" accept=".xlsx,.xls,.csv"></label>
+  <label class="w">붙여 넣기<textarea id="impText" placeholder="품명	규격	단위	수량	단가">${esc(S.paste)}</textarea></label></div>
+  <datalist id="teamList2">${ts.map(t=>`<option value="${esc(t)}">`).join("")}</datalist>
+  <div class="act"><button class="b k" data-a="imptext">붙여 넣은 것 가져오기</button></div></section>`;
+}
+/** 표(줄의 배열)에서 계약 품목을 뽑아요. 돌려주는 것: {list, skipped} */
+function parseItems(rows,defTeam){
+  rows=rows.map(r=>(r||[]).map(c=>String(c??"").trim()));
+  const find=(r,re,not)=>r.findIndex(c=>re.test(c.replace(/\s/g,""))&&!(not&&not.test(c)));
+  let h=-1,col=null;
+  for(let i=0;i<Math.min(rows.length,20);i++){const r=rows[i],name=find(r,/품명|명칭|품목|공종|내역/);
+    if(name>=0&&(find(r,/단위/)>=0||find(r,/수량|물량/)>=0)){h=i;
+      col={name,spec:find(r,/규격|사양/),unit:find(r,/단위/),qty:find(r,/수량|물량/),price:find(r,/단가/),team:r.findIndex((c,j)=>j!==name&&/업체|팀|협력/.test(c))};break}}
+  if(!col){const n=Math.max(0,...rows.map(r=>r.length));col=n>=6?{team:0,name:1,spec:2,unit:3,qty:4,price:5}:n===5?{team:-1,name:0,spec:1,unit:2,qty:3,price:4}:{team:-1,name:0,spec:-1,unit:1,qty:2,price:3}}
+  const g=(r,k)=>col[k]>=0?(r[col[k]]||""):"";
+  const list=[];let skipped=0,section="";
+  for(let i=h+1;i<rows.length;i++){const r=rows[i];if(!r.some(Boolean))continue;
+    const name=g(r,"name"),unit=g(r,"unit"),qty=num(g(r,"qty")),price=num(g(r,"price"));
+    if(!name||/^(합계|소계|총계|계)$/.test(name.replace(/\s/g,""))){skipped++;continue}
+    if(!unit&&!qty&&!price){section=name;continue} // 공종 제목 줄
+    if(!unit||!qty){skipped++;continue}
+    list.push({team:g(r,"team")||defTeam||section||"",name,spec:g(r,"spec"),unit,qty,price});
+  }
+  return{list,skipped};
+}
+async function importRows(rows){
+  const defTeam=$("#impTeam")?.value.trim()||"";
+  const{list,skipped}=parseItems(rows,defTeam);
+  if(!list.length){toast("가져올 품목을 찾지 못했어요. 품명·단위·수량 칸이 있는지 봐 주세요.");return}
+  const noTeam=list.filter(x=>!x.team).length;
+  if(noTeam){toast("팀 이름이 없는 품목이 "+noTeam+"개 있어요. ‘팀 이름’ 칸을 채우고 다시 해 주세요.");return}
+  const sum=list.reduce((s,x)=>s+Math.round(x.qty*x.price),0);
+  ask(`품목 ${list.length}개를 가져올까요?`,`<p>금액 합계 ${won(sum)}원${skipped?` · 건너뛴 줄 ${skipped}개 (합계 줄이거나 단위·수량이 없는 줄)`:""}</p><p class="s">지금 있는 품목은 그대로 두고 뒤에 더해요.</p>`,"가져오기",async()=>{
+    let ord=Math.max(0,...items().map(i=>i.ord||0)),ok=0;
+    for(const x of list){if(await put("items",{id:uid(),ord:++ord,...x},I))ok++;else break}
+    S.paste="";snap();toast(ok+"개를 가져왔어요");draw();
+  });
+}
+function itemForm(id){
+  const i=I[id]||{team:S.team||"",name:"",spec:"",unit:"",qty:"",price:""};
+  form(id?"품목 고치기":"품목 추가",`<div class="f"><label>팀<input name="team" list="teamList3" value="${esc(i.team)}" required></label><label>품목<input name="name" value="${esc(i.name)}" required></label>
+  <label>규격<input name="spec" value="${esc(i.spec)}"></label><label>단위<input name="unit" value="${esc(i.unit)}" required></label>
+  <label>계약수량<input name="qty" inputmode="decimal" value="${esc(i.qty)}" required></label><label>단가 (원)<input name="price" inputmode="decimal" value="${esc(i.price)}"></label></div>
+  <datalist id="teamList3">${teams().map(t=>`<option value="${esc(t)}">`).join("")}</datalist>`,
+  async v=>{const o={id:id||uid(),ord:i.ord||Math.max(0,...items().map(x=>x.ord||0))+1,team:v.team.trim(),name:v.name.trim(),spec:v.spec.trim(),unit:v.unit.trim(),qty:num(v.qty),price:num(v.price)};
+    if(!o.team||!o.name||!o.unit||!(o.qty>0)){toast("팀, 품목, 단위, 수량을 넣어 주세요");return false}
+    return put("items",o,I)},
+  id?async()=>{const used=done(id,"","");if(used>0){toast("이미 일보에 "+q(used)+"만큼 적혀 있어서 지울 수 없어요");return false}return del("items",id,I)}:null);
+}
+
+// ---------- 기성 ----------
+function period(){
+  const rs=rounds(),all=logs(),last=rs[rs.length-1];
+  const from=isDate(S.from)?S.from:(last?addDays(last.to,1):(all[0]?.date||today()));
+  const to=isDate(S.to)?S.to:today();
+  return{from,to,no:(last?.no||0)+1};
+}
+function vPay(){
+  const{from,to,no}=period(),st=statement(from,to,S.team),lo=loose(from,to),over=st.rows.filter(r=>r.over),rs=rounds(),ts=teams();
+  const bad=to<from;
+  return `<section class="card">
+  <div class="act"><h2 class="grow">기성 내역</h2><select id="teamPick" style="width:auto" aria-label="팀">${`<option value="">모든 팀</option>`+ts.map(t=>`<option${t===S.team?" selected":""}>${esc(t)}</option>`).join("")}</select></div>
+  <div class="f"><label>금회 시작일<input type="date" id="payFrom" value="${esc(from)}"></label><label>금회 끝일<input type="date" id="payTo" value="${esc(to)}"></label></div>
+  <p class="s">시작일 전에 한 물량은 ‘전회’, 기간 안에 한 물량은 ‘금회’로 계산해요.</p>
+  ${bad?`<p class="note bad">끝일이 시작일보다 빨라요.</p>`:""}
+  ${lo.length?`<p class="note bad">이 기간에 계약내역과 못 이은 물량이 ${lo.length}건 있어요. 기성에 안 들어가요. ‘받기’나 ‘작업일보’에서 고치기를 눌러 품목을 골라 주세요. (${esc(lo.slice(0,3).map(o=>o.l.date+" "+o.l.team+" "+(o.x.name||o.x.raw||"?")).join(", "))}${lo.length>3?" …":""})</p>`:""}
+  ${over.length?`<p class="note bad">누계가 계약 수량을 넘은 품목이 ${over.length}개 있어요: ${esc(over.slice(0,4).map(r=>r.i.name).join(", "))}${over.length>4?" …":""}. 변경 계약이 필요한지 확인하세요.</p>`:""}
+  <div class="kpi"><div><span class="s">계약 금액</span><b>${won(st.t.cA)}</b></div><div><span class="s">전회 기성</span><b>${won(st.t.prevA)}</b></div><div><span class="s">금회 기성</span><b>${won(st.t.curA)}</b></div><div><span class="s">누계 기성</span><b>${won(st.t.cumA)}</b></div><div><span class="s">기성률</span><b>${st.t.cA?(st.t.cumA/st.t.cA*100).toFixed(1):"0"}%</b></div></div>
+  ${st.rows.length?`<div class="tw"><table><thead><tr><th>팀</th><th>품목</th><th>단위</th><th class="n">단가</th><th class="n">계약수량</th><th class="n">전회</th><th class="n">금회</th><th class="n">누계</th><th class="n">금회 금액</th><th class="n">누계 금액</th></tr></thead><tbody>
+  ${st.rows.map(r=>`<tr${r.over?' class="over"':""}><td>${esc(r.i.team)}</td><td>${esc(r.i.name+(r.i.spec?" "+r.i.spec:""))}</td><td>${esc(r.i.unit)}</td><td class="n">${won(num(r.i.price))}</td><td class="n">${q(num(r.i.qty))}</td><td class="n">${q(r.prev)}</td><td class="n"><b>${q(r.cur)}</b></td><td class="n">${q(r.cum)}</td><td class="n"><b>${won(r.curA)}</b></td><td class="n">${won(r.cumA)}</td></tr>`).join("")}
+  <tr class="sum"><td colspan="8">합계</td><td class="n">${won(st.t.curA)}</td><td class="n">${won(st.t.cumA)}</td></tr></tbody></table></div>`:`<div class="empty"><b>계약내역이 없어요.</b>‘계약내역’에서 품목을 먼저 넣어 주세요.</div>`}
+  <div class="act"><button class="b k" data-a="payxlsx" ${st.rows.length&&downloads&&!bad?"":"disabled"}>기성 서류 엑셀로 받기</button><button class="b" data-a="saveround" ${st.rows.length&&!bad?"":"disabled"}>${no}회차로 확정</button>
+  <span class="s">확정하면 다음 회차 시작일이 자동으로 이어져요.</span></div>
+  </section>
+  <section class="card"><h2>확정한 회차</h2>${rs.length?`<div class="tw"><table><thead><tr><th>회차</th><th>기간</th><th class="n">금회 기성</th><th></th></tr></thead><tbody>${rs.map(r=>`<tr><td>${r.no}회</td><td>${esc(r.from)} ~ ${esc(r.to)}</td><td class="n">${won(statement(r.from,r.to,"").t.curA)}</td><td><button class="mini" data-a="showround" data-id="${esc(r.id)}">보기</button><button class="mini" data-a="delround" data-id="${esc(r.id)}">지우기</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="s">아직 확정한 회차가 없어요.</p>`}</section>`;
+}
+function payBook(from,to,no){
+  const all=statement(from,to,""),ts=[...new Set(items().map(i=>i.team))];
+  const cover=[["기성 신청 총괄표"],[],["공사명",site.name],["발주처·원청",site.client],["신청 회사",site.company],["회차",no+"회"],["기성 기간",from+" ~ "+to],[],
+    ["구분","계약 금액","전회 기성","금회 기성","누계 기성","잔여 금액","기성률(%)"]];
+  for(const t of ts){const s=statement(from,to,t).t;cover.push([t,s.cA,s.prevA,s.curA,s.cumA,s.cA-s.cumA,s.cA?Math.round(s.cumA/s.cA*1000)/10:0])}
+  const s=all.t;cover.push(["합계",s.cA,s.prevA,s.curA,s.cumA,s.cA-s.cumA,s.cA?Math.round(s.cumA/s.cA*1000)/10:0],[],
+    ["금회 공급가액",s.curA],["부가세 (10%)",Math.round(s.curA*0.1)],["금회 청구 합계",s.curA+Math.round(s.curA*0.1)],[],["※ 부가세는 과세 공사 기준으로 계산했어요. 면세나 유보금이 있으면 고쳐 주세요."]);
+  const detail=[["팀","품목","규격","단위","단가","계약수량","계약금액","전회수량","전회금액","금회수량","금회금액","누계수량","누계금액","잔여수량"]];
+  all.rows.forEach(r=>detail.push([r.i.team,r.i.name,r.i.spec,r.i.unit,num(r.i.price),num(r.i.qty),r.cA,r.prev,r.prevA,r.cur,r.curA,r.cum,r.cumA,r.left]));
+  detail.push(["합계","","","","","",s.cA,"",s.prevA,"",s.curA,"",s.cumA,""]);
+  const daily=[["날짜","팀","인원","작업 내용","품목","규격","단위","수량"]];
+  for(const l of logs()){if(l.date<from||l.date>to)continue;const ls=l.lines?.length?l.lines:[null];ls.forEach((x,j)=>{const it=x&&I[x.item];daily.push([l.date,l.team,j?"":num(l.people),j?"":l.work,x?(it?.name||x.name||"")+(it?"":" (내역 없음)"):"",it?.spec||"",x?(it?.unit||x.unit||""):"",x?num(x.qty):""])})}
+  return[["총괄표",cover,[18,16,16,16,16,16,12]],["기성내역서",detail,[12,22,14,7,12,11,14,11,14,11,14,11,14,11]],["금회 작업일보",daily,[12,12,7,36,22,14,7,10]]];
+}
+async function saveXlsx(name,sheets){
+  if(!downloads){toast("이 화면에서는 파일을 받을 수 없어요");return}
+  if(!self.XLSX){toast("엑셀 만들기 도구를 불러오지 못했어요. 새로 고친 뒤 다시 해 주세요.");return}
+  const wb=XLSX.utils.book_new();
+  for(const[title,rows,widths]of sheets){const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=(widths||[]).map(w=>({wch:w}));
+    for(const k in ws)if(k[0]!=="!"&&ws[k].t==="n")ws[k].z="#,##0.###";
+    XLSX.utils.book_append_sheet(wb,ws,title)}
+  try{await downloads.save({filename:name,data:new Blob([XLSX.write(wb,{type:"array",bookType:"xlsx"})])});toast("파일을 받았어요")}
+  catch(e){if(e?.code!=="declined")toast(e?.code==="host_unavailable"?"이 앱에서는 저장이 안 돼요. 브라우저나 컴퓨터에서 열어 주세요.":"파일을 받지 못했어요")}
+}
+
+// ---------- 대화 상자 ----------
+function ask(title,html,yes,fn){
+  const d=$("#dlg");d.innerHTML=`<form method="dialog"><h2>${esc(title)}</h2>${html}<div class="act"><span class="grow"></span><button class="b" value="no">취소</button><button class="b k" value="yes">${esc(yes)}</button></div></form>`;
+  d.onclose=()=>{if(d.returnValue==="yes")fn()};d.returnValue="";d.showModal();
+}
+function form(title,html,onSave,onDel){
+  const d=$("#dlg");d.innerHTML=`<form><h2>${esc(title)}</h2>${html}<div class="act">${onDel?`<button type="button" class="b x" data-del>지우기</button>`:""}<span class="grow"></span><button type="button" class="b" data-no>취소</button><button class="b k">저장</button></div></form>`;
+  d.onclose=null;const f=d.querySelector("form");
+  f.onsubmit=async e=>{e.preventDefault();if(await onSave(Object.fromEntries(new FormData(f)))!==false){d.close();draw()}};
+  d.querySelector("[data-no]").onclick=()=>d.close();
+  if(onDel)d.querySelector("[data-del]").onclick=async()=>{if(await onDel()!==false){d.close();draw()}};
+  d.showModal();
+}
+
+// ---------- 누르고 적는 것 ----------
+$("#view").addEventListener("input",e=>{
+  const t=e.target,dr=t.closest(".draft");
+  if(dr){const d=S.drafts[+dr.dataset.k],tr=t.closest("tr[data-j]");if(tr)d.lines[+tr.dataset.j][t.dataset.f]=t.value;else if(t.dataset.f)d[t.dataset.f]=t.value}
+  else if(t.id==="inText")S.text=t.value;else if(t.id==="inDate")S.inDate=t.value;else if(t.id==="impText")S.paste=t.value;
+  snap();
+});
+$("#view").addEventListener("change",async e=>{
+  const t=e.target;
+  if(t.id==="inPhoto"){photos=[...t.files].slice(0,6);dirty=true;return}
+  if(t.id==="dayPick"&&isDate(t.value)){S.day=t.value;dirty=true}
+  if(t.id==="teamPick"){S.team=t.value;dirty=true}
+  if(t.id==="payFrom"){S.from=t.value;dirty=true}
+  if(t.id==="payTo"){S.to=t.value;dirty=true}
+  if(t.closest(".draft")&&(t.dataset.f==="team"||t.dataset.f==="item"))dirty=true;
+  if(t.id==="impFile"&&t.files[0]){
+    if(!self.XLSX){toast("엑셀 읽기 도구를 불러오지 못했어요. 붙여 넣기를 써 주세요.");return}
+    try{const wb=XLSX.read(await t.files[0].arrayBuffer());let best=[];for(const n of wb.SheetNames){const r=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:""});if(r.length>best.length)best=r}
+      importRows(best)}catch(err){toast("이 파일은 읽지 못했어요. 엑셀에서 복사해 붙여 넣어 주세요.")}
+    t.value="";
+  }
+  snap();if(dirty&&document.activeElement===t)t.blur();if(dirty)render();
+});
+$("#view").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,dr=b.closest(".draft"),k=dr?+dr.dataset.k:-1;
+  if(a==="read")return readIn();
+  if(a==="blank")S.drafts.push({id:"",date:S.inDate||today(),team:"",people:"",work:"",lines:[{item:"",name:"",qty:"",unit:"",raw:""}],src:"직접"});
+  if(a==="addline")S.drafts[k].lines.push({item:"",name:"",qty:"",unit:"",raw:""});
+  if(a==="rmline")S.drafts[k].lines.splice(+b.closest("tr").dataset.j,1);
+  if(a==="drop")S.drafts.splice(k,1);
+  if(a==="save")return saveDraft(k);
+  if(a==="editlog"){const l=G[b.dataset.id];if(!l)return;S.drafts.unshift({...JSON.parse(JSON.stringify(l)),people:l.people||"",lines:(l.lines||[]).map(x=>({...x}))});S.tab="in";scrollTo(0,0);
+    toast("고친 뒤 저장하세요. 통째로 없애려면 ‘이 일보 지우기’를 누르세요.")}
+  if(a==="dayprev"||a==="daynext"){const cur=$("#dayPick").value||today();S.day=addDays(cur,a==="dayprev"?-1:1)}
+  if(a==="dayxlsx"){const day=$("#dayPick").value;return saveXlsx("작업일보_"+day+".xlsx",[["작업일보",[["작업일보"],["공사명",site.name],["날짜",day],[],...dayRows(day)],[12,7,36,22,14,7,10,10,10]]])}
+  if(a==="exxlsx"){const ex=extras();return saveXlsx("추가공사후보_"+today()+".xlsx",[["수량 초과",[["팀","품목","규격","단위","계약수량","단가","초과수량","초과금액"],...ex.over.map(o=>[o.i.team,o.i.name,o.i.spec,o.i.unit,num(o.i.qty),num(o.i.price),o.ex,o.exA])],[12,22,14,7,11,12,11,14]],
+    ["내역 없는 작업",[["팀","작업","단위","수량합","처음","마지막","보고횟수"],...ex.none.map(o=>[o.team,o.name,o.unit,o.qty,o.first,o.last,o.n])],[12,30,7,11,12,12,9]]])}
+  if(a==="savesite"){const o={name:$("#siteName").value.trim(),client:$("#siteClient").value.trim(),company:$("#siteCompany").value.trim()};
+    if(!db)return toast("저장할 수 없는 화면이에요");try{await db.doc("meta/site").set(o);site=o;toast("저장했어요")}catch(err){toast("저장하지 못했어요")}}
+  if(a==="newitem")return itemForm("");
+  if(a==="edititem")return itemForm(b.dataset.id);
+  if(a==="imptext"){const rows=S.paste.split(/\r?\n/).map(l=>l.split("\t"));return importRows(rows)}
+  if(a==="payxlsx"){const p=period();return saveXlsx("기성신청_"+p.no+"회_"+p.to+".xlsx",payBook(p.from,p.to,p.no))}
+  if(a==="saveround"){const p=period();return ask(p.no+"회차로 확정할까요?",`<p>${esc(p.from)} ~ ${esc(p.to)}</p><p class="s">확정해도 일보와 물량은 계속 고칠 수 있어요. 다음 회차 시작일만 이어져요.</p>`,"확정",async()=>{if(await put("rounds",{id:uid(),no:p.no,from:p.from,to:p.to},R)){S.from="";S.to="";toast(p.no+"회차를 확정했어요");draw()}})}
+  if(a==="showround"){const r=R[b.dataset.id];S.from=r.from;S.to=r.to;scrollTo(0,0)}
+  if(a==="delround"){const r=R[b.dataset.id];return ask(r.no+"회차 확정을 지울까요?",`<p class="s">회차 기록만 지워요. 일보와 물량은 그대로예요.</p>`,"지우기",async()=>{if(await del("rounds",r.id,R))draw()})}
+  snap();draw();
+});
+// 일보를 고칠 때만 보이는 "이 일보 지우기"
+const _draftHtml=draftHtml;
+draftHtml=function(d,k){return _draftHtml(d,k).replace('<button class="b x" data-a="drop">버리기</button>',(d.id&&G[d.id]?`<button class="b x" data-a="dellog">이 일보 지우기</button>`:"")+'<button class="b x" data-a="drop">'+(d.id&&G[d.id]?"고치기 취소":"버리기")+"</button>")};
+$("#view").addEventListener("click",e=>{const b=e.target.closest('[data-a="dellog"]');if(!b)return;const k=+b.closest(".draft").dataset.k,d=S.drafts[k];
+  ask("이 일보를 지울까요?",`<p>${esc(d.date)} ${esc(d.team)}</p><p class="s">적힌 물량도 누계에서 빠져요.</p>`,"지우기",async()=>{if(await del("logs",d.id,G)){S.drafts.splice(k,1);snap();draw()}})});
+
+// ---------- 시작 ----------
+const hot=self.claude?.hot;
+function snap(){hot?.snapshot?.(()=>S)}
+async function start(saved){
+  if(saved&&typeof saved==="object")for(const k of Object.keys(S))if(k in saved)S[k]=saved[k];
+  if(!Array.isArray(S.drafts))S.drafts=[];
+  draw();
+  const use=n=>self.claude?.use?self.claude.use(n).catch(()=>null):Promise.resolve(null);
+  use("sample").then(async x=>{sample=x;try{canImg=!!(await x?.limits?.())?.images}catch(e){}draw()});
+  use("downloads").then(x=>{downloads=x;draw()});
+  const x=await use("db");
+  if(!x){dbErr="저장소에 연결하지 못했어요. 로그인한 상태로 열어 주세요.";loaded=true;draw();return}
+  db=x;const got={},timer=setTimeout(()=>{if(!loaded){dbErr="불러오는 데 오래 걸려요. 인터넷을 확인해 주세요.";draw()}},10000);
+  for(const[col,set]of[["items",o=>I=o],["logs",o=>G=o],["rounds",o=>R=o]])
+    x.collection(col).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]={...d.data(),id:d.id});set(o);if(!s.metadata?.fromCache)got[col]=1;
+      if(got.items&&got.logs&&got.rounds){loaded=true;dbErr="";clearTimeout(timer)}render()},()=>{dbErr="불러오지 못했어요. 권한이 없을 수 있어요.";draw()});
+  try{const s=await x.doc("meta/site").get();if(s.exists)site={name:"",client:"",company:"",...s.data()};render()}catch(e){}
+}
+hot?.ready?hot.ready(start):start(hot?.data);
+</script>
+</body>
+</html>
